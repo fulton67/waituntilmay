@@ -1,12 +1,9 @@
-/* sie stock.v2 — "n of 30 left" above the title, live from the Shopify admin; sold out strikes the price.
-   v2: the count comes from assets.sie.market/api/stock (the admin's own number)
-   instead of the Storefront API, whose count lagged real sales (it said 20 with
-   16 left). No Shopify key is in this file any more. */
+/* sie stock.v2 — "n of 30 left" above the title, live from Shopify; sold out strikes the price. */
 /* Stock counter. Reads what is left straight from Shopify, so every sale counts
    down for everyone. At zero the counter goes, the price is struck through and
    "sold out" sits under it. ?left=N on the URL forces a number (preview/testing). */
 (function(){
-  var CFG = {endpoint:"https://assets.sie.market/api/stock",total:30};
+  var CFG = {domain:"ysrtvh-pa.myshopify.com",token:"9bd767fac22b11526b2413c5f3ac0ec7",variant:"gid://shopify/ProductVariant/49227493146807",total:30,api:"2026-07"};
   function apply(left, sold){
     var el = document.getElementById('stock'), prod = document.querySelector('.product');
     if(!el || !prod) return;
@@ -68,13 +65,19 @@
     mount();
     var force = new URLSearchParams(location.search).get('left');
     if(force !== null){ apply(+force, +force <= 0); return; }
-    fetch(CFG.endpoint, { cache:'no-store' }).then(function(r){
-      if(!r.ok) throw 0; return r.json();
-    }).then(function(j){
-      if(j && typeof j.total === 'number') CFG.total = j.total;
-      if(j && j.sold === true){ apply(0, true); return; }
-      if(j && typeof j.left === 'number'){ apply(j.left, false); return; }
-      /* no number: leave the counter hidden rather than guess */
+    var q = '{ node(id:"' + CFG.variant + '"){ ... on ProductVariant { availableForSale quantityAvailable product { totalInventory } } } }';
+    fetch('https://' + CFG.domain + '/api/' + CFG.api + '/graphql.json', {
+      method:'POST',
+      headers:{ 'Content-Type':'application/json', 'X-Shopify-Storefront-Access-Token': CFG.token },
+      body: JSON.stringify({ query: q })
+    }).then(function(r){ return r.json(); }).then(function(j){
+      var v = j && j.data && j.data.node;
+      if(v && v.availableForSale === false){ apply(0, true); return; }
+      /* product.totalInventory is live; variant quantityAvailable lags behind sales. One variant, so they mean the same thing. */
+      var n = v && v.product && typeof v.product.totalInventory === 'number' ? v.product.totalInventory
+            : (v && typeof v.quantityAvailable === 'number' ? v.quantityAvailable : null);
+      if(n !== null){ apply(n, n <= 0); return; }
+      /* Shopify didn't say how many: leave the counter hidden */
     }).catch(function(){});
   }
   if(document.readyState !== 'loading') load(); else document.addEventListener('DOMContentLoaded', load);
