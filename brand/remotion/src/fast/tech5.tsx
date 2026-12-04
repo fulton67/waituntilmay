@@ -103,7 +103,13 @@ const Marks: React.FC<{ f: number; m: Med; w: number; h: number; marks: Mark[]; 
 const Pulse: React.FC<{ f: number; x: number; y: number; at: number; r?: number; color?: string }> = ({ f, x, y, at: a, r = 60, color = WHITE }) => {
   if (f < a) return null;
   const g = c01(sp(f, a, "float")), fade = 1 - c01(sp(f, a + 10, "float"));
-  return <circle cx={x} cy={y} r={8 + r * g} fill="none" stroke={color} strokeWidth={4} opacity={0.9 * fade} />;
+  return (
+    <g opacity={fade}>
+      <circle cx={x} cy={y} r={8 + r * g} fill="none" stroke={color} strokeWidth={6} opacity={0.95} />
+      <circle cx={x} cy={y} r={8 + r * g} fill="none" stroke={INK} strokeWidth={1.5} opacity={0.35} />
+      <circle cx={x} cy={y} r={6 * (1 - g) + 3} fill={color} opacity={0.9} />
+    </g>
+  );
 };
 
 // ------------------------------------------------------------------ Split5: two tall windows side by side, each its own glass card; the label under the image
@@ -279,7 +285,7 @@ export const Dive5: React.FC<{
   const lt = c01(sp(f, later, "settle"));
   const sessionLit = (i: number) => c01(sp(f, sessions[i], "snap"));
   // session chips: under the caps at the top while full frame, then inside the panel's top-left corner once docked
-  const chipX = 98 + 18 * d, chipY = 262 + (panel.top + 18 - 262) * d, chipK = 1 - 0.22 * d;
+  const chipX = 98 + 18 * d, chipY = 262 + (panel.top + panel.h - 64 - 262) * d, chipK = 1 - 0.22 * d; // docked: bottom-left, clear of the labels
   return (
     <div style={{ position: "absolute", inset: 0, opacity: v }}>
       <div style={{ position: "absolute", left: x, top: y, width: w, height: h, borderRadius: rad, overflow: "hidden", clipPath: d < 0.02 ? `circle(${wipe.toFixed(1)}px at 540px 900px)` : undefined, background: PAPER, boxShadow: d > 0.02 ? `0 22px 60px rgba(8,12,22,${(0.24 * d).toFixed(3)})` : undefined, border: d > 0.02 ? "1px solid rgba(255,255,255,.75)" : undefined }}>
