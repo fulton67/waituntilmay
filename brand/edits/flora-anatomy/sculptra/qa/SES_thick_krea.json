@@ -1,0 +1,25 @@
+{
+ "clip": "SES_thick_krea.mp4",
+ "frames": 97,
+ "fps": 24.0,
+ "size": [
+  640,
+  640
+ ],
+ "seconds": 4.04,
+ "d1_max": 1.32,
+ "d1_median": 0.24,
+ "d1_max_at": 3,
+ "first_frame_vs_first_still": 2.97,
+ "last_frame_vs_last_still": 3.49,
+ "first_vs_last_frame": 4.57,
+ "static_region_share": 0.876,
+ "static_drift_first_last": 1.4,
+ "static_d1_max": 1.29,
+ "progress_10_50_90": [
+  29,
+  56,
+  74
+ ],
+ "progress_backtrack_max": 0.054
+}

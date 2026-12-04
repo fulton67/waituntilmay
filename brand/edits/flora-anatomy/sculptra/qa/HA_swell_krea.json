@@ -1,0 +1,25 @@
+{
+ "clip": "HA_swell_krea.mp4",
+ "frames": 97,
+ "fps": 24.0,
+ "size": [
+  640,
+  640
+ ],
+ "seconds": 4.04,
+ "d1_max": 1.14,
+ "d1_median": 0.12,
+ "d1_max_at": 1,
+ "first_frame_vs_first_still": 2.79,
+ "last_frame_vs_last_still": 3.12,
+ "first_vs_last_frame": 2.21,
+ "static_region_share": 0.96,
+ "static_drift_first_last": 1.23,
+ "static_d1_max": 1.11,
+ "progress_10_50_90": [
+  9,
+  52,
+  91
+ ],
+ "progress_backtrack_max": 0.001
+}

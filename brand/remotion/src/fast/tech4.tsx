@@ -54,7 +54,7 @@ export type Flora = { src: string; map: [number, number][]; n: number };
 const FloraIn: React.FC<{ fl: Flora; w: number; h: number; fit?: "cover" | "contain" }> = ({ fl, w, h, fit = "cover" }) => {
   const f = useCurrentFrame();
   const c = Math.round(Math.max(0, Math.min(fl.n - 1, chase(f, fl.map, "float"))));
-  return <Freeze frame={c}><OffthreadVideo src={staticFile(fl.src)} muted toneMapped={false} style={{ width: w, height: h, objectFit: fit }} /></Freeze>;
+  return <Freeze frame={c}><OffthreadVideo src={staticFile(fl.src)} muted toneMapped={false} style={{ width: w, height: h, objectFit: fit, objectPosition: "50% 57%" }} /></Freeze>;
 };
 
 // ------------------------------------------------------------------ Loupe: a round window on a tissue render (still, crossfade, clip or Flora map), inside a Panel
@@ -204,13 +204,13 @@ const Scar: React.FC<{ f: number; s: number; w: number; h: number }> = ({ f, s, 
 };
 export const FiberCompare: React.FC<{
   s: number; out: number; spring: SpringName; left: { caps: string; title: string; at: number }; right: { caps: string; title: string; at: number }; top?: number;
-  flora?: { src: string; n: number; len?: number };
+  flora?: { src: string; n: number };
 }> = ({ s, out, spring, left, right, top = 1160, flora }) => {
   const f = useCurrentFrame();
   if (f < s || f > out + 16) return null;
   const PW = 432, PH = 416, IW = PW - 36, IH = 252;
   const one = (side: typeof left, x: number, kind: "w" | "s", seed: number) => {
-    const fl: Flora | undefined = flora && { src: flora.src, n: flora.n, map: kind === "w" ? [[0, 0]] : [[0, 0], [right.at + 4, 0], [right.at + 4 + (flora.len ?? 40), flora.n - 1]] };
+    const fl: Flora | undefined = flora && { src: flora.src, n: flora.n, map: kind === "w" ? [[0, 0]] : [[0, 0], [right.at + 4, flora.n - 1]] }; // chase: from his word the float spring carries the clip to its end
     return (
       <Panel f={f} s={side.at} out={out} spring={spring} x={x} y={top} w={PW} h={PH} seed={seed}>
         <div style={{ position: "absolute", left: 18, top: 18, width: IW, height: IH, borderRadius: 20, overflow: "hidden", background: CREAM, boxShadow: "inset 0 0 0 1.5px rgba(255,255,255,.9), inset 0 -16px 36px rgba(8,12,22,.10)" }}>
@@ -238,15 +238,15 @@ export const FiberCompare: React.FC<{
 
 // ------------------------------------------------------------------ RiskRows: loupe + rows in one glass plate; the nodule forms on its word
 // Flora: the nodule clip holds frame 0 until "nodules", then plays to its end.
-export const RiskRows: React.FC<{ s: number; out: number; spring: SpringName; still: string; caps: string; rows: Row[]; nodule: number; top?: number; flora?: { src: string; n: number; len?: number } }> = ({ s, out, spring, still, caps, rows, nodule, top = 1160, flora }) => {
+export const RiskRows: React.FC<{ s: number; out: number; spring: SpringName; still: string; caps: string; rows: Row[]; nodule: number; top?: number; flora?: { src: string; n: number } }> = ({ s, out, spring, still, caps, rows, nodule, top = 1160, flora }) => {
   const f = useCurrentFrame();
   if (f < s || f > out + 16) return null;
   const PW = W - 196, PH = 416, D = 340;
   const n = c01(sp(f, nodule, "heavy"));
-  const fl: Flora | undefined = flora && { src: flora.src, n: flora.n, map: [[0, 0], [nodule, 0], [nodule + (flora.len ?? 48), flora.n - 1]] };
+  const fl: Flora | undefined = flora && { src: flora.src, n: flora.n, map: [[0, 0], [nodule, flora.n - 1]] }; // from "nodules" to the formed capsule on the float spring
   return (
     <Panel f={f} s={s} out={out} spring={spring} x={98} y={top} w={PW} h={PH} seed={67}>
-      <Loupe f={f} s={s} out={out} spring={spring} cx={24 + D / 2} cy={PH / 2} d={D} src={still} flora={fl} zoom={fl ? 1.0 : 1.55} fy={fl ? 0.5 : 0.43} seed={61}>
+      <Loupe f={f} s={s} out={out} spring={spring} cx={24 + D / 2} cy={PH / 2} d={D} src={still} flora={fl} seed={61}>
         {(ff) => {
           const rx = 46 * n + drift(ff - nodule, 1.5, 62, 32) * n, ry = 30 * n;
           const cx = D * 0.56, cy = D * 0.6;
