@@ -21,6 +21,9 @@
   nav a{padding:2px 4px;opacity:.55;transition:opacity .2s;text-underline-offset:3px;text-decoration-thickness:1px}
   nav a:hover,nav a.on{opacity:1;text-decoration-line:underline}
   nav a.contact:hover{background:url(/lilybee/assets/poem-page-yellow.gif) 0 0/45px;text-decoration-line:none}
+  .bar{position:fixed;top:0;left:0;right:0;height:44px;z-index:20;pointer-events:none;transition:transform .35s}
+  .bar a{pointer-events:auto}
+  .bar.away{transform:translateY(-100%)}
   .home-link{position:fixed;top:14px;left:18px;z-index:20;padding:2px 4px;opacity:.55;letter-spacing:.02em}
   .home-link:hover,.home-link.on{opacity:1;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
 
@@ -86,6 +89,7 @@
 </style>
 </head>
 <body>
+<header class="bar">
 <a class="home-link" href="#">all</a>
 <nav>
   <a href="#book">book</a>
@@ -93,6 +97,7 @@
   <a href="#furniture">furniture</a>
   <a class="contact" href="mailto:studio@lilybuck.net">contact</a>
 </nav>
+</header>
 
 <main>
   <section class="view" id="v-home"></section>
@@ -578,6 +583,21 @@ function rain(sources) {
   }
   const t0 = performance.now();
   requestAnimationFrame(tick);
+}
+
+// Like retroski.xyz: the bar slides away while you scroll down so prints run flush to the top edge,
+// and comes back the moment you scroll up.
+{
+  const bar = document.querySelector('.bar');
+  let lastY = scrollY;
+  addEventListener('scroll', () => {
+    const y = scrollY, d = y - lastY;
+    lastY = y;
+    // Big jumps are the endless wall trimming itself, not the reader scrolling.
+    if (Math.abs(d) > innerHeight * 0.8) return;
+    if (y < 40 || d < -3) bar.classList.remove('away');
+    else if (d > 3) bar.classList.add('away');
+  }, { passive: true });
 }
 
 buildHome();
