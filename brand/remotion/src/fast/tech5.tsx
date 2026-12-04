@@ -9,7 +9,7 @@
 //   Dive5     full-frame skin with injection pulses per session -> through the surface into the cross-section -> docks into
 //             his chest band, annotated on the render (thickness bracket, scar arrow, nodule pulse, "Later")
 // The v6b look stays (STANDARD_v6b.md): the Ro glass (glass4), ink type, tissue colours; brand blue only on arrows and in the frost light.
-// Renders are generic tissue / generic illustration (Krea, QA'd), tagged "Illustration".
+// Renders are generic tissue / generic illustration (Krea, QA'd); untagged since 5d.
 import React from "react";
 import { Freeze, Img, OffthreadVideo, staticFile, useCurrentFrame } from "remotion";
 import { chase, drift, sp, type SpringName } from "./spring";
@@ -21,7 +21,8 @@ const CREAM = "#f2efed", IVORY = "#faf8f5", PAPER = "#fbfaf9";
 const c01 = (v: number) => Math.max(0, Math.min(1, v));
 const on = (f: number, s: number, out: number, spring: SpringName) => c01(sp(f, s, spring)) * (1 - c01(sp(f, out, "snap")));
 const CAPS: React.CSSProperties = { font: `500 19px/1.2 ${FONT}`, letterSpacing: "0.13em", textTransform: "uppercase", color: MUTED };
-const Tag: React.FC<{ text: string; style?: React.CSSProperties }> = ({ text, style }) => (
+// 5d: no "Illustration" tag on any visual (Naim)
+export const Tag: React.FC<{ text: string; style?: React.CSSProperties }> = ({ text, style }) => (
   <div style={{ position: "absolute", font: `500 15px/1 ${FONT}`, letterSpacing: "0.13em", textTransform: "uppercase", color: MUTED, ...style }}>{text}</div>
 );
 
@@ -29,6 +30,7 @@ const Tag: React.FC<{ text: string; style?: React.CSSProperties }> = ({ text, st
 // placed in a window by image coordinates: the image (square) is drawn at size S = w / span, with image point (cx, cy) at the window centre.
 export type Med = {
   img?: string; img2?: { src: string; at: number };
+  steps?: { src: string; at: number }[]; // 5d: stills stacked over img, each snapping in at its frame (a clear step per session)
   clip?: { src: string; n: number; map: [number, number][] }; // [comp frame, clip frame] keys, chased on the float spring
   span?: number; cx?: number; cy?: number;
 };
@@ -50,6 +52,7 @@ const MedIn: React.FC<{ m: Med; w: number; h: number }> = ({ m, w, h }) => {
     <>
       {m.img && <Img src={staticFile(m.img)} style={st} />}
       {m.img2 && <Img src={staticFile(m.img2.src)} style={{ ...st, opacity: k2 }} />}
+      {(m.steps ?? []).map((q, i) => f >= q.at - 1 && <Img key={i} src={staticFile(q.src)} style={{ ...st, opacity: c01(sp(f, q.at, "snap")) }} />)}
     </>
   );
 };
@@ -76,22 +79,40 @@ const Arrow: React.FC<{ x1: number; y1: number; x2: number; y2: number; p: numbe
 
 // ------------------------------------------------------------------ a short label on glass, pinned on the image by a V6 arrow (label at lx, ly in window px;
 // target at image point u, v); the label pops on the snap spring, the arrow draws on after it
-export type Mark = { text: string; u: number; v: number; lx: number; ly: number; at: number; until?: number };
+// 5d (Naim: "I'm confused about what the arrows are pointing to"): the label sits right next to its target (dx, dy from the target, window px; lx/ly
+// absolute still accepted); the arrow leaves the label's nearest edge and stops on the target, short; ring = a thin ring drawn on the target itself
+// (radius px); arrow: false = the ring alone marks it
+export type Mark = { text: string; u: number; v: number; lx?: number; ly?: number; dx?: number; dy?: number; at: number; until?: number; ring?: number; arrow?: boolean };
+const markGeo = (k: Mark, tx: number, ty: number, size: number) => {
+  const lx = k.lx ?? tx + (k.dx ?? 0), ly = k.ly ?? ty + (k.dy ?? 0);
+  const hw = k.text.length * size * 0.29 + 22, hh = size * 0.55 + 10; // glass chip half extents (padding 20 / 10)
+  const dx = tx - lx, dy = ty - ly, t = Math.min(hw / (Math.abs(dx) || 1e-6), hh / (Math.abs(dy) || 1e-6));
+  const L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L;
+  const sx = lx + dx * Math.min(1, t) + ux * 6, sy = ly + dy * Math.min(1, t) + uy * 6;
+  const stop = (k.ring ?? 0) + 8, ex = tx - ux * stop, ey = ty - uy * stop;
+  const show = k.arrow !== false && t < 1 && Math.hypot(ex - sx, ey - sy) > 14;
+  return { lx, ly, sx, sy, ex, ey, show };
+};
 const Marks: React.FC<{ f: number; m: Med; w: number; h: number; marks: Mark[]; out: number; size?: number }> = ({ f, m, w, h, marks, out, size = 28 }) => (
   <>
     <svg width={w} height={h} style={{ position: "absolute", inset: 0, overflow: "visible" }}>
       {marks.map((k, i) => {
         const [tx, ty] = at(m, w, h, k.u, k.v);
-        const vis = on(f, k.at + 3, k.until ?? out, "settle");
-        const sx = k.lx, sy = k.ly + (ty > k.ly ? 28 : -28); // from the label's edge towards the target
-        const L = Math.hypot(tx - sx, ty - sy) || 1, tip: [number, number] = [tx - ((tx - sx) / L) * 10, ty - ((ty - sy) / L) * 10];
-        return <g key={i} opacity={vis}><Arrow x1={sx} y1={sy} x2={tip[0]} y2={tip[1]} p={c01(sp(f, k.at + 3, "settle"))} k={size / 28} /></g>;
+        const g = markGeo(k, tx, ty, size), vis = on(f, k.at + 3, k.until ?? out, "settle"), p = c01(sp(f, k.at + 3, "settle"));
+        return (
+          <g key={i} opacity={vis}>
+            {k.ring && <><circle cx={tx} cy={ty} r={k.ring * (0.8 + 0.2 * p)} fill="none" stroke={WHITE} strokeWidth={7} opacity={0.9 * p} />
+              <circle cx={tx} cy={ty} r={k.ring * (0.8 + 0.2 * p)} fill="none" stroke={ARROW_BLUE} strokeWidth={3.5} opacity={p} /></>}
+            {g.show && <Arrow x1={g.sx} y1={g.sy} x2={g.ex} y2={g.ey} p={p} k={size / 28} />}
+          </g>
+        );
       })}
     </svg>
     {marks.map((k, i) => {
-      const pop = sp(f, k.at, "snap"), vis = on(f, k.at, k.until ?? out, "settle");
+      const [tx, ty] = at(m, w, h, k.u, k.v);
+      const g = markGeo(k, tx, ty, size), pop = sp(f, k.at, "snap"), vis = on(f, k.at, k.until ?? out, "settle");
       return (
-        <div key={i} style={{ ...glass4(f, 200 + i * 7, 999), left: k.lx, top: k.ly, transform: `translate(-50%, -50%) scale(${0.86 + 0.14 * pop}) translateY(${drift(f - k.at, 2, 210 + i, 32)}px)`, padding: "10px 20px 9px", whiteSpace: "nowrap", font: `600 ${size}px/1.1 ${FONT}`, color: INK, opacity: vis }}>
+        <div key={i} style={{ ...glass4(f, 200 + i * 7, 999), left: g.lx, top: g.ly, transform: `translate(-50%, -50%) scale(${0.86 + 0.14 * pop}) translateY(${drift(f - k.at, 2, 210 + i, 32)}px)`, padding: "10px 20px 9px", whiteSpace: "nowrap", font: `600 ${size}px/1.1 ${FONT}`, color: INK, opacity: vis }}>
           {k.text}
         </div>
       );
@@ -113,7 +134,11 @@ const Pulse: React.FC<{ f: number; x: number; y: number; at: number; r?: number;
 };
 
 // ------------------------------------------------------------------ Split5: two tall windows side by side, each its own glass card; the label under the image
-export type SplitSide = { med: Med; caps?: string; label: string; at: number; arrows?: { u1: number; v1: number; u2: number; v2: number; at: number }[]; tag?: string };
+export type SplitSide = { med: Med; caps?: string; label: string; at: number; arrows?: { u1: number; v1: number; u2: number; v2: number; at: number }[]; tag?: string;
+  // 5d faces: contour = the starting face outline (dashed) the volume swells past, with short outward arrows at its edge;
+  // points = precise placement points (a small ring + dot; n = a number badge), legend = the numbers' names on one glass chip
+  contour?: { pts: [number, number][]; at: number; outs?: { u1: number; v1: number; u2: number; v2: number; at: number }[] };
+  points?: { u: number; v: number; n?: number; at: number }[]; legend?: { text: string; at: number } };
 export const Split5: React.FC<{ s: number; out: number; spring: SpringName; a: SplitSide; b: SplitSide; top?: number; h?: number; vs?: boolean; room?: boolean }> = ({ s, out, spring, a, b, top = 1156, h = 430, vs = true, room = false }) => {
   const f = useCurrentFrame();
   if (f < s || f > out + 16) return null;
@@ -121,7 +146,7 @@ export const Split5: React.FC<{ s: number; out: number; spring: SpringName; a: S
   const PW = 432, IW = PW - 24, IH = h - 24 - (a.caps || b.caps ? 92 : 64);
   const one = (sd: SplitSide, x: number, seed: number) => {
     const rise = sp(f, sd.at, spring), v = on(f, sd.at, out, spring);
-    const push = 1 + 0.06 * c01(sp(f, sd.at, "float")) + drift(f - sd.at, 0.01, seed, 32);
+    const push = 1 + 0.06 * c01(sp(f, sd.at, "float")) + drift(f - sd.at, sd.contour || sd.points ? 0.02 : 0.01, seed, 32);
     return (
       <div style={{ ...glass4(f, seed, 30), left: x, top: top + (1 - rise) * 40 + drift(f - s, 3, seed + 1, 32), width: PW, height: h, opacity: v }}>
         <div style={{ position: "absolute", left: 12, top: 12, width: IW, height: IH, borderRadius: 22, overflow: "hidden", background: PAPER, boxShadow: "inset 0 0 0 1.5px rgba(255,255,255,.9)" }}>
@@ -133,8 +158,34 @@ export const Split5: React.FC<{ s: number; out: number; spring: SpringName; a: S
                 return <Arrow key={i} x1={x1} y1={y1} x2={x2} y2={y2} p={c01(sp(f, r.at, "snap"))} k={0.8} />;
               })}
             </svg>}
+            {sd.contour && (() => {
+              const c = sd.contour, g = c01(sp(f, c.at, "settle"));
+              const d = c.pts.map(([u, v], i) => { const [x, y] = at(sd.med, IW, IH, u, v); return `${i ? "L" : "M"}${x.toFixed(1)},${y.toFixed(1)}`; }).join(" ");
+              return <svg width={IW} height={IH} style={{ position: "absolute", inset: 0 }}>
+                <path d={d} fill="none" stroke={WHITE} strokeWidth={5} strokeLinejoin="round" opacity={0.8 * g} />
+                <path d={d} fill="none" stroke={INK} strokeWidth={2.5} strokeDasharray="9 7" strokeDashoffset={(-(f - c.at) * 0.8).toFixed(1)} strokeLinejoin="round" opacity={0.85 * g} />
+                {(c.outs ?? []).map((r, i) => { const [x1, y1] = at(sd.med, IW, IH, r.u1, r.v1), [x2, y2] = at(sd.med, IW, IH, r.u2, r.v2);
+                  // the volume keeps pushing outward: each arrow breathes along its own direction
+                  const L = Math.hypot(x2 - x1, y2 - y1) || 1, b = 7 + drift(f - r.at, 7, 350 + i, 24);
+                  return <Arrow key={i} x1={x1} y1={y1} x2={x2 + ((x2 - x1) / L) * b} y2={y2 + ((y2 - y1) / L) * b} p={c01(sp(f, r.at, "settle"))} k={0.62} />; })}
+              </svg>;
+            })()}
+            {sd.points && <svg width={IW} height={IH} style={{ position: "absolute", inset: 0, overflow: "visible" }}>
+              {sd.points.map((q, i) => {
+                const [x, y] = at(sd.med, IW, IH, q.u, q.v), g = c01(sp(f, q.at, "snap"));
+                return <g key={i} opacity={g}>
+                  <circle cx={x} cy={y} r={15 * (0.7 + 0.3 * g)} fill="none" stroke={WHITE} strokeWidth={4} />
+                  <circle cx={x} cy={y} r={15 * (0.7 + 0.3 * g)} fill="none" stroke={ARROW_BLUE} strokeWidth={2} />
+                  <circle cx={x} cy={y} r={4} fill={ARROW_BLUE} />
+                </g>;
+              })}
+            </svg>}
+            {sd.points && sd.points.filter((q) => q.n).map((q, i) => {
+              const [x, y] = at(sd.med, IW, IH, q.u, q.v), g = c01(sp(f, q.at + 2, "snap"));
+              return <div key={`n${i}`} style={{ ...glass4(f, 330 + i, 999), left: x - 50, top: y - 16, width: 30, height: 30, padding: 0, font: `700 18px/30px ${FONT}`, textAlign: "center", color: INK, opacity: g, transform: `scale(${0.8 + 0.2 * g})` }}>{q.n}</div>;
+            })}
           </div>
-          <Tag text={sd.tag ?? "Illustration"} style={{ right: 14, bottom: 12 }} />
+          {sd.legend && <div style={{ ...glass4(f, 340, 999), left: 12, right: 12, bottom: 12, padding: "9px 12px 8px", font: `600 19px/1.2 ${FONT}`, color: INK, textAlign: "center", whiteSpace: "nowrap", opacity: c01(sp(f, sd.legend.at, "settle")) }}>{sd.legend.text}</div>}
         </div>
         <div style={{ position: "absolute", left: 22, right: 18, top: IH + 26 }}>
           {sd.caps && <div style={{ ...CAPS, marginBottom: 8 }}>{sd.caps}</div>}
@@ -183,7 +234,6 @@ export const Takeover5: React.FC<{
             <MedIn m={med} w={BW - 28} h={BH - 28} />
             <Marks f={f} m={med} w={BW - 28} h={BH - 28} marks={marks} out={out} size={30} />
           </div>
-          <Tag text="Illustration" style={{ left: 22, top: 20 }} />
         </div>
         {months && <div style={{ ...glass4(f, 406, 999), right: 30, bottom: 30, padding: "14px 22px 12px", opacity: c01(sp(f, s + 6, "settle")) }}>
           <div style={{ ...CAPS, fontSize: 16 }}>{monthsNote ?? "Time"}</div>
@@ -218,7 +268,6 @@ export const Hero5: React.FC<{
           })()}
         </div>
         <div style={{ position: "absolute", inset: 0 }}><Marks f={f} m={{ ...med }} w={IW} h={IH} marks={marks.map((k) => ({ ...k, ...shiftPush(med, IW, IH, k, fx, fy, push) }))} out={out} /></div>
-        <Tag text="Illustration" style={{ right: 16, bottom: 14 }} />
       </div>
     </div>
   );
@@ -269,7 +318,6 @@ export const Strip5: React.FC<{ s: number; out: number; spring: SpringName; caps
           <div style={{ ...glass4(f, 640, 26), left: ox, top: top + drift(f - over.at, 3, 641, 32), width: OW, height: OH, opacity: c01(ov) * (1 - c01(sp(f, out, "snap"))) }}>
             <div style={{ position: "absolute", left: 10, top: 10, width: OH - 20, height: OH - 20, borderRadius: 18, overflow: "hidden", background: PAPER }}>
               <div style={{ position: "absolute", inset: 0, transform: `scale(${1 + 0.05 * c01(sp(f, over.at, "float"))})` }}><MedIn m={over.med} w={OH - 20} h={OH - 20} /></div>
-              <Tag text="Illustration" style={{ right: 10, bottom: 10, fontSize: 12 }} />
             </div>
             <div style={{ position: "absolute", left: OH + 8, right: 18, top: 0, bottom: 0, display: "flex", alignItems: "center", font: `600 32px/1.15 ${FONT}`, color: INK }}>{over.label}</div>
           </div>
@@ -307,9 +355,9 @@ export const Dive5: React.FC<{
           <div style={{ position: "absolute", inset: 0, opacity: th, transform: `scale(${(1 + 0.5 * (1 - th)) * (1 + 0.05 * (1 - d) * c01(sp(f, s, "float"))) + drift(f - s, 0.006, 701, 32)})` }}>
             <MedIn m={m} w={IW} h={IH} />
             <svg width={IW} height={IH} style={{ position: "absolute", inset: 0 }}>
-              {!surface && inj.map((p, i) => { const [px, py] = at(m, IW, IH, p.u, p.v); return <Pulse key={i} f={f} x={px} y={py} at={sessions[i] ?? sessions[0]} r={90} />; })}
+              {inj.map((p, i) => { const a = sessions[i] ?? sessions[0]; if (surface && a < through) return null; const [px, py] = at(m, IW, IH, p.u, p.v); return <Pulse key={i} f={f} x={px} y={py} at={a} r={90} />; })}
               {bracket && (() => {
-                const vb0 = bracket.v0, vb1 = chase(f, bracket.v1, "heavy");
+                const vb0 = bracket.v0, vb1 = chase(f, bracket.v1, "snap");
                 const [bx, y0] = at(m, IW, IH, bracket.u, vb0), [, y1] = at(m, IW, IH, bracket.u, vb1);
                 const g = c01(sp(f, sessions[0], "settle"));
                 return <path d={`M${bx - 18},${y0} L${bx},${y0} L${bx},${y1} L${bx - 18},${y1}`} fill="none" stroke={INK} strokeWidth={4} opacity={g * (0.6 + 0.4 * d)} />;
@@ -323,11 +371,10 @@ export const Dive5: React.FC<{
             <div style={{ position: "absolute", inset: 0, opacity: 1 - th, transform: `scale(${(1 + 0.08 * c01(sp(f, s, "float")) + 0.06 * c01(sp(f, s + 30, "float")) + drift(f - s, 0.012, 702, 32)) * (1 + 3 * th)})` }}>
               <MedIn m={surface} w={IW} h={IH} />
               <svg width={IW} height={IH} style={{ position: "absolute", inset: 0 }}>
-                {inj.map((p, i) => { const [px, py] = at(surface, IW, IH, p.u, p.v); return <Pulse key={i} f={f} x={px} y={py} at={sessions[i] ?? sessions[0]} r={110} />; })}
+                {inj.map((p, i) => { const a = sessions[i] ?? sessions[0]; if (a >= through) return null; const [px, py] = at(surface, IW, IH, p.u, p.v); return <Pulse key={i} f={f} x={px} y={py} at={a} r={110} />; })}
               </svg>
             </div>
           )}
-          <Tag text="Illustration" style={{ right: 16, bottom: 14 }} />
         </div>
       </div>
       <div style={{ ...glass4(f, 703, 999), left: chipX, top: chipY + drift(f - s, 2, 704, 32), transformOrigin: "0 0", transform: `scale(${chipK})`, padding: "10px 18px", display: "flex", alignItems: "center", gap: 12, opacity: c01(sp(f, s + 6, "settle")) }}>
