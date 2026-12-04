@@ -421,6 +421,43 @@ function sparkleTrail() {
   }, { passive: true });
 }
 
+// The prints currently on screen, as solid boxes for the falling stars and candies to land on.
+function screenBoxes() {
+  const view = document.querySelector('.view.on');
+  if (!view) return [];
+  const out = [];
+  for (const f of view.querySelectorAll('figure, .page')) {
+    const b = f.getBoundingClientRect();
+    if (b.bottom > -50 && b.top < innerHeight + 50 && b.width > 0) out.push(b);
+  }
+  return out;
+}
+function hitBox(o, b, bounce, grip) {
+  const cx = Math.max(b.left, Math.min(o.x, b.right)), cy = Math.max(b.top, Math.min(o.y, b.bottom));
+  let dx = o.x - cx, dy = o.y - cy, d = Math.hypot(dx, dy);
+  if (d >= o.r) return false;
+  if (d === 0) {
+    // Centre ended up inside the box: push out through the nearest face.
+    const opts = [[o.x - b.left, -1, 0], [b.right - o.x, 1, 0], [o.y - b.top, 0, -1], [b.bottom - o.y, 0, 1]].sort((p, q) => p[0] - q[0])[0];
+    dx = opts[1]; dy = opts[2]; d = 1;
+    o.x += dx * (opts[0] + o.r); o.y += dy * (opts[0] + o.r);
+  } else {
+    dx /= d; dy /= d;
+    o.x += dx * (o.r - d); o.y += dy * (o.r - d);
+  }
+  collide(o, dx, dy, bounce, grip);
+  return true;
+}
+function collide(o, nx, ny, bounce, grip) {
+  const rvx = o.vx, rvy = o.vy, vn = rvx * nx + rvy * ny;
+  if (vn >= 0) return;
+  const tx = -ny, ty = nx, vt = rvx * tx + rvy * ty;
+  o.vx -= (1 + bounce) * vn * nx; o.vy -= (1 + bounce) * vn * ny;
+  o.vx -= vt * (1 - grip) * tx; o.vy -= vt * (1 - grip) * ty;
+  // Rolling: the spin follows the speed along the surface it's touching.
+  o.va = (vt * grip) / o.r;
+}
+
 // Holographic foil stars rendered in Blender: each strip is one star tumbling through a full turn,
 // so stepping through its frames makes it flip and catch the light while it falls.
 function starfall(count = 260, spread = 1800) {
@@ -434,42 +471,62 @@ function starfall(count = 260, spread = 1800) {
   const fit = () => { cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; };
   fit(); addEventListener('resize', fit);
   const t0 = performance.now();
+  const G = 900, LIFE = 12, REST = 1.8;
   const stars = Array.from({ length: count }, () => {
     const size = rand(mobile() ? 12 : 15, mobile() ? 28 : 38);
+    // Paper confetti: air drag caps the fall at a size-dependent terminal speed.
+    const term = (rand(220, 380) + size * 4) * (innerHeight / 850) ** 0.5;
     return {
       // A third are already scattered across the whole screen when it opens; the rest pour in from the top.
       ...(Math.random() < 0.35
-        ? { born: rand(0, 250), y: rand(0, innerHeight * 0.95) }
-        : { born: Math.random() ** 1.3 * spread, y: -size - rand(0, innerHeight * 0.6) }),
-      strip: pick(strips), size, x: rand(-0.03, 1.03) * innerWidth,
-      // Paper confetti falls at a slow, size-dependent terminal speed and swings side to side.
-      vy: (rand(220, 380) + size * 4) * (innerHeight / 850) ** 0.5, swing: rand(10, 40), freq: rand(0.6, 1.6), phase: rand(0, 6.3),
+        ? { born: rand(0, 250), y: rand(0, innerHeight * 0.95), vy: term * rand(0.5, 1) }
+        : { born: Math.random() ** 1.3 * spread, y: -size - rand(0, innerHeight * 0.6), vy: term * rand(0.3, 0.8) }),
+      strip: pick(strips), size, r: size * 0.36, x: rand(-0.03, 1.03) * innerWidth, vx: 0, va: 0,
+      drag: G / term, swing: rand(15, 45), freq: rand(0.6, 1.6), phase: rand(0, 6.3),
       rot: rand(0, 6.3), vrot: rand(-1.2, 1.2), flip: rand(9, 22) * (Math.random() < 0.5 ? -1 : 1), f0: rand(0, FR),
+      age: 0, rest: 0, touched: -1, frame: 0,
     };
   });
   let last = t0;
   function tick(now) {
     const dt = Math.min((now - last) / 1000, 0.05); last = now;
     const age = now - t0;
+    const bx = screenBoxes();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, cv.width, cv.height);
     let alive = 0;
     for (const s of stars) {
       if (age < s.born) { alive++; continue; }
-      if (s.y > innerHeight + s.size) continue;
+      if (s.dead || s.y - s.size > innerHeight) continue;
       alive++;
-      const t = (age - s.born) / 1000;
-      s.y += s.vy * dt;
+      s.age += dt;
+      const landed = s.age - s.touched < 0.12;
+      const SUB = 2, h = dt / SUB;
+      for (let k = 0; k < SUB; k++) {
+        s.vy += (G - s.drag * s.vy) * h;
+        // In the air it swings side to side; resting on a print it just slides and slows.
+        const want = landed ? 0 : Math.cos(s.age * s.freq * 6.28 + s.phase) * s.swing * s.freq * 2;
+        s.vx += (want - s.vx) * Math.min(1, (landed ? 3 : 4) * h);
+        s.x += s.vx * h; s.y += s.vy * h;
+        for (const b of bx) if (hitBox(s, b, 0.12, 0.9)) s.touched = s.age;
+      }
+      if (landed) { s.rest += dt; s.vrot *= 0.9; } else s.rest = 0;
       s.rot += s.vrot * dt;
+      const fade = Math.min(1, (LIFE - s.age) / 1, (REST + 0.8 - s.rest) / 0.8);
+      if (fade <= 0) { s.dead = true; continue; }
       if (!s.strip.complete || !s.strip.naturalWidth) continue;
       const px = s.strip.naturalHeight;
-      const f = ((Math.floor(s.f0 + t * s.flip) % FR) + FR) % FR;
-      ctx.setTransform(dpr, 0, 0, dpr, (s.x + Math.sin(t * s.freq * 6.28 + s.phase) * s.swing) * dpr, s.y * dpr);
+      // Spinning while it falls; once it settles it lies flat, face up.
+      if (!landed) s.frame = ((Math.floor(s.f0 + s.age * s.flip) % FR) + FR) % FR;
+      else if (s.frame % 8) s.frame = s.frame < 4 || s.frame > 12 ? 0 : 8;
+      ctx.globalAlpha = fade;
+      ctx.setTransform(dpr, 0, 0, dpr, s.x * dpr, s.y * dpr);
       ctx.rotate(s.rot);
       // A faint edge, like the printed rim on real foil stars, so the bright frames don't vanish on white.
       ctx.shadowColor = 'rgba(60,60,90,.28)'; ctx.shadowBlur = 1.5 * dpr;
-      ctx.drawImage(s.strip, f * px, 0, px, px, -s.size / 2, -s.size / 2, s.size, s.size);
+      ctx.drawImage(s.strip, s.frame * px, 0, px, px, -s.size / 2, -s.size / 2, s.size, s.size);
     }
+    ctx.globalAlpha = 1;
     if (alive) requestAnimationFrame(tick);
     else { cv.remove(); removeEventListener('resize', fit); }
   }
@@ -509,49 +566,15 @@ function rain(sources) {
     }, 1000);
   }, 1000);
 
-  const boxes = () => {
-    const view = document.querySelector('.view.on');
-    if (!view) return [];
-    const out = [];
-    for (const f of view.querySelectorAll('figure, .page')) {
-      const b = f.getBoundingClientRect();
-      if (b.bottom > -50 && b.top < innerHeight + 50 && b.width > 0) out.push(b);
-    }
-    return out;
-  };
-  function hitBox(o, b) {
-    const cx = Math.max(b.left, Math.min(o.x, b.right)), cy = Math.max(b.top, Math.min(o.y, b.bottom));
-    let dx = o.x - cx, dy = o.y - cy, d = Math.hypot(dx, dy);
-    if (d >= o.r) return;
-    if (d === 0) {
-      // Centre ended up inside the box: push out through the nearest face.
-      const opts = [[o.x - b.left, -1, 0], [b.right - o.x, 1, 0], [o.y - b.top, 0, -1], [b.bottom - o.y, 0, 1]].sort((p, q) => p[0] - q[0])[0];
-      dx = opts[1]; dy = opts[2]; d = 1;
-      o.x += dx * (opts[0] + o.r); o.y += dy * (opts[0] + o.r);
-    } else {
-      dx /= d; dy /= d;
-      o.x += dx * (o.r - d); o.y += dy * (o.r - d);
-    }
-    collide(o, dx, dy, 0, 0);
-  }
-  function collide(o, nx, ny, ovx, ovy) {
-    const rvx = o.vx - ovx, rvy = o.vy - ovy, vn = rvx * nx + rvy * ny;
-    if (vn >= 0) return;
-    const tx = -ny, ty = nx, vt = rvx * tx + rvy * ty;
-    o.vx -= (1 + BOUNCE) * vn * nx; o.vy -= (1 + BOUNCE) * vn * ny;
-    o.vx -= vt * (1 - GRIP) * tx; o.vy -= vt * (1 - GRIP) * ty;
-    // Rolling: the spin follows the speed along the surface it's touching.
-    o.va = (vt * GRIP) / o.r;
-  }
   let last = performance.now();
   function tick(now) {
     const dt = Math.min((now - last) / 1000, 1 / 30); last = now;
-    const bx = boxes();
+    const bx = screenBoxes();
     const SUB = 3, h = dt / SUB;
     for (let k = 0; k < SUB; k++) {
       for (const o of bodies) {
         o.vy += G * h; o.x += o.vx * h; o.y += o.vy * h; o.a += o.va * h;
-        for (const b of bx) hitBox(o, b);
+        for (const b of bx) hitBox(o, b, BOUNCE, GRIP);
       }
       for (let i = 0; i < bodies.length; i++) for (let j = i + 1; j < bodies.length; j++) {
         const p = bodies[i], q = bodies[j], dx = q.x - p.x, dy = q.y - p.y, rr = p.r + q.r;
