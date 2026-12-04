@@ -18,10 +18,10 @@
   a{color:inherit;text-decoration:none}
 
   nav{position:fixed;top:14px;right:18px;z-index:20;display:flex;gap:16px;letter-spacing:.02em}
-  nav a{padding:2px 4px;background:#fff;opacity:.55;transition:opacity .2s;text-underline-offset:3px;text-decoration-thickness:1px}
+  nav a{padding:2px 4px;opacity:.55;transition:opacity .2s;text-underline-offset:3px;text-decoration-thickness:1px}
   nav a:hover,nav a.on{opacity:1;text-decoration-line:underline}
-  nav a.contact:hover{background:#fff url(/lilybee/assets/poem-page-yellow.gif) 0 0/45px;text-decoration-line:none}
-  .home-link{position:fixed;top:14px;left:18px;z-index:20;padding:2px 4px;background:#fff;opacity:.55;letter-spacing:.02em}
+  nav a.contact:hover{background:url(/lilybee/assets/poem-page-yellow.gif) 0 0/45px;text-decoration-line:none}
+  .home-link{position:fixed;top:14px;left:18px;z-index:20;padding:2px 4px;opacity:.55;letter-spacing:.02em}
   .home-link:hover,.home-link.on{opacity:1;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
 
   .view{display:none}
@@ -48,7 +48,7 @@
   #zoom img,#zoom video{max-width:100%;max-height:100%;object-fit:contain}
   .zbar{position:fixed;z-index:31;top:14px;left:18px;right:18px;display:none;justify-content:space-between;font-size:12px;pointer-events:none}
   .zbar.on{display:flex}
-  .zbar button{pointer-events:auto;font:inherit;background:#fff;border:0;padding:2px 4px;cursor:pointer;opacity:.7}
+  .zbar button{pointer-events:auto;font:inherit;background:none;border:0;padding:2px 4px;cursor:pointer;opacity:.7}
   .zbar button:hover{opacity:1}
   .zarrow{position:fixed;z-index:31;top:50%;transform:translateY(-50%);display:none;font:20px/1 inherit;background:none;border:0;padding:20px 14px;cursor:pointer;opacity:.45}
   .zarrow:hover{opacity:1}
@@ -419,7 +419,7 @@ function sparkleTrail() {
 
 // Holographic foil stars rendered in Blender: each strip is one star tumbling through a full turn,
 // so stepping through its frames makes it flip and catch the light while it falls.
-function starfall(count = 140, spread = 2600) {
+function starfall(count = 260, spread = 1800) {
   const strips = Array.from({ length: 6 }, (_, i) => Object.assign(new Image(), { src: `/lilybee/assets/stars/holo-${i}.webp` }));
   const FR = 16;
   const cv = document.createElement('canvas');
@@ -433,10 +433,13 @@ function starfall(count = 140, spread = 2600) {
   const stars = Array.from({ length: count }, () => {
     const size = rand(mobile() ? 12 : 15, mobile() ? 28 : 38);
     return {
-      born: Math.random() ** 1.6 * spread, strip: pick(strips), size,
-      x: rand(-0.05, 1.05) * innerWidth, y: -size - rand(0, 80),
+      // A third are already scattered across the whole screen when it opens; the rest pour in from the top.
+      ...(Math.random() < 0.35
+        ? { born: rand(0, 250), y: rand(0, innerHeight * 0.95) }
+        : { born: Math.random() ** 1.3 * spread, y: -size - rand(0, innerHeight * 0.6) }),
+      strip: pick(strips), size, x: rand(-0.03, 1.03) * innerWidth,
       // Paper confetti falls at a slow, size-dependent terminal speed and swings side to side.
-      vy: rand(55, 110) + size * 1.5, swing: rand(10, 40), freq: rand(0.6, 1.6), phase: rand(0, 6.3),
+      vy: (rand(220, 380) + size * 4) * (innerHeight / 850) ** 0.5, swing: rand(10, 40), freq: rand(0.6, 1.6), phase: rand(0, 6.3),
       rot: rand(0, 6.3), vrot: rand(-1.2, 1.2), flip: rand(9, 22) * (Math.random() < 0.5 ? -1 : 1), f0: rand(0, FR),
     };
   });
