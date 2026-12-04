@@ -89,11 +89,11 @@ sess = [894, 936, 961]
 dive = {"caps": "Repeated treatments", "sessions": sess, "through": 975, "dock": 1000,
         "med": {"clip": {"src": S + "sessions_krea.mp4", "n": ses, "map": [[0, 0], [904, 19], [946, 38], [971, 58], [1037, 77], [1090, ses - 1]]}, "span": 0.9, "cx": 0.5, "cy": 0.55},
         "dockMed": {"span": 0.86, "cx": 0.5, "cy": 0.5},
-        "inj": [{"u": 0.3, "v": 0.27}, {"u": 0.52, "v": 0.26}, {"u": 0.72, "v": 0.27}],
+        "inj": [{"u": 0.38, "v": 0.25}, {"u": 0.5, "v": 0.245}, {"u": 0.62, "v": 0.25}],  # on the skin surface, inside the full-frame view (u 0.22-0.78)
         "bracket": {"u": 0.9, "v0": 0.66, "v1": [[0, 0.62], [904, 0.6], [946, 0.58], [971, 0.55]]},
         "pulses": [{"u": 0.72, "v": 0.57, "at": 1092}, {"u": 0.72, "v": 0.57, "at": 1123}],
-        "marks": [{"text": "Scar tissue", "u": 0.42, "v": 0.6, "lx": 200, "ly": 52, "at": 1037, "until": 1086},
-                  {"text": "Nodule", "u": 0.72, "v": 0.57, "lx": 560, "ly": 52, "at": 1090},
+        "marks": [{"text": "Scar tissue", "u": 0.42, "v": 0.6, "lx": 210, "ly": 64, "at": 1037, "until": 1086},
+                  {"text": "Nodule", "u": 0.72, "v": 0.57, "lx": 560, "ly": 64, "at": 1090},
                   {"text": "Inflammation", "u": 0.7, "v": 0.6, "lx": 330, "ly": 120, "at": 1121}],
         "later": 1154, "ink": [[841, 1006]]}
 if surf:
