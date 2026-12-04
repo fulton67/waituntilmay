@@ -43,7 +43,8 @@
 
   #zoom{position:fixed;inset:0;z-index:30;background:rgba(255,255,255,.97);display:none;align-items:center;justify-content:center;cursor:zoom-out;padding:5vh 5vw}
   #zoom.on{display:flex}
-  #zoom img{max-width:100%;max-height:100%;object-fit:contain}
+  #zoom img,#zoom video{max-width:100%;max-height:100%;object-fit:contain}
+  .scatter figure video{display:block;width:100%;height:100%;object-fit:cover}
 
   .rower{position:fixed;left:0;bottom:6px;z-index:15;height:26px;pointer-events:none;animation:row 70s linear infinite}
   @keyframes row{from{transform:translateX(-60px)}to{transform:translateX(100vw)}}
@@ -60,13 +61,7 @@
 
   .faller{position:fixed;top:-80px;pointer-events:none;animation:fall var(--dur) ease-in forwards}
   @keyframes fall{to{transform:translateY(calc(100vh + 160px)) translateX(var(--drift)) rotate(var(--spin))}}
-  .star{position:fixed;pointer-events:none;width:var(--size);height:var(--size);animation:pop .35s ease-out forwards,twinkle .5s ease-in-out .35s 3 alternate,starfall var(--dur) ease-in calc(.35s + 1.5s) forwards}
-  .star::before,.star::after{content:"";position:absolute;background:var(--c);border-radius:2px;box-shadow:0 0 6px var(--c)}
-  .star::before{left:45%;width:10%;top:0;height:100%}
-  .star::after{top:45%;height:10%;left:0;width:100%}
-  @keyframes pop{from{transform:scale(0) rotate(0)}70%{transform:scale(1.3) rotate(30deg)}to{transform:scale(1) rotate(45deg)}}
-  @keyframes twinkle{to{opacity:.35;transform:scale(.75) rotate(45deg)}}
-  @keyframes starfall{from{opacity:1;transform:scale(1) rotate(45deg)}to{opacity:.9;transform:translateY(calc(100vh + 60px)) translateX(var(--drift)) rotate(var(--spin)) scale(.6)}}
+  .starfall{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:25}
 
   @media (max-width:700px){
     nav{gap:12px;top:12px;right:14px}
@@ -101,6 +96,7 @@
 <div id="fx"></div>
 
 <script src="/lilybee/data.js"></script>
+<script src="/lilybee/videos.js"></script>
 <script>
 const S = window.SITE;
 const CANDY = ['/lilybee/assets/candy1.png', '/lilybee/assets/candy9.png', '/lilybee/assets/candy38.png'];
@@ -164,11 +160,14 @@ function drawWall(el, plan, onClick, dy = 0) {
   plan.forEach(p => {
     const f = document.createElement('figure');
     Object.assign(f.style, { left: p.x + 'vw', top: p.y - dy + 'vw', width: p.w + 'vw', height: p.h + 'vw' });
-    const img = new Image();
-    img.loading = 'lazy';
-    img.alt = '';
-    img.src = p.w > 18 ? p.it.l : p.it.s;
-    img.onload = () => { img.classList.add('ready'); f.style.background = 'none'; };
+    const img = p.it.v ? clip(p.it) : new Image();
+    if (!p.it.v) {
+      img.loading = 'lazy';
+      img.alt = '';
+      img.src = p.w > 18 ? p.it.l : p.it.s;
+    }
+    img.onload = img.onloadeddata = () => { img.classList.add('ready'); f.style.background = 'none'; };
+    if (p.it.v) img.classList.add('ready');
     f.append(img);
     f.onclick = () => onClick(p.it);
     el.append(f);
@@ -178,9 +177,27 @@ function drawWall(el, plan, onClick, dy = 0) {
 }
 
 const zoom = document.getElementById('zoom');
-function openZoom(it) { zoom.querySelector('img').src = it.l; zoom.classList.add('on'); }
-zoom.onclick = () => zoom.classList.remove('on');
-addEventListener('keydown', e => { if (e.key === 'Escape') zoom.classList.remove('on'); });
+// Clips play only while on screen so a long scroll doesn't decode every video at once.
+const clipWatch = new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? e.target.play().catch(() => {}) : e.target.pause()), { rootMargin: '200px' });
+function clip(it) {
+  const v = document.createElement('video');
+  Object.assign(v, { muted: true, loop: true, playsInline: true, preload: 'none', poster: it.l, src: it.v });
+  v.setAttribute('muted', '');
+  clipWatch.observe(v);
+  return v;
+}
+const zoomVid = document.createElement('video');
+Object.assign(zoomVid, { loop: true, playsInline: true, controls: true });
+zoom.append(zoomVid);
+function openZoom(it) {
+  const img = zoom.querySelector('img');
+  img.hidden = !!it.v; zoomVid.hidden = !it.v;
+  if (it.v) { zoomVid.src = it.v; zoomVid.muted = false; zoomVid.play().catch(() => {}); } else img.src = it.l;
+  zoom.classList.add('on');
+}
+function closeZoom() { zoom.classList.remove('on'); zoomVid.pause(); }
+zoom.onclick = e => { if (e.target !== zoomVid) closeZoom(); };
+addEventListener('keydown', e => { if (e.key === 'Escape') closeZoom(); });
 
 // Home: everything, endlessly. Each time you near the bottom a freshly shuffled
 // stretch of wall is planned and hung below, so no pass repeats.
@@ -193,7 +210,8 @@ function homeItems() {
   const tag = (list, to) => list.map(it => ({ ...it, to }));
   return shuffle([
     ...tag(S.book.slice(1, -1), 'book'), ...tag(S.people, 'people'), ...tag(S.made, 'furniture'),
-    ...tag(S.her, null), ...tag(S.rest, null)
+    ...tag(S.her, null), ...tag(S.rest, null),
+    ...tag((window.VIDEOS || []).map(v => ({ v: v.src, l: v.poster, s: v.poster, w: v.w, h: v.h })), null)
   ]);
 }
 function addCandy(el, plan, dy, height) {
@@ -280,7 +298,7 @@ function route() {
   const id = sections[key] || 'v-home';
   document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === id));
   document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', !!key && a.getAttribute('href') === '#' + key));
-  zoom.classList.remove('on');
+  closeZoom();
   scrollTo(0, 0);
   feedHome();
 }
@@ -347,26 +365,56 @@ function sparkleTrail() {
   }, { passive: true });
 }
 
-// Stars pop in at random spots, twinkle for a moment, then drop off the screen.
-function starShower(rounds = 45, perRound = 4) {
-  let made = 0;
-  const timer = setInterval(() => {
-    for (let i = 0; i < perRound; i++) {
-      const s = document.createElement('div');
-      s.className = 'star';
-      const size = Math.random() * 22 + 8;
-      s.style.left = Math.random() * (innerWidth - size) + 'px';
-      s.style.top = Math.random() * innerHeight * 0.7 + 'px';
-      s.style.setProperty('--size', size + 'px');
-      s.style.setProperty('--c', pick(GLITTER));
-      s.style.setProperty('--dur', (Math.random() * 2 + 1.8).toFixed(2) + 's');
-      s.style.setProperty('--drift', (Math.random() * 80 - 40).toFixed(0) + 'px');
-      s.style.setProperty('--spin', (Math.random() * 360 + 180).toFixed(0) + 'deg');
-      s.addEventListener('animationend', e => { if (e.animationName === 'starfall') s.remove(); });
-      fx.append(s);
+// Holographic foil stars rendered in Blender: each strip is one star tumbling through a full turn,
+// so stepping through its frames makes it flip and catch the light while it falls.
+function starfall(count = 140, spread = 2600) {
+  const strips = Array.from({ length: 6 }, (_, i) => Object.assign(new Image(), { src: `/lilybee/assets/stars/holo-${i}.webp` }));
+  const FR = 16;
+  const cv = document.createElement('canvas');
+  cv.className = 'starfall';
+  fx.append(cv);
+  const ctx = cv.getContext('2d');
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  const fit = () => { cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; };
+  fit(); addEventListener('resize', fit);
+  const t0 = performance.now();
+  const stars = Array.from({ length: count }, () => {
+    const size = rand(mobile() ? 12 : 15, mobile() ? 28 : 38);
+    return {
+      born: Math.random() ** 1.6 * spread, strip: pick(strips), size,
+      x: rand(-0.05, 1.05) * innerWidth, y: -size - rand(0, 80),
+      // Paper confetti falls at a slow, size-dependent terminal speed and swings side to side.
+      vy: rand(55, 110) + size * 1.5, swing: rand(10, 40), freq: rand(0.6, 1.6), phase: rand(0, 6.3),
+      rot: rand(0, 6.3), vrot: rand(-1.2, 1.2), flip: rand(9, 22) * (Math.random() < 0.5 ? -1 : 1), f0: rand(0, FR),
+    };
+  });
+  let last = t0;
+  function tick(now) {
+    const dt = Math.min((now - last) / 1000, 0.05); last = now;
+    const age = now - t0;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    let alive = 0;
+    for (const s of stars) {
+      if (age < s.born) { alive++; continue; }
+      if (s.y > innerHeight + s.size) continue;
+      alive++;
+      const t = (age - s.born) / 1000;
+      s.y += s.vy * dt;
+      s.rot += s.vrot * dt;
+      if (!s.strip.complete || !s.strip.naturalWidth) continue;
+      const px = s.strip.naturalHeight;
+      const f = ((Math.floor(s.f0 + t * s.flip) % FR) + FR) % FR;
+      ctx.setTransform(dpr, 0, 0, dpr, s.x + Math.sin(t * s.freq * 6.28 + s.phase) * s.swing, s.y);
+      ctx.rotate(s.rot);
+      // A faint edge, like the printed rim on real foil stars, so the bright frames don't vanish on white.
+      ctx.shadowColor = 'rgba(60,60,90,.28)'; ctx.shadowBlur = 1.5 * dpr;
+      ctx.drawImage(s.strip, f * px, 0, px, px, -s.size / 2, -s.size / 2, s.size, s.size);
     }
-    if (++made >= rounds) clearInterval(timer);
-  }, 70);
+    if (alive) requestAnimationFrame(tick);
+    else { cv.remove(); removeEventListener('resize', fit); }
+  }
+  requestAnimationFrame(tick);
 }
 
 // Same recipe as poisoncandyapple.com: a big opening burst, a steady drizzle, then a taper.
@@ -408,8 +456,7 @@ route();
 
 if (!calm) {
   if (matchMedia('(hover: hover) and (pointer: fine)').matches) sparkleTrail();
-  starShower(24, 3);
-  setInterval(() => { if (!document.hidden) starShower(10, 2); }, 25000);
+  starfall();
 }
 
 let lastMobile = mobile();
