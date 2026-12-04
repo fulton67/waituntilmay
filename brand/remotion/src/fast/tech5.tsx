@@ -144,11 +144,13 @@ export const Split5: React.FC<{ s: number; out: number; spring: SpringName; a: S
     );
   };
   return (
-    <div style={{ position: "absolute", inset: 0, clipPath: room ? `circle(${wipe.toFixed(1)}px at 540px ${top + h / 2}px)` : undefined }}>
+    <div style={{ position: "absolute", inset: 0, clipPath: room ? `inset(${(1156 * c01(sp(f, out, "snap"))).toFixed(1)}px 0 0 0)` : undefined, opacity: room ? 1 - c01(sp(f, out + 2, "snap")) : 1 }}>
+    <div style={{ position: "absolute", inset: 0, clipPath: room ? `circle(${wipe.toFixed(1)}px at 540px ${(top + h / 2 + (1371 - top - h / 2) * c01(sp(f, out, "heavy"))).toFixed(1)}px)` : undefined }}>
       {room && <div style={{ position: "absolute", inset: 0, background: `radial-gradient(70% 50% at ${50 + drift(f - s, 6, 309, 32)}% 40%, ${IVORY} 0%, ${CREAM} 70%)` }} />}
       {one(a, 98, 301)}
       {one(b, W - 98 - PW, 307)}
       {vs && <div style={{ position: "absolute", left: 0, width: W, top: top + (h - 60) / 2 - 30, textAlign: "center", font: `500 30px/1 ${FONT}`, color: room ? MUTED : WHITE, textShadow: room ? undefined : "0 2px 10px rgba(0,0,0,.45)", opacity: on(f, b.at, out, "settle") }}>vs</div>}
+    </div>
     </div>
   );
 };
@@ -162,10 +164,14 @@ export const Takeover5: React.FC<{
   if (f < s || f > out + 20) return null;
   const r = 1500 * c01(sp(f, s, spring)) * (1 - c01(sp(f, out, "heavy")));
   const BW = W - 196, BH = box.h, CY = box.top + BH / 2;
+  // the exit collapses into his chest band (where the next panel lands), never onto his face
+  const WY = CY + (1371 - CY) * c01(sp(f, out, "heavy"));
   const push = 1 + 0.07 * c01(sp(f, s, "float")) + drift(f - s, 0.01, 401, 32);
   const m = months ? chase(f, months, "float") : 0;
+  const drop = 1156 * c01(sp(f, out, "snap")); // ...and its top edge drops to the chest band fast, so the closing circle never sits on his face
   return (
-    <div style={{ position: "absolute", inset: 0, clipPath: `circle(${r.toFixed(1)}px at 540px ${CY}px)` }}>
+    <div style={{ position: "absolute", inset: 0, clipPath: `inset(${drop.toFixed(1)}px 0 0 0)` }}>
+    <div style={{ position: "absolute", inset: 0, clipPath: `circle(${r.toFixed(1)}px at 540px ${WY.toFixed(1)}px)` }}>
       <div style={{ position: "absolute", inset: 0, background: `radial-gradient(70% 50% at ${50 + drift(f - s, 6, 402, 32)}% 40%, ${IVORY} 0%, ${CREAM} 70%)` }} />
       <div style={{ position: "absolute", left: 98, right: 98, top: 262 + drift(f - s, 3, 403, 32) }}>
         <div style={{ ...CAPS, fontSize: 24 }}>{caps}</div>
@@ -184,6 +190,7 @@ export const Takeover5: React.FC<{
           <div style={{ font: `600 44px/1.1 ${FONT}`, marginTop: 6, color: INK, fontVariantNumeric: "tabular-nums" }}>Month {Math.max(0, m).toFixed(1)}</div>
         </div>}
       </div>
+    </div>
     </div>
   );
 };
@@ -307,7 +314,7 @@ export const Dive5: React.FC<{
           </div>
           {/* the macro surface, then through it */}
           {surface && th < 0.999 && (
-            <div style={{ position: "absolute", inset: 0, opacity: 1 - th, transform: `scale(${(1 + 0.08 * c01(sp(f, s, "float")) + drift(f - s, 0.008, 702, 32)) * (1 + 3 * th)})` }}>
+            <div style={{ position: "absolute", inset: 0, opacity: 1 - th, transform: `scale(${(1 + 0.08 * c01(sp(f, s, "float")) + 0.06 * c01(sp(f, s + 30, "float")) + drift(f - s, 0.012, 702, 32)) * (1 + 3 * th)})` }}>
               <MedIn m={surface} w={IW} h={IH} />
               <svg width={IW} height={IH} style={{ position: "absolute", inset: 0 }}>
                 {inj.map((p, i) => { const [px, py] = at(surface, IW, IH, p.u, p.v); return <Pulse key={i} f={f} x={px} y={py} at={sessions[i] ?? sessions[0]} r={110} />; })}

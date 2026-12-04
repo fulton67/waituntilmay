@@ -1,0 +1,29 @@
+{
+ "clip": "FACE_sculpt_krea.mp4",
+ "frames": 97,
+ "fps": 24.0,
+ "size": [
+  640,
+  640
+ ],
+ "seconds": 4.04,
+ "d1_max": 0.35,
+ "d1_median": 0.09,
+ "d1_max_at": 1,
+ "first_frame_vs_first_still": 4.11,
+ "last_frame_vs_last_still": 3.0,
+ "first_vs_last_frame": 1.27,
+ "static_region_share": 0.984,
+ "static_drift_first_last": 0.76,
+ "static_d1_max": 0.34,
+ "progress_10_50_90": [
+  6,
+  65,
+  91
+ ],
+ "progress_backtrack_max": 0.044,
+ "eye_d1_max": 0.7,
+ "eye_d1_median": 0.1,
+ "eye_spikes": [],
+ "eye_drift_first_last": 1.57
+}

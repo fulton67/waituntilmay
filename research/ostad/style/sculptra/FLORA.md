@@ -122,7 +122,7 @@ Not made, to save money:
 - K4 came out about 1.3x thicker, not 3x. It does read dense, parallel and scarred, with the nodule.
 - ⚠ physician-check: the woven vs scar-type collagen, the nodule, and the session thickening are all illustrations of his argument, not histology.
 
-## Round 5 (2026-12-04): Krea shot list, NOT RUN yet
+## Round 5 (2026-12-04): Krea shot list (run 2026-12-04 16:35 UTC, see "Round 5 run" below)
 
 Naim's notes on round 4: "I don't actually see scarring". He also wants the face panel made in Krea, and asked to spend carefully. The hard cap for this round is **1,400 CU**, one attempt per shot, no retries.
 
@@ -154,3 +154,23 @@ Naim's notes on round 4: "I don't actually see scarring". He also wants the face
 - **R8:** "Macro close-up of smooth, healthy facial skin surface seen straight on, soft warm peach-pink, fine natural pores and fine skin texture, soft even studio light, shallow depth of field at the edges, clean medical-illustration realism, no hair, no makeup, no blemishes, no person, no face, fills the whole frame, 1:1. No text, no labels, no marks."
 
 Generic illustration only. No Dr. Ostad or patient media goes to Krea. QA each output with `brand/edits/flora-anatomy/sculptra/qa/qa_clip.py` and `pair.py` as in round 4.
+
+### Round 5 run (2026-12-04, local krea-ai MCP after Naim's sign-in)
+
+The model ids on this server are `google/nano-banana-2.1` and `bytedance/seedance-2-5` (`draft: true`, 480p, 4 s, 1:1, first + last frame).
+- **Balance before:** 7,205.16 CU.
+- **Fresh preflight:** 44.44 per still, 304.27 per draft, 1,135.02 total, under the 1,400 cap.
+- **Spent:** 1,135.02 CU, one attempt each, no retries.
+- **Balance after:** 6,070.13 CU.
+- **Input:** the only one was the round-4 K1 still (`COL_woven_krea.png`, a generic illustration), uploaded to Krea assets.
+
+| # | Krea job | Saved as (`brand/edits/flora-anatomy/sculptra/`) | Public name | QA |
+|---|---|---|---|---|
+| R1 | 1b4c33e5 | stills/SCAR_pull_krea.png | scar_pull_krea.png (1600 px) | PASS. The scar is a dense pale knot (u 0.50, v 0.47–0.62); taut strands pull the surface into a clear dimple (u 0.49, v 0.28–0.33); the rest is unchanged (mean abs 3.52; qa/pair_SCAR_pull.jpg) |
+| R2 | 67125c98 | clips/SCAR_pull_krea.mp4 | scar_pull_krea.mp4 | PASS. 97 f; progress 10/50/90 % at f26/68/91, no backtrack; static drift 1.06; the dimple forms as the band contracts (qa/SCAR_pull_krea_sheet.jpg) |
+| R3 | 231125d0 | stills/FACE_A_krea.png | (start frame) | PASS. Generic clay bust, eyes closed, not a likeness; mild mid-face hollowing |
+| R4 | e3221f21 | stills/FACE_B_round_krea.png | (end frame) | PASS. Evenly rounded; cheek edge u 0.35 → 0.31 at v 0.54; brow up unchanged (qa/faces_BAC.jpg). Strong but on brief |
+| R5 | 1c55139a | stills/FACE_C_sculpt_krea.png | (end frame) | PASS. Subtle: cheekbone shading and a sharper jaw angle; silhouette nearly unchanged (mean abs 1.80), so the arrows carry the read |
+| R6 | 6fbc53b8 | clips/FACE_round_krea.mp4 | face_round_krea.mp4 | PASS. Progress f16/57/90; no eye spikes; static drift 1.06 |
+| R7 | 9a09fd7c | clips/FACE_sculpt_krea.mp4 | face_sculpt_krea.mp4 | PASS. Progress f6/65/91, backtrack 0.044; no eye spikes; static drift 0.76 |
+| R8 | 133e5c95 | stills/SKIN_surface_krea.png | skin_surface_krea.png (1600 px) | PASS. Macro pores, no face, no marks |
