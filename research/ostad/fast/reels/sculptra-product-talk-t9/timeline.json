@@ -700,13 +700,23 @@
     "tiles": [
      {
       "med": {
-       "img": "fast/assets/sculptra/nod_nodule_krea.png",
+       "img": "fast/assets/sculptra/inf_inflammation_krea.png",
        "span": 0.5,
-       "cx": 0.52,
-       "cy": 0.6
+       "cx": 0.51,
+       "cy": 0.58
       },
       "label": "Inflammation",
-      "at": 446
+      "at": 446,
+      "push": {
+       "u": 0.51,
+       "v": 0.58,
+       "amt": 0.14
+      },
+      "warm": {
+       "u": 0.51,
+       "v": 0.58,
+       "at": 450
+      }
      },
      {
       "med": {
@@ -744,7 +754,12 @@
        "cy": 0.42
       },
       "label": "Scarring",
-      "at": 506
+      "at": 506,
+      "push": {
+       "u": 0.49,
+       "v": 0.3,
+       "amt": 0.12
+      }
      }
     ],
     "over": {
@@ -1104,6 +1119,6 @@
  ],
  "notes": [
   "round 5: t8 cut unchanged; tech5 layout families (BEATS.md)",
-  "krea r5: scar_pull=yes, face_round=yes, face_sculpt=yes, skin_surface=yes"
+  "krea r5: scar_pull=yes, face_round=yes, face_sculpt=yes, skin_surface=yes, inflammation (5b)=yes"
  ]
 }
