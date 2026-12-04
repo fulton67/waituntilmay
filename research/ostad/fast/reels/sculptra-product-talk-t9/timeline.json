@@ -520,22 +520,9 @@
     },
     "b": {
      "med": {
-      "clip": {
-       "src": "fast/assets/sculptra/ha_swell_krea.mp4",
-       "n": 97,
-       "map": [
-        [
-         0,
-         0
-        ],
-        [
-         145,
-         96
-        ]
-       ]
-      },
-      "span": 0.8,
-      "cy": 0.52
+      "img": "fast/assets/sculptra/ha_macro_krea.png",
+      "span": 0.85,
+      "cy": 0.5
      },
      "label": "Hyaluronic acid: a gel",
      "at": 129
@@ -726,10 +713,14 @@
         "map": [
          [
           0,
-          0
+          58
          ],
          [
           487,
+          58
+         ],
+         [
+          620,
           71
          ]
         ]
@@ -748,24 +739,24 @@
      },
      {
       "med": {
-       "img": "fast/assets/sculptra/scar_pull_krea.png",
-       "span": 0.55,
+       "img": "fast/assets/sculptra/scar_close_krea.png",
+       "span": 0.9,
        "cx": 0.5,
-       "cy": 0.42
+       "cy": 0.4
       },
       "label": "Scarring",
       "at": 506,
       "push": {
-       "u": 0.49,
-       "v": 0.3,
+       "u": 0.5,
+       "v": 0.18,
        "amt": 0.12
       }
      }
     ],
     "over": {
      "med": {
-      "img": "fast/assets/sculptra/sha_swell.png",
-      "span": 0.7,
+      "img": "fast/assets/sculptra/ha_spread_krea.png",
+      "span": 0.75,
       "cy": 0.55
      },
      "label": "Not with hyaluronic acid",

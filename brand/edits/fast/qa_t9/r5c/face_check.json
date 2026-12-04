@@ -1,0 +1,40 @@
+{
+ "frames": 1416,
+ "checked": 379,
+ "detections": 412,
+ "exempt": [
+  [
+   168,
+   304,
+   "mechanism"
+  ],
+  [
+   715,
+   831,
+   "ha"
+  ],
+  [
+   831,
+   1020,
+   "sessions (full frame, then the dock shrink into the chest band)"
+  ],
+  [
+   1201,
+   1367,
+   "contour (room)"
+  ],
+  [
+   1356,
+   99999,
+   "end card (full-frame blur, unchanged from t7/t8)"
+  ]
+ ],
+ "max_unpadded": 0.0,
+ "max_padded": 0.0881,
+ "violations": [],
+ "chin_y_range": [
+  1055,
+  1150
+ ],
+ "pass": true
+}
