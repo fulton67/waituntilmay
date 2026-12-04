@@ -69,3 +69,24 @@ The cut is t7/t8 exactly (59.0 s, 1416 f). Frames below are t9 = t8.
   - tiles lift;
   - everything held drifts.
 - All motion uses the named springs (motion_lint).
+
+## Krea round 5, in (2026-12-04)
+
+The shots R1–R8 ran: 1,135.02 CU, one attempt each, every one QA'd PASS (`research/ostad/style/sculptra/FLORA.md`, "Round 5 run"). Where each went:
+
+- **B3 hero:** `scar_pull_krea.mp4`. The woven collagen contracts into a pale scar knot, and taut strands pull the surface into a dimple.
+  - Marks were measured on the still: "Skin pulled down" points into the dimple (u 0.47, v 0.31); "Scar tissue" points at the knot (u 0.54, v 0.55).
+  - Framing is cy 0.43 with the push-in towards v 0.40, so the dimple stays off the top edge.
+- **B5 scar tile:** `scar_pull_krea.png`, the dimple and knot in one tile.
+- **B8a dive:** it opens on `skin_surface_krea.png` (macro pores, full frame). The injection pulses land on it, then the view goes through to the cross-section.
+- **B9 faces:** generic clay busts (`face_round_krea.mp4`, `face_sculpt_krea.mp4`), not a likeness.
+  - The arrows were measured on the bust silhouettes. The panel shows u 0.28–0.72.
+  - Round: outward arrows to the new cheek and jaw edge (u 0.31/0.69).
+  - Sculpt: lift arrows to the cheekbone (v 0.44), the jaw angle (v 0.56) and the chin (v 0.645).
+
+## Exits (fixed after the first full render)
+
+The cream-room takeovers and the room split used to close their circle wipe around the box centre (y ≈ 957–972). That put a shrinking disc on his mouth and chin for about 12 frames (f296).
+- The circle now collapses into the chest band (y 1371), where the next panel lands.
+- The top edge drops to 1156 on the snap spring, so his face is clear within a few frames.
+- This applies to `Takeover5` and to `Split5` with `room`.

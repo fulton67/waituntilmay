@@ -59,14 +59,16 @@ slots.append({"id": "mechanism", "kind": "tech", "view": "takeover", "start": 16
 
 # B3 hero: scar that reads as scar (the Krea scar-pull clip; fallback: the round-4 woven -> parallel clip)
 if scar:
-    hero_med = {"clip": {"src": S + "scar_pull_krea.mp4", "n": scar, "map": [[0, 0], [297, scar - 1]]}, "span": 0.86, "cy": 0.45}
-    hero_marks = [{"text": "Skin pulled down", "u": 0.5, "v": 0.27, "lx": 230, "ly": 56, "at": 311},
-                  {"text": "Scar tissue", "u": 0.5, "v": 0.6, "lx": 650, "ly": 56, "at": 318}]
+    hero_med = {"clip": {"src": S + "scar_pull_krea.mp4", "n": scar, "map": [[0, 0], [297, scar - 1]]}, "span": 0.86, "cy": 0.43}
+    # window 860 x 406 at S = 1000 shows ~0.41 of the image height: cy 0.43 -> v 0.23-0.63, push-in towards v 0.40 keeps the dimple off the top edge
+    # measured on the R1 still (scar_pull_krea.png): dimple u 0.49 v 0.28-0.33, scar knot u 0.50 v 0.57 (v 0.47-0.62)
+    hero_marks = [{"text": "Skin pulled down", "u": 0.47, "v": 0.31, "lx": 190, "ly": 190, "at": 311},
+                  {"text": "Scar tissue", "u": 0.54, "v": 0.55, "lx": 690, "ly": 250, "at": 318}]
 else:
     hero_med = {"clip": {"src": S + "collagen_scar_krea.mp4", "n": col, "map": [[0, 0], [297, col - 1]]}, "span": 0.86, "cy": 0.48}
     hero_marks = [{"text": "Dense, parallel scar-type collagen", "u": 0.5, "v": 0.6, "lx": 430, "ly": 56, "at": 309}]
 slots.append({"id": "scar", "kind": "tech", "view": "hero", "start": 285, "end": cap_at("personally") - 10, "spring": "settle", "props": {
-    "med": hero_med, "marks": hero_marks, "focus": {"u": 0.5, "v": 0.45}, "bracket": {"u": 0.9, "v0": 0.55, "v1": 0.66, "at": 311}}})
+    "med": hero_med, "marks": hero_marks, "focus": {"u": 0.5, "v": 0.4}, "bracket": {"u": 0.9, "v0": 0.55, "v1": 0.66, "at": 311}}})
 
 # B5 strip: the risks as images, lit on his words; HA slides over on "but not with hyaluronic acid"
 scar_tile = {"img": S + "scar_pull_krea.png", "span": 0.55, "cx": 0.5, "cy": 0.42} if has("scar_pull_krea.png") else {"img": S + "col_scar_krea.png", "span": 0.55, "cx": 0.5, "cy": 0.6}
@@ -102,13 +104,15 @@ if surf:
 slots.append({"id": "sessions", "kind": "tech", "view": "dive", "start": 831, "end": 1176, "spring": "heavy", "props": dive})
 
 # B9 face shapes: Krea busts side by side on the cream room; fallback: the drawn contour (tech4)
+# arrows measured on the R3-R5 stills: panel shows u 0.28-0.72 (S = 924 px); face edge u 0.35/0.65 at v 0.54 (A), 0.31/0.69 (B round);
+# cheekbone v 0.44 u 0.30, jaw angle v 0.56 u 0.35, chin v 0.63 (C sculpt). Round = outward arrows to the new edge; sculpt = lift arrows to the cheekbone, jaw angle, chin.
 if fr and fs:
     slots.append({"id": "contour", "kind": "tech", "view": "split", "start": 1201, "end": 1351, "spring": "heavy", "props": {
         "room": True, "top": 452, "h": 1040, "vs": False, "ink": [[1211, 1357]],
         "a": {"med": {"clip": {"src": S + "face_round_krea.mp4", "n": fr, "map": [[0, 0], [1214, fr - 1]]}, "span": 0.9, "cy": 0.48}, "caps": "Biostimulator", "label": "Rounds out the face", "at": 1204,
-              "arrows": [{"u1": 0.16, "v1": 0.5, "u2": 0.05, "v2": 0.5, "at": 1222}, {"u1": 0.84, "v1": 0.5, "u2": 0.95, "v2": 0.5, "at": 1224}, {"u1": 0.2, "v1": 0.68, "u2": 0.1, "v2": 0.74, "at": 1226}, {"u1": 0.8, "v1": 0.68, "u2": 0.9, "v2": 0.74, "at": 1228}]},
+              "arrows": [{"u1": 0.42, "v1": 0.5, "u2": 0.325, "v2": 0.52, "at": 1222}, {"u1": 0.58, "v1": 0.5, "u2": 0.675, "v2": 0.52, "at": 1224}, {"u1": 0.44, "v1": 0.585, "u2": 0.35, "v2": 0.6, "at": 1226}, {"u1": 0.56, "v1": 0.585, "u2": 0.65, "v2": 0.6, "at": 1228}]},
         "b": {"med": {"clip": {"src": S + "face_sculpt_krea.mp4", "n": fs, "map": [[0, 0], [1322, fs - 1]]}, "span": 0.9, "cy": 0.48}, "caps": "Hyaluronic acid, placed", "label": "Sculpts the face", "at": 1248,
-              "arrows": [{"u1": 0.06, "v1": 0.36, "u2": 0.24, "v2": 0.44, "at": 1326}, {"u1": 0.94, "v1": 0.36, "u2": 0.76, "v2": 0.44, "at": 1328}, {"u1": 0.1, "v1": 0.8, "u2": 0.27, "v2": 0.7, "at": 1330}, {"u1": 0.9, "v1": 0.8, "u2": 0.73, "v2": 0.7, "at": 1332}, {"u1": 0.5, "v1": 0.98, "u2": 0.5, "v2": 0.86, "at": 1334}]}}})
+              "arrows": [{"u1": 0.41, "v1": 0.5, "u2": 0.335, "v2": 0.44, "at": 1326}, {"u1": 0.59, "v1": 0.5, "u2": 0.665, "v2": 0.44, "at": 1328}, {"u1": 0.43, "v1": 0.61, "u2": 0.365, "v2": 0.56, "at": 1330}, {"u1": 0.57, "v1": 0.61, "u2": 0.635, "v2": 0.56, "at": 1332}, {"u1": 0.5, "v1": 0.72, "u2": 0.5, "v2": 0.645, "at": 1334}]}}})
 else:
     c = dict(old["contour"])
     slots.append(c)

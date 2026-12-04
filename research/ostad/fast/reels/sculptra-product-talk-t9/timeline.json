@@ -641,7 +641,7 @@
    "props": {
     "med": {
      "clip": {
-      "src": "fast/assets/sculptra/collagen_scar_krea.mp4",
+      "src": "fast/assets/sculptra/scar_pull_krea.mp4",
       "n": 97,
       "map": [
        [
@@ -655,21 +655,29 @@
       ]
      },
      "span": 0.86,
-     "cy": 0.48
+     "cy": 0.43
     },
     "marks": [
      {
-      "text": "Dense, parallel scar-type collagen",
-      "u": 0.5,
-      "v": 0.6,
-      "lx": 430,
-      "ly": 56,
-      "at": 309
+      "text": "Skin pulled down",
+      "u": 0.47,
+      "v": 0.31,
+      "lx": 190,
+      "ly": 190,
+      "at": 311
+     },
+     {
+      "text": "Scar tissue",
+      "u": 0.54,
+      "v": 0.55,
+      "lx": 690,
+      "ly": 250,
+      "at": 318
      }
     ],
     "focus": {
      "u": 0.5,
-     "v": 0.45
+     "v": 0.4
     },
     "bracket": {
      "u": 0.9,
@@ -730,10 +738,10 @@
      },
      {
       "med": {
-       "img": "fast/assets/sculptra/col_scar_krea.png",
+       "img": "fast/assets/sculptra/scar_pull_krea.png",
        "span": 0.55,
        "cx": 0.5,
-       "cy": 0.6
+       "cy": 0.42
       },
       "label": "Scarring",
       "at": 506
@@ -854,16 +862,16 @@
     },
     "inj": [
      {
-      "u": 0.38,
-      "v": 0.25
+      "u": 0.36,
+      "v": 0.42
      },
      {
-      "u": 0.5,
-      "v": 0.245
+      "u": 0.55,
+      "v": 0.52
      },
      {
-      "u": 0.62,
-      "v": 0.25
+      "u": 0.66,
+      "v": 0.38
      }
     ],
     "bracket": {
@@ -933,27 +941,145 @@
       841,
       1006
      ]
-    ]
+    ],
+    "surface": {
+     "img": "fast/assets/sculptra/skin_surface_krea.png",
+     "span": 0.6,
+     "cx": 0.5,
+     "cy": 0.5
+    }
    }
   },
   {
    "id": "contour",
    "kind": "tech",
-   "view": "contour",
+   "view": "split",
    "start": 1201,
    "end": 1351,
-   "spring": "settle",
+   "spring": "heavy",
    "props": {
-    "left": {
+    "room": true,
+    "top": 452,
+    "h": 1040,
+    "vs": false,
+    "ink": [
+     [
+      1211,
+      1357
+     ]
+    ],
+    "a": {
+     "med": {
+      "clip": {
+       "src": "fast/assets/sculptra/face_round_krea.mp4",
+       "n": 97,
+       "map": [
+        [
+         0,
+         0
+        ],
+        [
+         1214,
+         96
+        ]
+       ]
+      },
+      "span": 0.9,
+      "cy": 0.48
+     },
      "caps": "Biostimulator",
-     "title": "Rounds out the face",
-     "at": 1204
+     "label": "Rounds out the face",
+     "at": 1204,
+     "arrows": [
+      {
+       "u1": 0.42,
+       "v1": 0.5,
+       "u2": 0.325,
+       "v2": 0.52,
+       "at": 1222
+      },
+      {
+       "u1": 0.58,
+       "v1": 0.5,
+       "u2": 0.675,
+       "v2": 0.52,
+       "at": 1224
+      },
+      {
+       "u1": 0.44,
+       "v1": 0.585,
+       "u2": 0.35,
+       "v2": 0.6,
+       "at": 1226
+      },
+      {
+       "u1": 0.56,
+       "v1": 0.585,
+       "u2": 0.65,
+       "v2": 0.6,
+       "at": 1228
+      }
+     ]
     },
-    "right": {
+    "b": {
+     "med": {
+      "clip": {
+       "src": "fast/assets/sculptra/face_sculpt_krea.mp4",
+       "n": 97,
+       "map": [
+        [
+         0,
+         0
+        ],
+        [
+         1322,
+         96
+        ]
+       ]
+      },
+      "span": 0.9,
+      "cy": 0.48
+     },
      "caps": "Hyaluronic acid, placed",
-     "title": "Sculpts the face",
+     "label": "Sculpts the face",
      "at": 1248,
-     "points": 1319
+     "arrows": [
+      {
+       "u1": 0.41,
+       "v1": 0.5,
+       "u2": 0.335,
+       "v2": 0.44,
+       "at": 1326
+      },
+      {
+       "u1": 0.59,
+       "v1": 0.5,
+       "u2": 0.665,
+       "v2": 0.44,
+       "at": 1328
+      },
+      {
+       "u1": 0.43,
+       "v1": 0.61,
+       "u2": 0.365,
+       "v2": 0.56,
+       "at": 1330
+      },
+      {
+       "u1": 0.57,
+       "v1": 0.61,
+       "u2": 0.635,
+       "v2": 0.56,
+       "at": 1332
+      },
+      {
+       "u1": 0.5,
+       "v1": 0.72,
+       "u2": 0.5,
+       "v2": 0.645,
+       "at": 1334
+      }
+     ]
     }
    }
   },
@@ -978,6 +1104,6 @@
  ],
  "notes": [
   "round 5: t8 cut unchanged; tech5 layout families (BEATS.md)",
-  "krea r5: scar_pull=no, face_round=no, face_sculpt=no, skin_surface=no"
+  "krea r5: scar_pull=yes, face_round=yes, face_sculpt=yes, skin_surface=yes"
  ]
 }

@@ -1,0 +1,25 @@
+{
+ "clip": "SCAR_pull_krea.mp4",
+ "frames": 97,
+ "fps": 24.0,
+ "size": [
+  640,
+  640
+ ],
+ "seconds": 4.04,
+ "d1_max": 0.66,
+ "d1_median": 0.15,
+ "d1_max_at": 24,
+ "first_frame_vs_first_still": 3.86,
+ "last_frame_vs_last_still": 3.53,
+ "first_vs_last_frame": 3.56,
+ "static_region_share": 0.9,
+ "static_drift_first_last": 1.06,
+ "static_d1_max": 0.61,
+ "progress_10_50_90": [
+  26,
+  68,
+  91
+ ],
+ "progress_backtrack_max": 0.0
+}
