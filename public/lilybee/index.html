@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lily Buck</title>
 <link rel="icon" href="data:,">
 <style>
@@ -59,8 +59,7 @@
   @media (hover:none){.zarrow.on{display:none}}
   .scatter figure video{display:block;width:100%;height:100%;object-fit:cover}
 
-  .rower{position:fixed;left:0;bottom:6px;z-index:15;height:26px;pointer-events:none;animation:row 70s linear infinite}
-  @keyframes row{from{transform:translateX(-60px)}to{transform:translateX(100vw)}}
+  .rower{position:fixed;left:0;top:0;z-index:15;height:26px;pointer-events:none;transform-origin:0 0;will-change:transform}
 
   #fx{position:fixed;inset:0;z-index:40;pointer-events:none;overflow:hidden}
   .spk{position:absolute;left:0;top:0;width:7px;height:7px;display:none}
@@ -598,6 +597,36 @@ function rain(sources) {
     if (y < 40 || d < -3) bar.classList.remove('away');
     else if (d > 3) bar.classList.add('away');
   }, { passive: true });
+}
+
+// The canoe rides the rim of the screen like a track: down the left edge, around the rounded
+// corner, along the bottom, around the other corner and up the right edge. On phones the corner
+// radius roughly matches the glass, so the boat hugs the real curve of the phone.
+{
+  const boat = document.querySelector('.rower');
+  const SPEED = 22, LEAD = 70, GAP = 1;
+  let t0 = performance.now();
+  function at(d, W, H, R) {
+    const r = R - GAP, q = Math.PI * r / 2, run = W - 2 * R;
+    const segs = [LEAD, q, run, q, LEAD];
+    let i = 0;
+    while (i < 4 && d > segs[i]) d -= segs[i++];
+    if (i === 0) return [GAP, H - R - LEAD + d, Math.PI / 2];
+    if (i === 1) { const a = Math.PI - d / r; return [R + r * Math.cos(a), H - R + r * Math.sin(a), a - Math.PI / 2]; }
+    if (i === 2) return [R + d, H - GAP, 0];
+    if (i === 3) { const a = Math.PI / 2 - d / r; return [W - R + r * Math.cos(a), H - R + r * Math.sin(a), a - Math.PI / 2]; }
+    return [W - GAP, H - R - d, -Math.PI / 2];
+  }
+  function sail(now) {
+    const W = innerWidth, H = innerHeight, R = mobile() ? 46 : 22;
+    const total = 2 * LEAD + Math.PI * (R - GAP) + (W - 2 * R);
+    const d = ((now - t0) / 1000 * SPEED) % total;
+    const [x, y, a] = at(d, W, H, R);
+    boat.style.transform = `translate(${x}px, ${y}px) rotate(${a}rad) translate(-50%, -100%)`;
+    boat.style.opacity = Math.min(1, d / 25, (total - d) / 25);
+    requestAnimationFrame(sail);
+  }
+  if (boat && !calm) requestAnimationFrame(sail);
 }
 
 buildHome();
