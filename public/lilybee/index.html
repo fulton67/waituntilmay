@@ -604,6 +604,11 @@ function rain(sources) {
 // radius roughly matches the glass, so the boat hugs the real curve of the phone.
 {
   const boat = document.querySelector('.rower');
+  // innerHeight stops at Safari's bottom bar; the large viewport (lvh) reaches the true bottom of the
+  // glass, so the boat rows behind the translucent bar the way the photos scroll behind it.
+  const probe = document.createElement('div');
+  probe.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:100vh;height:100lvh;visibility:hidden;pointer-events:none';
+  document.body.append(probe);
   const SPEED = 22, LEAD = 70, GAP = 1;
   let t0 = performance.now();
   function at(d, W, H, R) {
@@ -618,7 +623,7 @@ function rain(sources) {
     return [W - GAP, H - R - d, -Math.PI / 2];
   }
   function sail(now) {
-    const W = innerWidth, H = innerHeight, R = mobile() ? 46 : 22;
+    const W = innerWidth, H = Math.max(innerHeight, probe.offsetHeight), R = mobile() ? 46 : 22;
     const total = 2 * LEAD + Math.PI * (R - GAP) + (W - 2 * R);
     const d = ((now - t0) / 1000 * SPEED) % total;
     const [x, y, a] = at(d, W, H, R);
