@@ -219,3 +219,24 @@ The B7 HA takeover keeps `ha_swell_krea.mp4`.
 **Near-repeat left (not in the brief):** B1's PLLA still `splla_a` is close to the first frame of the B2 mechanism clip `splla.mp4`.
 
 QA sheet for all three: qa/r5c_new.jpg (R1 | R10 | R11 | R12 | sha).
+
+### Round 5d (2026-12-04): session states, four stills
+
+Naim on 5c: "Within repeated treatments I don't see anything changing." Each session word now steps to its own still. The stills are a chain of i2i edits, each one from the previous output, so only the fibrous layer changes.
+- **Model:** `google/nano-banana-2.1` i2i at 1K.
+- **Preflight:** 33.33 CU each, 133.33 CU total, under the 150 CU cap.
+- **Spent:** 133.33 CU, one attempt each.
+- **Balance:** 5,936.80 → 5,803.47 CU.
+- **Inputs:** `splla_b` (already on Krea), then each previous output. Tissue renders only.
+
+| # | Krea job | Input | Saved as | Public name | Used at | QA |
+|---|---|---|---|---|---|---|
+| R13 | ff6769b0 | splla_b | stills/SES_s1_krea.png | ses_s1_krea.png | session 1 (f894) | PASS. A thin, even cream fibrous stripe on top of the woven band (v 0.455–0.49 at u 0.28). The rest is unchanged (mean abs 3.07; qa/pair_SES_s1.jpg). |
+| R14 | c4d6b192 | R13 | stills/SES_s2_krea.png | ses_s2_krea.png | session 2 (f936) | PASS. The layer is about 3× thicker (v 0.342–0.49) and grows up into the dermis. Mean abs 3.23. |
+| R15 | 43cf6bda | R14 | stills/SES_s3_krea.png | ses_s3_krea.png | session 3 (f961) | PASS. The same thickness, now white knotted scar bundles. They pull the surface into a central dimple. Mean abs 5.94. |
+| R16 | 2151c6be | R15 | stills/SES_s4_later_krea.png | ses_s4_later_krea.png | later (f1090) | PASS. One firm nodule (u 0.70, v 0.44) in the scar layer, with a red-pink inflamed halo and a few immune cells. Mean abs 3.88. |
+
+**How the dive uses them:**
+- The dive goes through the skin surface at f872, so all three session words fall on the cross-section. Before that, the dive kept showing the surface until f975, and the sessions were never on screen.
+- Each still snaps in on its word, and a bracket at u 0.28 measures the layer in steps.
+- `sessions_krea.mp4` is no longer used.
