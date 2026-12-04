@@ -72,12 +72,16 @@ slots.append({"id": "scar", "kind": "tech", "view": "hero", "start": 285, "end":
 
 # B5 strip: the risks as images, lit on his words; HA slides over on "but not with hyaluronic acid"
 scar_tile = {"img": S + "scar_pull_krea.png", "span": 0.55, "cx": 0.5, "cy": 0.42} if has("scar_pull_krea.png") else {"img": S + "col_scar_krea.png", "span": 0.55, "cx": 0.5, "cy": 0.6}
+# round 5b (Naim: "inflammation and nodules are the same images"): Inflammation gets its own Krea still (R9, from splla_b like the nodule)
+inf = has("inf_inflammation_krea.png")
+inf_tile = {"med": {"img": S + "inf_inflammation_krea.png", "span": 0.5, "cx": 0.51, "cy": 0.58}, "label": "Inflammation", "at": 446,
+            "push": {"u": 0.51, "v": 0.58, "amt": 0.14}, "warm": {"u": 0.51, "v": 0.58, "at": 450}} if inf else            {"med": {"img": S + "nod_nodule_krea.png", "span": 0.5, "cx": 0.52, "cy": 0.6}, "label": "Inflammation", "at": 446}
 slots.append({"id": "risks", "kind": "tech", "view": "strip", "start": 432, "end": 625, "spring": "settle", "props": {
     "caps": "With biostimulators like Sculptra", "top": 1216,
-    "tiles": [{"med": {"img": S + "nod_nodule_krea.png", "span": 0.5, "cx": 0.52, "cy": 0.6}, "label": "Inflammation", "at": 446},
+    "tiles": [inf_tile,
               {"med": {"clip": {"src": S + "nodule_krea.mp4", "n": NOD_N, "map": [[0, 0], [487, NOD_N - 1]]}, "span": 0.5, "cx": 0.52, "cy": 0.6}, "label": "Nodules", "at": 487,
                "pulse": {"u": 0.52, "v": 0.6, "at": 520}},
-              {"med": scar_tile, "label": "Scarring", "at": 506}],
+              {"med": scar_tile, "label": "Scarring", "at": 506, "push": {"u": 0.49, "v": 0.3, "amt": 0.12}}],  # pulls in on the dimple
     "over": {"med": {"img": S + "sha_swell.png", "span": 0.7, "cy": 0.55}, "label": "Not with hyaluronic acid", "at": 603}}})
 
 # B7 takeover: HA, a smooth gel
@@ -121,7 +125,7 @@ slots.append(dict(old["end"]))
 
 tl = {**{k: v for k, v in T8.items() if k not in ("slots", "notes")}, "reel": REEL, "slots": slots, "tech": 5,
       "notes": ["round 5: t8 cut unchanged; tech5 layout families (BEATS.md)",
-                "krea r5: " + ", ".join(f"{k}={'yes' if v else 'no'}" for k, v in {"scar_pull": scar, "face_round": fr, "face_sculpt": fs, "skin_surface": surf}.items())]}
+                "krea r5: " + ", ".join(f"{k}={'yes' if v else 'no'}" for k, v in {"scar_pull": scar, "face_round": fr, "face_sculpt": fs, "skin_surface": surf, "inflammation (5b)": inf}.items())]}
 d = PUB / REEL
 d.mkdir(parents=True, exist_ok=True)
 (d / "timeline.json").write_text(json.dumps(tl, indent=1, ensure_ascii=False), encoding="utf-8")

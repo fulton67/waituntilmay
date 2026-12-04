@@ -174,3 +174,23 @@ The model ids on this server are `google/nano-banana-2.1` and `bytedance/seedanc
 | R6 | 6fbc53b8 | clips/FACE_round_krea.mp4 | face_round_krea.mp4 | PASS. Progress f16/57/90; no eye spikes; static drift 1.06 |
 | R7 | 9a09fd7c | clips/FACE_sculpt_krea.mp4 | face_sculpt_krea.mp4 | PASS. Progress f6/65/91, backtrack 0.044; no eye spikes; static drift 0.76 |
 | R8 | 133e5c95 | stills/SKIN_surface_krea.png | skin_surface_krea.png (1600 px) | PASS. Macro pores, no face, no marks |
+
+### Round 5b (2026-12-04): R9 Inflammation, one still
+
+Naim: "inflammation and nodules are the same images". In round 5 the Inflammation tile used the round-4 nodule still (K3), and the Nodules tile used the nodule clip that ends on that same frame.
+
+- **Model:** `google/nano-banana-2.1` i2i at 1K, 1:1. The tile is about 290 px wide, so 1K is enough.
+- **Input:** `splla_b`, the same base the nodule came from, so the two tiles match.
+- **Preflight:** 33.33 CU (the 2K quote was 44.44).
+- **Spent:** 33.33 CU, one attempt, no clip.
+- **Balance:** 6,070.13 → 6,036.80 CU.
+
+| # | Krea job | Saved as | Public name | QA |
+|---|---|---|---|---|
+| R9 | 3de03327 | stills/INF_inflammation_krea.png | inf_inflammation_krea.png | PASS. A diffuse warm-red flush along the particle band (u 0.51, v 0.50–0.65); clustered small immune cells around the particles; a few larger multinucleated giant cells; no capsule, no lump, no parallel scar fibres. Changes stay inside the band (mean abs 4.86; qa/pair_INF_inflammation.jpg). It reads as clearly different from the nodule and the scar (qa/risks_three.jpg). |
+
+**Prompt:** "Edit the deep dermis band where the white PLLA particles sit: around the particles there is now an inflammatory reaction. The tissue around the particles is swollen and flushed a warm reddish pink, with a soft warm red halo spreading into the surrounding dermis. Clusters of small round immune cells (macrophages) gather tightly around the particles, with a few larger multinucleated giant cells among them … It is a diffuse, spread-out reaction along the band: no capsule, no round lump, no single nodule, no dense parallel scar fibres. Keep every other pixel identical … No text, no letters, no labels."
+
+**Still repeated elsewhere (not fixed; each needs a new render):**
+- The Scarring tile is R1, the last frame of the B3 scar hero clip, about 8 s earlier.
+- The HA gel is one render family (`sha`, `sha_swell`, and `ha_swell_krea` made from them), shown in three places: B1 materials, the B5 "Not with hyaluronic acid" tile, and the B7 takeover.

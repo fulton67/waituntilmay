@@ -233,7 +233,9 @@ const shiftPush = (m: Med, w: number, h: number, k: Mark, fx: number, fy: number
 
 // ------------------------------------------------------------------ Strip5: a row of image tiles lit on his words (each a glass card with a one-word label);
 // an optional pulse on a tile; an optional card that slides over the strip from the right
-export type Tile = { med: Med; label: string; at: number; pulse?: { u: number; v: number; at: number } };
+export type Tile = { med: Med; label: string; at: number; pulse?: { u: number; v: number; at: number };
+  // each tile its own small motion: push = a slow push-in anchored on (u, v); warm = a soft warm glow breathing over (u, v)
+  push?: { u: number; v: number; amt: number }; warm?: { u: number; v: number; at: number } };
 export const Strip5: React.FC<{ s: number; out: number; spring: SpringName; caps?: string; tiles: Tile[]; over?: { med: Med; label: string; at: number }; top?: number }> = ({ s, out, spring, caps, tiles, over, top = 1176 }) => {
   const f = useCurrentFrame();
   if (f < s || f > out + 16) return null;
@@ -248,8 +250,12 @@ export const Strip5: React.FC<{ s: number; out: number; spring: SpringName; caps
         return (
           <div key={i} style={{ ...glass4(f, 610 + i * 5, 26), left: x, top: top + lift + drift(f - t.at, 3, 611 + i, 32), width: TW, height: TH, opacity: v * (1 - 0.65 * ov), transform: `scale(${0.88 + 0.12 * pop})` }}>
             <div style={{ position: "absolute", left: 10, top: 10, width: TW - 20, height: IH, borderRadius: 18, overflow: "hidden", background: PAPER }}>
-              <div style={{ position: "absolute", inset: 0, transform: `scale(${1 + 0.06 * c01(sp(f, t.at, "float")) + drift(f - t.at, 0.012, 620 + i, 32)})` }}>
+              <div style={{ position: "absolute", inset: 0, transformOrigin: t.push ? (() => { const [ox, oy] = at(t.med, TW - 20, IH, t.push.u, t.push.v); return `${ox.toFixed(1)}px ${oy.toFixed(1)}px`; })() : undefined,
+                transform: `scale(${t.pulse ? 1 : 1 + (t.push?.amt ?? 0.06) * c01(sp(f, t.at, "heavy")) + drift(f - t.at, 0.012, 620 + i, 32)})` }}>
                 <MedIn m={t.med} w={TW - 20} h={IH} />
+                {t.warm && (() => { const [wx, wy] = at(t.med, TW - 20, IH, t.warm.u, t.warm.v);
+                  const g = c01(sp(f, t.warm.at, "float")) * (0.62 + drift(f - t.warm.at, 0.3, 630 + i, 18));
+                  return <div style={{ position: "absolute", inset: 0, opacity: g, mixBlendMode: "multiply", background: `radial-gradient(48% 30% at ${wx.toFixed(1)}px ${wy.toFixed(1)}px, rgba(191,134,98,.5) 0%, rgba(191,134,98,.16) 55%, rgba(191,134,98,0) 100%)` }} />; })()}
                 {t.pulse && (() => { const [px, py] = at(t.med, TW - 20, IH, t.pulse.u, t.pulse.v); return <svg width={TW - 20} height={IH} style={{ position: "absolute", inset: 0 }}><Pulse f={f} x={px} y={py} at={t.pulse.at} r={70} /><Pulse f={f} x={px} y={py} at={t.pulse.at + 14} r={70} /></svg>; })()}
               </div>
             </div>
