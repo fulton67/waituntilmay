@@ -32,6 +32,7 @@ const nextConfig: NextConfig = {
         { source: "/", has: dylan, destination: "/gillenwebsite" },
         { source: "/about", has: dylan, destination: "/gillenwebsite/about" },
         { source: "/discography", has: dylan, destination: "/gillenwebsite/discography" },
+        { source: "/lilybee", destination: "/lilybee/index.html" },
       ],
       afterFiles: [],
       fallback: [],

@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lily Buck</title>
+<link rel="icon" href="data:,">
+<style>
+  :root{
+    --mint:#79c6b0; --pink:#f1c6c9; --sky:#aee0e6; --butter:#ece78e; --brown:#7b5e3b;
+    --ink:#111;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:auto;scrollbar-width:none;overflow-anchor:none}
+  html::-webkit-scrollbar{display:none}
+  body{background:#fff;color:var(--ink);font:12px/1.3 "Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  ::selection{background:var(--mint);color:#fff}
+  a{color:inherit;text-decoration:none}
+
+  nav{position:fixed;top:14px;right:18px;z-index:20;display:flex;gap:16px;letter-spacing:.02em}
+  nav a{padding:2px 4px;background:#fff;opacity:.55;transition:opacity .2s;text-underline-offset:3px;text-decoration-thickness:1px}
+  nav a:hover,nav a.on{opacity:1;text-decoration-line:underline}
+  nav a.contact:hover{background:#fff url(/lilybee/assets/poem-page-yellow.gif) 0 0/45px;text-decoration-line:none}
+  .home-link{position:fixed;top:14px;left:18px;z-index:20;width:9px;height:9px;border-radius:50%;background:var(--mint)}
+  .home-link:hover{background:var(--pink)}
+
+  .view{display:none}
+  .view.on{display:block}
+
+  .scatter{position:relative;width:100%}
+  .scatter figure{position:absolute;cursor:zoom-in;background:#f6f6f6;transition:opacity .6s}
+  .scatter figure img{display:block;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s}
+  .scatter figure img.ready{opacity:1}
+  #v-home{padding-bottom:40vw}
+  .candy{position:absolute;z-index:2;cursor:pointer;transition:transform .2s}
+  .candy:hover{transform:rotate(var(--r)) scale(1.2)!important}
+
+  #v-book{padding:16vh 0 20vh}
+  #v-book .page{display:block;margin:0 auto 16vh;width:auto;max-width:min(86vw,1100px);max-height:82vh;opacity:0;transform:translateY(24px);transition:opacity .8s,transform .8s}
+  #v-book .page.cover{max-width:min(48vw,560px)}
+  #v-book .page.seen{opacity:1;transform:none}
+  #v-book .num{display:block;text-align:center;margin:-13vh 0 13vh;color:var(--brown);opacity:.5;font-size:10px;letter-spacing:.1em}
+
+  #zoom{position:fixed;inset:0;z-index:30;background:rgba(255,255,255,.97);display:none;align-items:center;justify-content:center;cursor:zoom-out;padding:5vh 5vw}
+  #zoom.on{display:flex}
+  #zoom img{max-width:100%;max-height:100%;object-fit:contain}
+
+  .rower{position:fixed;left:0;bottom:6px;z-index:15;height:26px;pointer-events:none;animation:row 70s linear infinite}
+  @keyframes row{from{transform:translateX(-60px)}to{transform:translateX(100vw)}}
+
+  #fx{position:fixed;inset:0;z-index:40;pointer-events:none;overflow:hidden}
+  .spk{position:absolute;left:0;top:0;width:7px;height:7px;display:none}
+  .spk::before,.spk::after{content:"";position:absolute;background:currentColor;box-shadow:0 0 2px currentColor}
+  .spk::before{left:3px;top:0;width:1px;height:7px}
+  .spk::after{top:3px;left:0;height:1px;width:7px}
+  .spk.sm::before{top:2px;height:3px}
+  .spk.sm::after{left:2px;width:3px}
+  .tny{position:absolute;left:0;top:0;width:2px;height:2px;display:none}
+  .tny.sm{width:1px;height:1px}
+
+  .faller{position:fixed;top:-80px;pointer-events:none;animation:fall var(--dur) ease-in forwards}
+  @keyframes fall{to{transform:translateY(calc(100vh + 160px)) translateX(var(--drift)) rotate(var(--spin))}}
+  .star{position:fixed;pointer-events:none;width:var(--size);height:var(--size);animation:pop .35s ease-out forwards,twinkle .5s ease-in-out .35s 3 alternate,starfall var(--dur) ease-in calc(.35s + 1.5s) forwards}
+  .star::before,.star::after{content:"";position:absolute;background:var(--c);border-radius:2px;box-shadow:0 0 6px var(--c)}
+  .star::before{left:45%;width:10%;top:0;height:100%}
+  .star::after{top:45%;height:10%;left:0;width:100%}
+  @keyframes pop{from{transform:scale(0) rotate(0)}70%{transform:scale(1.3) rotate(30deg)}to{transform:scale(1) rotate(45deg)}}
+  @keyframes twinkle{to{opacity:.35;transform:scale(.75) rotate(45deg)}}
+  @keyframes starfall{from{opacity:1;transform:scale(1) rotate(45deg)}to{opacity:.9;transform:translateY(calc(100vh + 60px)) translateX(var(--drift)) rotate(var(--spin)) scale(.6)}}
+
+  @media (max-width:700px){
+    nav{gap:12px;top:12px;right:14px}
+    #v-book .page{max-width:94vw;margin-bottom:10vh}
+    #v-book .page.cover{max-width:70vw}
+    #v-book .num{margin:-7vh 0 7vh}
+    .rower{height:20px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .rower{display:none}
+  }
+</style>
+</head>
+<body>
+<a class="home-link" href="#" aria-label="home"></a>
+<nav>
+  <a href="#book">book</a>
+  <a href="#people">people</a>
+  <a href="#furniture">furniture</a>
+  <a class="contact" href="mailto:studio@lilybuck.net">contact</a>
+</nav>
+
+<main>
+  <section class="view" id="v-home"></section>
+  <section class="view" id="v-book"></section>
+  <section class="view" id="v-people"><div class="scatter" id="peopleWall"></div></section>
+  <section class="view" id="v-made"><div class="scatter" id="madeWall"></div></section>
+</main>
+
+<div id="zoom"><img alt=""></div>
+<img class="rower" src="/lilybee/assets/canoe.gif" alt="">
+<div id="fx"></div>
+
+<script src="/lilybee/data.js"></script>
+<script>
+const S = window.SITE;
+const CANDY = ['/lilybee/assets/candy1.png', '/lilybee/assets/candy9.png', '/lilybee/assets/candy38.png'];
+const GLITTER = ['#79c6b0', '#f1c6c9', '#aee0e6', '#ece78e', '#ff6fae', '#ff3d98', '#f59bd0', '#e25fbf'];
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const mobile = () => innerWidth < 700;
+const rand = (a, b) => a + Math.random() * (b - a);
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+const shuffle = arr => arr.map(v => [Math.random(), v]).sort((a, b) => a[0] - b[0]).map(v => v[1]);
+const fx = document.getElementById('fx');
+
+// Mix `extra` into `base` at random spots so her photos turn up unannounced.
+function sprinkle(base, extra) {
+  const out = [...base];
+  extra.forEach(e => out.splice(Math.floor(Math.random() * (out.length + 1)), 0, e));
+  return out;
+}
+
+// A wall like a pin-board: small prints at irregular heights, mostly loose,
+// now and then butted against the previous one. Positions are in vw so the
+// arrangement keeps its shape at any window size. `prior` lets a new stretch
+// of wall dodge the prints hanging down from the stretch above it.
+function planWall(items, opts = {}) {
+  const sizes = opts.sizes || (mobile() ? [16, 22, 28, 36] : [5, 6.5, 8, 10, 12, 15, 19]);
+  const step = opts.step || (mobile() ? [8, 20] : [2, 9]);
+  const pad = mobile() ? 4 : 2.5;
+  const prior = opts.prior || [];
+  const placed = [...prior];
+  const hits = r => placed.some(p => r.x < p.x + p.w + pad && r.x + r.w + pad > p.x && r.y < p.y + p.h + pad && r.y + r.h + pad > p.y);
+  let y = opts.top ?? 10;
+  let prev = null;
+  items.forEach(it => {
+    const w = pick(sizes);
+    const h = w * it.h / it.w;
+    let r = null;
+    // Now and then a print is butted right up against the one before it.
+    if (prev && Math.random() < 0.18) {
+      const right = { x: prev.x + prev.w, y: Math.random() < 0.5 ? prev.y : prev.y + prev.h - h, w, h };
+      const below = { x: Math.random() < 0.5 ? prev.x : prev.x + prev.w - w, y: prev.y + prev.h, w, h };
+      r = [right, below].find(c => c.x > 3 && c.x + w < 97 && !placed.some(p => p !== prev && c.x < p.x + p.w && c.x + c.w > p.x && c.y < p.y + p.h && c.y + c.h > p.y));
+    }
+    if (!r) {
+      y += rand(...step);
+      for (let tries = 0; !r; tries++) {
+        const c = { x: rand(4, 96 - w), y: y + Math.floor(tries / 12) * 3, w, h };
+        if (!hits(c)) r = c;
+      }
+      y = r.y;
+    }
+    prev = { it, ...r };
+    placed.push(prev);
+  });
+  const out = placed.slice(prior.length);
+  out.end = y;
+  return out;
+}
+
+function drawWall(el, plan, onClick, dy = 0) {
+  el.replaceChildren();
+  let bottom = 0;
+  plan.forEach(p => {
+    const f = document.createElement('figure');
+    Object.assign(f.style, { left: p.x + 'vw', top: p.y - dy + 'vw', width: p.w + 'vw', height: p.h + 'vw' });
+    const img = new Image();
+    img.loading = 'lazy';
+    img.alt = '';
+    img.src = p.w > 18 ? p.it.l : p.it.s;
+    img.onload = () => { img.classList.add('ready'); f.style.background = 'none'; };
+    f.append(img);
+    f.onclick = () => onClick(p.it);
+    el.append(f);
+    bottom = Math.max(bottom, p.y - dy + p.h);
+  });
+  el.style.height = bottom + 12 + 'vw';
+}
+
+const zoom = document.getElementById('zoom');
+function openZoom(it) { zoom.querySelector('img').src = it.l; zoom.classList.add('on'); }
+zoom.onclick = () => zoom.classList.remove('on');
+addEventListener('keydown', e => { if (e.key === 'Escape') zoom.classList.remove('on'); });
+
+// Home: everything, endlessly. Each time you near the bottom a freshly shuffled
+// stretch of wall is planned and hung below, so no pass repeats.
+const home = document.getElementById('v-home');
+const MAX_CHUNKS = 4;
+let homeCursor = 10;
+let homeTail = [];
+const goHome = it => it.to ? (location.hash = it.to) : openZoom(it);
+function homeItems() {
+  const tag = (list, to) => list.map(it => ({ ...it, to }));
+  return shuffle([
+    ...tag(S.book.slice(1, -1), 'book'), ...tag(S.people, 'people'), ...tag(S.made, 'furniture'),
+    ...tag(S.her, null), ...tag(S.rest, null)
+  ]);
+}
+function addCandy(el, plan, dy, height) {
+  const n = 2 + Math.floor(Math.random() * 3);
+  for (let i = 0, tries = 0; i < n && tries < 200; tries++) {
+    const w = mobile() ? rand(6, 8) : rand(2, 3);
+    const c = { x: rand(3, 97 - w), y: rand(2, height - w), w, h: w };
+    if (plan.some(p => c.x < p.x + p.w + 1 && c.x + c.w + 1 > p.x && c.y < p.y - dy + p.h + 1 && c.y + c.h + 1 > p.y - dy)) continue;
+    const img = new Image();
+    img.className = 'candy';
+    img.src = pick(CANDY);
+    img.alt = '';
+    const r = rand(-35, 35).toFixed(0) + 'deg';
+    img.style.setProperty('--r', r);
+    Object.assign(img.style, { left: c.x + 'vw', top: c.y + 'vw', width: c.w + 'vw', transform: `rotate(${r})` });
+    img.onclick = () => rain(CANDY);
+    el.append(img);
+    i++;
+  }
+}
+function addChunk() {
+  const plan = planWall(homeItems(), { top: homeCursor, prior: homeTail });
+  const el = document.createElement('div');
+  el.className = 'scatter';
+  drawWall(el, plan, goHome, homeCursor);
+  const height = plan.end - homeCursor;
+  el.style.height = height + 'vw';
+  addCandy(el, plan, homeCursor, height);
+  home.append(el);
+  homeTail = plan.filter(p => p.y + p.h > plan.end - 40);
+  homeCursor = plan.end;
+}
+function buildHome() {
+  home.replaceChildren();
+  homeCursor = 10;
+  homeTail = [];
+  addChunk();
+}
+function feedHome() {
+  if (!home.classList.contains('on')) return;
+  while (scrollY + innerHeight * 4 > home.offsetHeight) addChunk();
+  const first = home.firstElementChild;
+  // Prints hang up to ~40vw below their stretch, so wait until those are gone too.
+  if (home.children.length > MAX_CHUNKS && first.getBoundingClientRect().bottom + innerWidth * 0.4 < -innerHeight) {
+    const h = first.offsetHeight;
+    first.remove();
+    scrollTo(0, scrollY - h);
+  }
+}
+addEventListener('scroll', feedHome, { passive: true });
+
+function buildBook() {
+  const el = document.getElementById('v-book');
+  el.replaceChildren(...S.book.flatMap((it, i) => {
+    const img = new Image();
+    img.className = 'page' + (i === 0 || i === S.book.length - 1 ? ' cover' : '');
+    img.loading = i < 2 ? 'eager' : 'lazy';
+    img.src = it.l;
+    img.alt = `page ${i + 1}`;
+    img.style.aspectRatio = `${it.w} / ${it.h}`;
+    const n = document.createElement('span');
+    n.className = 'num';
+    n.textContent = String(i + 1).padStart(2, '0');
+    return [img, n];
+  }));
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('seen'); io.unobserve(e.target); }
+  }), { rootMargin: '0px 0px -10% 0px' });
+  el.querySelectorAll('.page').forEach(p => io.observe(p));
+}
+
+function buildPeople() {
+  drawWall(document.getElementById('peopleWall'), planWall(sprinkle(shuffle(S.people), shuffle(S.her).slice(0, 8))), openZoom);
+}
+function buildMade() {
+  const sizes = mobile() ? [44, 56, 64] : [18, 22, 28];
+  drawWall(document.getElementById('madeWall'), planWall(S.made, { sizes, step: mobile() ? [20, 30] : [10, 16] }), openZoom);
+}
+
+const routes = { book: 'book', 1: 'book', people: 'people', 2: 'people', furniture: 'furniture', 3: 'furniture' };
+const sections = { book: 'v-book', people: 'v-people', furniture: 'v-made' };
+function route() {
+  const key = routes[location.hash.replace('#', '')] || '';
+  const id = sections[key] || 'v-home';
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === id));
+  document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', !!key && a.getAttribute('href') === '#' + key));
+  zoom.classList.remove('on');
+  scrollTo(0, 0);
+  feedHome();
+}
+
+// --- glitter ---
+
+// Port of mf2fm's Tinkerbell Magic Sparkle: a star drops from the pointer,
+// shrinks halfway, then turns into a speck that keeps falling.
+function sparkleTrail() {
+  const N = 50;
+  const make = cls => { const d = document.createElement('div'); d.className = cls; fx.append(d); return d; };
+  const pool = Array.from({ length: N }, (_, i) => ({ i, star: make('spk'), tiny: make('tny'), sv: 0, tv: 0, sx: 0, sy: 0, tx: 0, ty: 0 }));
+  let x = -9, y = -9, ox = x, oy = y, last = 0, running = false;
+  const place = (el, px, py) => { el.style.transform = `translate(${px}px,${py}px)`; };
+  function step() {
+    if (Math.abs(x - ox) > 1 || Math.abs(y - oy) > 1) {
+      ox = x; oy = y;
+      const p = pool.find(p => !p.sv);
+      if (p) {
+        p.sx = x - 3; p.sy = y + 1; p.sv = 50;
+        p.star.style.color = pick(GLITTER);
+        p.star.classList.remove('sm');
+        p.star.style.display = 'block';
+        place(p.star, p.sx, p.sy);
+      }
+    }
+    for (const p of pool) {
+      if (p.sv) {
+        if (--p.sv === 25) p.star.classList.add('sm');
+        if (p.sv) {
+          p.sy += 1 + Math.random() * 3;
+          p.sx += (p.i % 5 - 2) / 5;
+          if (p.sy < innerHeight) place(p.star, p.sx, p.sy);
+          else { p.star.style.display = 'none'; p.sv = 0; }
+        } else {
+          p.tv = 50; p.tx = p.sx + 3; p.ty = p.sy + 3;
+          p.tiny.style.background = p.star.style.color;
+          p.tiny.classList.remove('sm');
+          p.tiny.style.display = 'block';
+          place(p.tiny, p.tx, p.ty);
+          p.star.style.display = 'none';
+        }
+      }
+      if (p.tv) {
+        if (--p.tv === 25) p.tiny.classList.add('sm');
+        if (p.tv && p.ty < innerHeight) {
+          p.ty += 1 + Math.random() * 3;
+          p.tx += (p.i % 5 - 2) / 5;
+          place(p.tiny, p.tx, p.ty);
+        } else { p.tiny.style.display = 'none'; p.tv = 0; }
+      }
+    }
+  }
+  // The original ticked every 40ms; keep that pace so the fall speed matches.
+  function tick(t) {
+    if (t - last >= 40) { last = t; step(); }
+    if (pool.some(p => p.sv || p.tv) || x !== ox || y !== oy) requestAnimationFrame(tick);
+    else running = false;
+  }
+  addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse') return;
+    x = e.clientX; y = e.clientY;
+    if (!running) { running = true; requestAnimationFrame(tick); }
+  }, { passive: true });
+}
+
+// Stars pop in at random spots, twinkle for a moment, then drop off the screen.
+function starShower(rounds = 45, perRound = 4) {
+  let made = 0;
+  const timer = setInterval(() => {
+    for (let i = 0; i < perRound; i++) {
+      const s = document.createElement('div');
+      s.className = 'star';
+      const size = Math.random() * 22 + 8;
+      s.style.left = Math.random() * (innerWidth - size) + 'px';
+      s.style.top = Math.random() * innerHeight * 0.7 + 'px';
+      s.style.setProperty('--size', size + 'px');
+      s.style.setProperty('--c', pick(GLITTER));
+      s.style.setProperty('--dur', (Math.random() * 2 + 1.8).toFixed(2) + 's');
+      s.style.setProperty('--drift', (Math.random() * 80 - 40).toFixed(0) + 'px');
+      s.style.setProperty('--spin', (Math.random() * 360 + 180).toFixed(0) + 'deg');
+      s.addEventListener('animationend', e => { if (e.animationName === 'starfall') s.remove(); });
+      fx.append(s);
+    }
+    if (++made >= rounds) clearInterval(timer);
+  }, 70);
+}
+
+// Same recipe as poisoncandyapple.com: a big opening burst, a steady drizzle, then a taper.
+let raining = false;
+function rain(sources) {
+  if (calm || raining) return;
+  raining = true;
+  const one = () => {
+    const img = new Image();
+    img.className = 'faller';
+    img.src = pick(sources);
+    img.alt = '';
+    img.style.left = Math.random() * 100 + 'vw';
+    img.style.width = (Math.random() * 30 + 15) + 'px';
+    img.style.setProperty('--dur', (Math.random() * 2 + 2).toFixed(2) + 's');
+    img.style.setProperty('--drift', (Math.random() * 100 - 50).toFixed(0) + 'px');
+    img.style.setProperty('--spin', (Math.random() * 540 + 180).toFixed(0) + 'deg');
+    img.addEventListener('animationend', () => img.remove());
+    fx.append(img);
+  };
+  const burst = n => { for (let i = 0; i < n; i++) one(); };
+  for (let i = 0; i < 20; i++) setTimeout(() => burst(25), i * 50);
+  setTimeout(() => {
+    const steady = setInterval(() => burst(10), 100);
+    setTimeout(() => {
+      clearInterval(steady);
+      const taper = setInterval(() => burst(5), 200);
+      setTimeout(() => { clearInterval(taper); raining = false; }, 2000);
+    }, 1000);
+  }, 1000);
+}
+
+buildHome();
+buildBook();
+buildPeople();
+buildMade();
+addEventListener('hashchange', route);
+route();
+
+if (!calm) {
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches) sparkleTrail();
+  starShower(24, 3);
+  setInterval(() => { if (!document.hidden) starShower(10, 2); }, 25000);
+}
+
+let lastMobile = mobile();
+addEventListener('resize', () => {
+  if (mobile() === lastMobile) return;
+  lastMobile = mobile();
+  buildHome(); buildPeople(); buildMade();
+  feedHome();
+});
+</script>
+</body>
+</html>
