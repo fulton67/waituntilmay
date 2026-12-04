@@ -460,7 +460,7 @@ function starfall(count = 260, spread = 1800) {
       if (!s.strip.complete || !s.strip.naturalWidth) continue;
       const px = s.strip.naturalHeight;
       const f = ((Math.floor(s.f0 + t * s.flip) % FR) + FR) % FR;
-      ctx.setTransform(dpr, 0, 0, dpr, s.x + Math.sin(t * s.freq * 6.28 + s.phase) * s.swing, s.y);
+      ctx.setTransform(dpr, 0, 0, dpr, (s.x + Math.sin(t * s.freq * 6.28 + s.phase) * s.swing) * dpr, s.y * dpr);
       ctx.rotate(s.rot);
       // A faint edge, like the printed rim on real foil stars, so the bright frames don't vanish on white.
       ctx.shadowColor = 'rgba(60,60,90,.28)'; ctx.shadowBlur = 1.5 * dpr;
@@ -568,7 +568,7 @@ function rain(sources) {
       const k = o.size / Math.max(o.img.naturalWidth, o.img.naturalHeight);
       const w = o.img.naturalWidth * k, hh = o.img.naturalHeight * k;
       ctx.globalAlpha = Math.min(1, (LIFE - o.age) / 1.2);
-      ctx.setTransform(dpr, 0, 0, dpr, o.x, o.y);
+      ctx.setTransform(dpr, 0, 0, dpr, o.x * dpr, o.y * dpr);
       ctx.rotate(o.a);
       ctx.drawImage(o.img, -w / 2, -hh / 2, w, hh);
     }
