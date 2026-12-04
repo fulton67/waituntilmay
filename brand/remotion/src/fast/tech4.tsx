@@ -306,9 +306,10 @@ export const SessionStack: React.FC<{
     }
   });
   const NX = SW * 0.62, NY = BAND - T / 2;
-  // label column: each label sits level with its layer (type on the plate, no leader)
-  const lab = (y: number, text: string, o = 1, size = 27, color = INK) => (
-    <div style={{ position: "absolute", left: 18 + SW + 22, width: LW - 30, top: 70 + y - size * 0.6, font: `600 ${size}px/1.1 ${FONT}`, color, opacity: o }}>{text}</div>
+  // label column (r2): fixed rows in layer order, top to bottom (skin, fibrous layer, scarring in it, fat, nodule), 26 px, no wrap,
+  // every row inside the glass with >= 20 px padding in every state (the moving rows of r1 clipped the nodule label at the panel edge)
+  const lab = (y: number, text: React.ReactNode, o = 1, color = INK) => (
+    <div style={{ position: "absolute", left: 18 + SW + 22, width: LW - 30, top: 70 + y, font: `600 26px/1.1 ${FONT}`, color, opacity: o, whiteSpace: "nowrap" }}>{text}</div>
   );
   return (
     <Panel f={f} s={s} out={out} spring={spring} x={98} y={top} w={PW} h={PH} seed={71}>
@@ -339,11 +340,11 @@ export const SessionStack: React.FC<{
         </svg>}
         <Tag text="Illustration" style={{ right: 12, bottom: 10 }} />
       </div>
-      {lab(42, "Skin")}
-      {lab(BAND - T / 2 - 14, "New fibrous layer", shown, 25)}
-      {lab(BAND - T / 2 + 40, "Scarring", sc, 25)}
-      {lab(BAND + 62, "Fat")}
-      {lab(BAND + 106, "Nodule · inflammation", nd, 22, MUTED)}
+      {lab(8, "Skin")}
+      {lab(72, <>New fibrous<br />layer</>, shown)}
+      {lab(146, "Scarring", sc)}
+      {lab(200, "Fat")}
+      {lab(254, <>Nodule,<br />inflammation</>, nd)}
     </Panel>
   );
 };
