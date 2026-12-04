@@ -50,7 +50,8 @@ export const GlassCard: React.FC<{ s: number; out: number; spring: SpringName; b
 };
 
 // full-frame title: left darkening 0.72 -> 0.18, number + rule + caps, the title typed on by a spring (characters = spring progress)
-export const TitleCard: React.FC<{ s: number; out: number; spring: SpringName; caps?: string; title: string; num?: string; top?: number }> = ({ s, out, spring, caps, title, num, top = 300 }) => {
+// rule = the short line between number and caps (default on, as delivered); Naim 2026-12-04 on round 3: "no hyphen" in that first part -> rule false
+export const TitleCard: React.FC<{ s: number; out: number; spring: SpringName; caps?: string; title: string; num?: string; top?: number; rule?: boolean }> = ({ s, out, spring, caps, title, num, top = 300, rule: showRule = true }) => {
   const f = useCurrentFrame();
   if (f < s || f > out + 16) return null;
   const o = 1 - Math.min(1, sp(f, out, "snap"));
@@ -67,7 +68,7 @@ export const TitleCard: React.FC<{ s: number; out: number; spring: SpringName; c
       <div style={{ position: "absolute", left: M, top: y, width: W - 2 * M, color: WHITE, opacity: o }}>
         {(num || caps) && <div style={{ display: "flex", alignItems: "center", gap: 18, font: `500 26px/1 ${FONT}`, letterSpacing: "0.14em", textTransform: "uppercase", opacity: Math.min(1, rule) }}>
           {num && <span>{num}</span>}
-          <span style={{ display: "inline-block", height: 2, width: 90 * rule, background: WHITE }} />
+          {showRule && <span style={{ display: "inline-block", height: 2, width: 90 * rule, background: WHITE }} />}
           {caps && <span>{caps}</span>}
         </div>}
         <div style={{ font: `600 124px/1.02 ${FONT}`, letterSpacing: "-0.02em", marginTop: 26, textShadow: "0 2px 18px rgba(0,0,0,.35)" }}>

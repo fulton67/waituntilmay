@@ -159,6 +159,10 @@ PAL_ALLOWED = {"#f2efed", "#c3bdbb", "#211b15", "#bf8662", "#89644f", "#505f53",
 # identity" (overrides the 2026-11-17 note for these views only). Other files keep the rule.
 PAL_BRAND_BLUE_FILES = {"tech3.tsx"}
 PAL_BRAND_BLUES = {"#37a9e8", "#cfe9f7", "#c4e4f8", "#9fd6f5", "#7cc8f2", "#2f9fe0"}
+# Fast-lane round-4 views (tech4.tsx, research/ostad/fast/STANDARD_v6b.md): tissue is drawn in the kit colours at an alpha
+# (rgba of a tokens.json colour = still an identity token); blue stays banned there except the two waived lines (arrows, the Ro card light).
+PAL_TOKEN_RGB_FILES = {"tech4.tsx"}
+PAL_TOKEN_RGB = {(242, 239, 237), (195, 189, 187), (33, 27, 21), (191, 134, 98), (137, 100, 79), (80, 95, 83)}
 PAL_BANNED_ID = re.compile(r"\b(?:BLUE|ICE|HL|SKY|C\.blue|C\.sky|C\.ice|ARROW_TOKENS\.blue)\b")
 PAL_ATTR = re.compile(r"\b(stroke|fill|color|background|backgroundColor|borderColor)\s*[=:]\s*\{?\s*([^,}\s>]+)")
 PAL_HEX = re.compile(r"#[0-9a-fA-F]{3,8}\b")
@@ -330,6 +334,10 @@ class Linter:
             bad = pal_bad(mm.group(2))
             if bad and m.path.name in PAL_BRAND_BLUE_FILES and (bad.lower() in PAL_BRAND_BLUES or bad in ("BLUE", "SKY", "ICE") or bad.startswith("rgb")):
                 bad = None  # brand blues allowed in fast-lane tech views (Naim 2026-12-04)
+            if bad and m.path.name in PAL_TOKEN_RGB_FILES and bad.startswith("rgb"):
+                rgb = tuple(int(v) for v in re.findall(r"\d+", bad)[:3])
+                if rgb in PAL_TOKEN_RGB:
+                    bad = None  # a kit token at an alpha (tissue in the kit colours)
             if bad:
                 self.flag(m, c, "PAL", mm.start(), f"{mm.group(1)} = {bad}: not an identity token or glass-system neutral")
         for mm in re.finditer(r"\b(?:disp|caps|text|display)\(\s*[\d.]+\s*,\s*([A-Za-z_.#0-9\"']+)", code):

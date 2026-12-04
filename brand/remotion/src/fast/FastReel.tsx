@@ -7,12 +7,13 @@ import type { SpringName } from "./spring";
 import { Captions, EndCard, GlassCard, ObjectCut, Sfx, TermWindow, TitleCard, type Box, type Caption, type Crop } from "./kit";
 import { CompareLoupes, ContourCompare, FiberCompare, Mechanism, RiskRows, SessionStack } from "./tech";
 import * as T3 from "./tech3";
+import * as T4 from "./tech4";
 
 export type Slot = {
   id: string; kind: "title" | "argument" | "object" | "term" | "end" | "tech";
   view?: "mechanism" | "compare" | "fibers" | "risks" | "sessions" | "contour"; props?: Record<string, unknown>; // kind "tech": a technical visual (tech.tsx)
   start: number; end: number; spring: SpringName; hold?: boolean; // hold = text that must stand still to be read (dead-frame exempt)
-  text?: { caps?: string; title?: string; line?: string; num?: string; label?: string };
+  text?: { caps?: string; title?: string; line?: string; num?: string; label?: string; rule?: boolean };
   box?: Box; src?: string; aspect?: number; at?: number; crop?: Crop; top?: number;
   sfx?: { name: string; frame: number; gain?: number } | null;
   wish?: string; // a graphic the reel wanted that the library lacks (WISHLIST.md); the slot uses the closest component meanwhile
@@ -21,19 +22,19 @@ export type Piece = { id: string; in: number; out: number; at: number; reason?: 
 export type FastTimeline = {
   schema: "fast/1"; reel: string; preset: string; fps: number; durationInFrames: number;
   clip: string; pieces: Piece[]; captions: Caption[]; keywords?: string[]; slots: Slot[];
-  tech?: 2 | 3; // which technical-visual set draws the "tech" slots (default 2 = tech.tsx as delivered; 3 = tech3.tsx, round 3)
+  tech?: 2 | 3 | 4; // which technical-visual set draws the "tech" slots (default 2 = tech.tsx as delivered; 3 = tech3.tsx, round 3; 4 = tech4.tsx, round 4)
 };
 export type FastProps = { reel?: string; pass?: "full" | "gfx"; tl?: FastTimeline };
 
-const SlotView: React.FC<{ s: Slot; clip: string; tech?: 2 | 3 }> = ({ s, clip, tech }) => {
+const SlotView: React.FC<{ s: Slot; clip: string; tech?: 2 | 3 | 4 }> = ({ s, clip, tech }) => {
   const t = s.text ?? {};
   switch (s.kind) {
-    case "title": return <TitleCard s={s.start} out={s.end} spring={s.spring} caps={t.caps} title={t.title ?? ""} num={t.num} top={s.top} />;
+    case "title": return <TitleCard s={s.start} out={s.end} spring={s.spring} caps={t.caps} title={t.title ?? ""} num={t.num} top={s.top} rule={t.rule} />;
     case "argument": return <GlassCard s={s.start} out={s.end} spring={s.spring} box={s.box ?? { left: 98, top: 270, w: 884 }} caps={t.caps} title={t.title ?? ""} line={t.line} seed={s.start % 97} />;
     case "object": return <ObjectCut s={s.start} out={s.end} spring={s.spring} src={s.src ?? ""} label={t.label ?? t.title ?? ""} box={s.box ?? { left: 600, top: 1040, w: 380 }} aspect={s.aspect} seed={s.start % 89} />;
     case "term": return <TermWindow s={s.start} out={s.end} spring={s.spring} clip={clip} at={s.at ?? 0} crop={s.crop ?? { x: 240, y: 420, w: 600, h: 450 }} caps={t.caps ?? "Example"} title={t.title ?? ""} top={s.top} seed={s.start % 83} />;
     case "end": return <EndCard s={s.start} spring={s.spring} />;
-    case "tech": return tech === 3 ? <TechView3 s={s} /> : <TechView s={s} />;
+    case "tech": return tech === 4 ? <TechView4 s={s} /> : tech === 3 ? <TechView3 s={s} /> : <TechView s={s} />;
   }
 };
 
@@ -62,6 +63,20 @@ const TechView3: React.FC<{ s: Slot }> = ({ s }) => {
     case "risks": return <T3.RiskRows {...b} {...p} />;
     case "sessions": return <T3.SessionStack {...b} {...p} />;
     case "contour": return <T3.ContourCompare {...b} {...p} />;
+    default: return null;
+  }
+};
+
+const TechView4: React.FC<{ s: Slot }> = ({ s }) => {
+  const b = { s: s.start, out: s.end, spring: s.spring };
+  const p = (s.props ?? {}) as any; // eslint-disable-line @typescript-eslint/no-explicit-any
+  switch (s.view) {
+    case "mechanism": return <T4.Mechanism {...b} {...p} />;
+    case "compare": return <T4.CompareLoupes {...b} {...p} />;
+    case "fibers": return <T4.FiberCompare {...b} {...p} />;
+    case "risks": return <T4.RiskRows {...b} {...p} />;
+    case "sessions": return <T4.SessionStack {...b} {...p} />;
+    case "contour": return <T4.ContourCompare {...b} {...p} />;
     default: return null;
   }
 };
