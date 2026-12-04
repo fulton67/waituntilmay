@@ -7,6 +7,7 @@ Rules (each from a client note or a shipped mistake; source in the PLAYBOOK):
   BLURFILL   a blurred copy as a fill: filter blur(>= 12 px) on anything (backdrop frost on glass is allowed)   RULES Immersion
   PALETTE    a colour that is not a brand/kit/tokens.json colour or a glass neutral (white / ink / greys)       LESSONS L5, U6
   BLUE       blue highlight, tint, ice or zone fill (#37a9e8 is for arrows only)                               LESSONS L5
+             except in the fast-lane tech views (BRAND_BLUE_OK): Naim 2026-12-04 "use the blues of his brand identity"
   GREEN      any green accent                                                                                  DEC 14d rule 4
   WIDGET     play / pause marks, cursors, sliders, step-player chrome                                          DEC 14d rule 1
   AIGEN      an object / instrument / product image from an AI generator (Flora, Higgsfield, Krea): real cut-outs only
@@ -22,6 +23,7 @@ SRC = ROOT / "brand/remotion/src"
 TOK = json.loads((ROOT / "brand/kit/tokens.json").read_text(encoding="utf-8"))["color"]
 TOKEN_HEX = {v["$value"].lower() for v in TOK.values() if isinstance(v, dict) and v.get("$type") == "color"}
 NEUTRAL_HEX = {"#ffffff", "#fff", "#000", "#000000", "#1d2230", "#6b7183", "#e2e5eb", "#f4f1ec", "#211b15"}
+BRAND_BLUE_OK = {"tech3.tsx"}  # fast-lane tech views: brand blues allowed (Naim 2026-12-04: use the blues of his brand identity)
 BLUE_HEX = {"#37a9e8", "#cfe9f7", "#c4e4f8", "#9fd6f5", "#7cc8f2", "#2f9fe0"}
 HEX = re.compile(r"#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b")
 RGB = re.compile(r"rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)")
@@ -58,8 +60,9 @@ def lint(p: Path):
     out = []
     txt = p.read_text(encoding="utf-8", errors="replace")
     lines = txt.splitlines()
+    file_allow = {"BLUE"} if p.name in BRAND_BLUE_OK else set()
     for n, raw in enumerate(lines, 1):
-        allow = set(re.findall(r"banned-lint:\s*allow\s+([A-Z]+)", raw))
+        allow = set(re.findall(r"banned-lint:\s*allow\s+([A-Z]+)", raw)) | file_allow
         s = raw.strip()
         if s.startswith(("//", "*", "import")):
             continue

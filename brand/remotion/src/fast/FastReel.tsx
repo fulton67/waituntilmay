@@ -6,6 +6,7 @@ import { AbsoluteFill, OffthreadVideo, Sequence, staticFile } from "remotion";
 import type { SpringName } from "./spring";
 import { Captions, EndCard, GlassCard, ObjectCut, Sfx, TermWindow, TitleCard, type Box, type Caption, type Crop } from "./kit";
 import { CompareLoupes, ContourCompare, FiberCompare, Mechanism, RiskRows, SessionStack } from "./tech";
+import * as T3 from "./tech3";
 
 export type Slot = {
   id: string; kind: "title" | "argument" | "object" | "term" | "end" | "tech";
@@ -16,14 +17,15 @@ export type Slot = {
   sfx?: { name: string; frame: number; gain?: number } | null;
   wish?: string; // a graphic the reel wanted that the library lacks (WISHLIST.md); the slot uses the closest component meanwhile
 };
-export type Piece = { id: string; in: number; out: number; at: number; reason?: string; muted?: boolean }; // source seconds -> composition frame `at`
+export type Piece = { id: string; in: number; out: number; at: number; reason?: string; muted?: boolean; rate?: number }; // source seconds -> composition frame `at`; rate = playback speed (audio keeps pitch: Remotion renders it with atempo)
 export type FastTimeline = {
   schema: "fast/1"; reel: string; preset: string; fps: number; durationInFrames: number;
   clip: string; pieces: Piece[]; captions: Caption[]; keywords?: string[]; slots: Slot[];
+  tech?: 2 | 3; // which technical-visual set draws the "tech" slots (default 2 = tech.tsx as delivered; 3 = tech3.tsx, round 3)
 };
 export type FastProps = { reel?: string; pass?: "full" | "gfx"; tl?: FastTimeline };
 
-const SlotView: React.FC<{ s: Slot; clip: string }> = ({ s, clip }) => {
+const SlotView: React.FC<{ s: Slot; clip: string; tech?: 2 | 3 }> = ({ s, clip, tech }) => {
   const t = s.text ?? {};
   switch (s.kind) {
     case "title": return <TitleCard s={s.start} out={s.end} spring={s.spring} caps={t.caps} title={t.title ?? ""} num={t.num} top={s.top} />;
@@ -31,7 +33,7 @@ const SlotView: React.FC<{ s: Slot; clip: string }> = ({ s, clip }) => {
     case "object": return <ObjectCut s={s.start} out={s.end} spring={s.spring} src={s.src ?? ""} label={t.label ?? t.title ?? ""} box={s.box ?? { left: 600, top: 1040, w: 380 }} aspect={s.aspect} seed={s.start % 89} />;
     case "term": return <TermWindow s={s.start} out={s.end} spring={s.spring} clip={clip} at={s.at ?? 0} crop={s.crop ?? { x: 240, y: 420, w: 600, h: 450 }} caps={t.caps ?? "Example"} title={t.title ?? ""} top={s.top} seed={s.start % 83} />;
     case "end": return <EndCard s={s.start} spring={s.spring} />;
-    case "tech": return <TechView s={s} />;
+    case "tech": return tech === 3 ? <TechView3 s={s} /> : <TechView s={s} />;
   }
 };
 
@@ -50,17 +52,31 @@ const TechView: React.FC<{ s: Slot }> = ({ s }) => {
   }
 };
 
+const TechView3: React.FC<{ s: Slot }> = ({ s }) => {
+  const b = { s: s.start, out: s.end, spring: s.spring };
+  const p = (s.props ?? {}) as any; // eslint-disable-line @typescript-eslint/no-explicit-any
+  switch (s.view) {
+    case "mechanism": return <T3.Mechanism {...b} {...p} />;
+    case "compare": return <T3.CompareLoupes {...b} {...p} />;
+    case "fibers": return <T3.FiberCompare {...b} {...p} />;
+    case "risks": return <T3.RiskRows {...b} {...p} />;
+    case "sessions": return <T3.SessionStack {...b} {...p} />;
+    case "contour": return <T3.ContourCompare {...b} {...p} />;
+    default: return null;
+  }
+};
+
 export const FastReel: React.FC<FastProps> = ({ tl, pass = "full" }) => {
   if (!tl) return null;
   const full = pass === "full";
   return (
     <AbsoluteFill style={{ background: full ? "#000" : "transparent" }}>
       {full && tl.pieces.map((p) => (
-        <Sequence key={p.id} from={p.at} durationInFrames={Math.max(1, Math.round((p.out - p.in) * tl.fps))}>
-          <OffthreadVideo src={staticFile(tl.clip)} startFrom={Math.round(p.in * tl.fps)} muted={!!p.muted} toneMapped={false} style={{ width: 1080, height: 1920 }} />
+        <Sequence key={p.id} from={p.at} durationInFrames={Math.max(1, Math.round((p.out - p.in) * tl.fps / (p.rate ?? 1)))}>
+          <OffthreadVideo src={staticFile(tl.clip)} startFrom={Math.round(p.in * tl.fps)} playbackRate={p.rate ?? 1} muted={!!p.muted} toneMapped={false} style={{ width: 1080, height: 1920 }} />
         </Sequence>
       ))}
-      {tl.slots.map((s) => <SlotView key={s.id} s={s} clip={tl.clip} />)}
+      {tl.slots.map((s) => <SlotView key={s.id} s={s} clip={tl.clip} tech={tl.tech} />)}
       <Captions captions={tl.captions} keywords={tl.keywords} ink={tl.slots.filter((s) => s.view === "mechanism").map((s): [number, number] => [s.start + 10, s.end + 6])} />
       {full && tl.slots.filter((s) => s.sfx).map((s) => <Sfx key={`sfx-${s.id}`} frame={s.sfx!.frame} name={s.sfx!.name} gain={s.sfx!.gain} />)}
     </AbsoluteFill>

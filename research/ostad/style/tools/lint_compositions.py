@@ -155,6 +155,10 @@ def any_stroke(body: str) -> bool:
 # ink and mutes, and neutral greys / navy shadows. Flagged: the blue / ice / highlighter tokens and any other saturated literal.
 PAL_ALLOWED = {"#f2efed", "#c3bdbb", "#211b15", "#bf8662", "#89644f", "#505f53", "#fff", "#ffffff", "#1d2230", "#6b7183", "#202532", "#000", "#000000",
                "#373737", "#8e8e8e", "#bcbcbc", "#11151d", "#faf8f5", "#9a918a", "#5d544c", "#e2e5eb"}
+# Fast-lane tech views (brand/remotion/src/fast/tech3.tsx) may use the brand blues: Naim 2026-12-04, "use the blues ... within his brand
+# identity" (overrides the 2026-11-17 note for these views only). Other files keep the rule.
+PAL_BRAND_BLUE_FILES = {"tech3.tsx"}
+PAL_BRAND_BLUES = {"#37a9e8", "#cfe9f7", "#c4e4f8", "#9fd6f5", "#7cc8f2", "#2f9fe0"}
 PAL_BANNED_ID = re.compile(r"\b(?:BLUE|ICE|HL|SKY|C\.blue|C\.sky|C\.ice|ARROW_TOKENS\.blue)\b")
 PAL_ATTR = re.compile(r"\b(stroke|fill|color|background|backgroundColor|borderColor)\s*[=:]\s*\{?\s*([^,}\s>]+)")
 PAL_HEX = re.compile(r"#[0-9a-fA-F]{3,8}\b")
@@ -324,6 +328,8 @@ class Linter:
                     self.flag(m, c, "BOX1", off, "text inside a flat filled box (no depth: no blur, shadow or glass)")
         for mm in PAL_ATTR.finditer(code):
             bad = pal_bad(mm.group(2))
+            if bad and m.path.name in PAL_BRAND_BLUE_FILES and (bad.lower() in PAL_BRAND_BLUES or bad in ("BLUE", "SKY", "ICE") or bad.startswith("rgb")):
+                bad = None  # brand blues allowed in fast-lane tech views (Naim 2026-12-04)
             if bad:
                 self.flag(m, c, "PAL", mm.start(), f"{mm.group(1)} = {bad}: not an identity token or glass-system neutral")
         for mm in re.finditer(r"\b(?:disp|caps|text|display)\(\s*[\d.]+\s*,\s*([A-Za-z_.#0-9\"']+)", code):

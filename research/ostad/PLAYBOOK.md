@@ -6,7 +6,7 @@ A production session reads only this page, the reel's timeline and its transcrip
 1. Raw camera-roll footage: no grade, tone map, brightening or opacity change; `toneMapped={false}`; HDR master from the HLG originals.
 2. 1080 × 1920, 24 fps. Margins 98, top safe 250, chest band 1040, captions 1594 (px).
 3. One material: calm glass (frost, hairline rim, long soft shadow, two slow light blobs).
-4. Ink `#1d2230`, muted `#6b7183`, white, kit cream `#f2efed` and sand `#bf8662`. Blue `#37a9e8` only on arrows.
+4. Ink `#1d2230`, muted `#6b7183`, white, kit cream `#f2efed` and sand `#bf8662`. In the technical views (`tech3.tsx`) the brand blues (`#37a9e8`, `#2f9fe0`, tints `#cfe9f7` / `#9fd6f5`) carry every accent: chips, counters, fibres, the product-made layer, arrows and placement marks. Naim 2026-12-04: "use the blues of his brand identity". Elsewhere blue stays on arrows only. Every loupe sits inside a glass panel, with its label inside the same glass.
 5. Neue Haas Grotesk Display: caps 500 +0.13em, titles 600, captions white 600, 1–3 words.
 6. Nothing covers a face: cards go in the face-free band from the face track.
 7. Show the thing: the literal subject of the line (his product, the real instrument, her own feature).
@@ -25,11 +25,12 @@ A production session reads only this page, the reel's timeline and its transcrip
 - **Sound** only on heroes: the title, the one mechanism cutaway and the end card (3 a reel; Naim 2026-11-25: a sound on every card is "tacky"). It lands on the spring's first reach (`sfxAtSettle`), not the release. Title 0.32, hero 0.24, end 0.16. Master −14 LUFS, ≤ −1 dBTP.
 - **Audio-driven motion** sets a spring's target (`useAudioSpring`), never a size or position directly.
 - **Cuts** happen only at sentence ends, mid-gap in a silence ≥ 80 ms (noise floor + 8 dB), keeping ≥ 25 ms of the gap on the speech side.
+- **Pace** (Naim 2026-12-04: "a bit faster ... more digestible"): cut every measured silence of 0.28 s or more inside a kept piece down to 0.20 s, half on each side. Measure on the audio: whisper's word ends run into the pauses. Then play the footage at 1.12x; Remotion's atempo keeps his pitch. The end-card tail stays at 1.0x. Worked example: `research/ostad/fast/reels/sculptra-product-talk-t7/build.py`.
 - **Dead frames:** no graphic holds still for more than 12 f. The fix is `drift()` on `float`. Captions, and slots marked `hold`, are exempt.
 
 ## 3. Banned
 - CSS transitions and keyframes, stock easings, bezier curves, hand-made ease functions, linear ramps on the frame, and raw sine breathing. Lint: `tools/motion_lint.py`.
-- Strike-through text. Blue highlights, tints or zone fills. Green. Off-palette colour. Flat filled boxes behind text. Dot-and-line callouts. Lint: `tools/banned_lint.py`, which includes `lint_compositions.py`.
+- Strike-through text. Blue highlights, tints or zone fills outside the technical views (tech3.tsx is allowed the brand blues, by file, in both lints). Green. Off-palette colour. Flat filled boxes behind text. Dot-and-line callouts. Lint: `tools/banned_lint.py`, which includes `lint_compositions.py`.
 - Blurred copies of footage as a fill. Play/pause marks, cursors and sliders. Glossy glass letters. Overshoot that wasn't made by a spring.
 - AI-generated or AI-upscaled instruments, products, results or faces. Never use Higgsfield. Krea needs Naim's approval. Patient footage never goes to any AI or online service.
 - A graphic on the first passing mention of a thing (show it where he explains it).
