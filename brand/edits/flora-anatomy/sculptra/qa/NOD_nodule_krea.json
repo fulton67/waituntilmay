@@ -1,0 +1,25 @@
+{
+ "clip": "NOD_nodule_krea.mp4",
+ "frames": 97,
+ "fps": 24.0,
+ "size": [
+  640,
+  640
+ ],
+ "seconds": 4.04,
+ "d1_max": 2.47,
+ "d1_median": 0.35,
+ "d1_max_at": 84,
+ "first_frame_vs_first_still": 2.93,
+ "last_frame_vs_last_still": 2.31,
+ "first_vs_last_frame": 2.24,
+ "static_region_share": 0.952,
+ "static_drift_first_last": 1.12,
+ "static_d1_max": 2.49,
+ "progress_10_50_90": [
+  5,
+  67,
+  93
+ ],
+ "progress_backtrack_max": 0.224
+}

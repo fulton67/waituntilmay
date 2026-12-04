@@ -1,0 +1,25 @@
+{
+ "clip": "COL_scar_krea.mp4",
+ "frames": 97,
+ "fps": 24.0,
+ "size": [
+  640,
+  640
+ ],
+ "seconds": 4.04,
+ "d1_max": 1.84,
+ "d1_median": 0.23,
+ "d1_max_at": 53,
+ "first_frame_vs_first_still": 2.71,
+ "last_frame_vs_last_still": 3.19,
+ "first_vs_last_frame": 3.25,
+ "static_region_share": 0.899,
+ "static_drift_first_last": 0.86,
+ "static_d1_max": 1.45,
+ "progress_10_50_90": [
+  25,
+  60,
+  64
+ ],
+ "progress_backtrack_max": 0.085
+}
