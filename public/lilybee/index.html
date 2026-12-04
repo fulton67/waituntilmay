@@ -484,7 +484,7 @@ function starfall(count = 260, spread = 1800) {
       strip: pick(strips), size, r: size * 0.36, x: rand(-0.03, 1.03) * innerWidth, vx: 0, va: 0,
       drag: G / term, swing: rand(15, 45), freq: rand(0.6, 1.6), phase: rand(0, 6.3),
       rot: rand(0, 6.3), vrot: rand(-1.2, 1.2), flip: rand(9, 22) * (Math.random() < 0.5 ? -1 : 1), f0: rand(0, FR),
-      age: 0, rest: 0, touched: -1, frame: 0,
+      age: 0, rest: 0, touched: -1, frame: 0, slide: rand(70, 150),
     };
   });
   let last = t0;
@@ -505,12 +505,15 @@ function starfall(count = 260, spread = 1800) {
       for (let k = 0; k < SUB; k++) {
         s.vy += (G - s.drag * s.vy) * h;
         // In the air it swings side to side; resting on a print it just slides and slows.
-        const want = landed ? 0 : Math.cos(s.age * s.freq * 6.28 + s.phase) * s.swing * s.freq * 2;
-        s.vx += (want - s.vx) * Math.min(1, (landed ? 3 : 4) * h);
+        if (!landed) s.vx += (Math.cos(s.age * s.freq * 6.28 + s.phase) * s.swing * s.freq * 2 - s.vx) * Math.min(1, 4 * h);
         s.x += s.vx * h; s.y += s.vy * h;
-        for (const b of bx) if (hitBox(s, b, 0.12, 0.9)) s.touched = s.age;
+        for (const b of bx) if (hitBox(s, b, 0.12, 0.9)) {
+          s.touched = s.age;
+          // Tops are slick: a star that lands slides toward the nearer edge and drops off instead of piling up.
+          if (s.y < b.top) { const dir = s.x < (b.left + b.right) / 2 ? -1 : 1; s.vx = dir * Math.max(Math.abs(s.vx), s.slide); }
+        }
       }
-      if (landed) { s.rest += dt; s.vrot *= 0.9; } else s.rest = 0;
+      if (landed) { s.rest += dt; s.vrot *= 0.9; }
       s.rot += s.vrot * dt;
       const fade = Math.min(1, (LIFE - s.age) / 1, (REST + 0.8 - s.rest) / 0.8);
       if (fade <= 0) { s.dead = true; continue; }
