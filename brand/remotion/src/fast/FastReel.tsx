@@ -8,10 +8,11 @@ import { Captions, EndCard, GlassCard, ObjectCut, Sfx, TermWindow, TitleCard, ty
 import { CompareLoupes, ContourCompare, FiberCompare, Mechanism, RiskRows, SessionStack } from "./tech";
 import * as T3 from "./tech3";
 import * as T4 from "./tech4";
+import * as T5 from "./tech5";
 
 export type Slot = {
   id: string; kind: "title" | "argument" | "object" | "term" | "end" | "tech";
-  view?: "mechanism" | "compare" | "fibers" | "risks" | "sessions" | "contour"; props?: Record<string, unknown>; // kind "tech": a technical visual (tech.tsx)
+  view?: "mechanism" | "compare" | "fibers" | "risks" | "sessions" | "contour" | "split" | "takeover" | "hero" | "strip" | "dive"; props?: Record<string, unknown>; // kind "tech": a technical visual (tech.tsx)
   start: number; end: number; spring: SpringName; hold?: boolean; // hold = text that must stand still to be read (dead-frame exempt)
   text?: { caps?: string; title?: string; line?: string; num?: string; label?: string; rule?: boolean };
   box?: Box; src?: string; aspect?: number; at?: number; crop?: Crop; top?: number;
@@ -22,11 +23,11 @@ export type Piece = { id: string; in: number; out: number; at: number; reason?: 
 export type FastTimeline = {
   schema: "fast/1"; reel: string; preset: string; fps: number; durationInFrames: number;
   clip: string; pieces: Piece[]; captions: Caption[]; keywords?: string[]; slots: Slot[];
-  tech?: 2 | 3 | 4; // which technical-visual set draws the "tech" slots (default 2 = tech.tsx as delivered; 3 = tech3.tsx, round 3; 4 = tech4.tsx, round 4)
+  tech?: 2 | 3 | 4 | 5; // which technical-visual set draws the "tech" slots (default 2 = tech.tsx as delivered; 3 = tech3.tsx, round 3; 4 = tech4.tsx, round 4; 5 = tech5.tsx, round 5, with tech4 for the views it keeps)
 };
 export type FastProps = { reel?: string; pass?: "full" | "gfx"; tl?: FastTimeline };
 
-const SlotView: React.FC<{ s: Slot; clip: string; tech?: 2 | 3 | 4 }> = ({ s, clip, tech }) => {
+const SlotView: React.FC<{ s: Slot; clip: string; tech?: 2 | 3 | 4 | 5 }> = ({ s, clip, tech }) => {
   const t = s.text ?? {};
   switch (s.kind) {
     case "title": return <TitleCard s={s.start} out={s.end} spring={s.spring} caps={t.caps} title={t.title ?? ""} num={t.num} top={s.top} rule={t.rule} />;
@@ -34,7 +35,7 @@ const SlotView: React.FC<{ s: Slot; clip: string; tech?: 2 | 3 | 4 }> = ({ s, cl
     case "object": return <ObjectCut s={s.start} out={s.end} spring={s.spring} src={s.src ?? ""} label={t.label ?? t.title ?? ""} box={s.box ?? { left: 600, top: 1040, w: 380 }} aspect={s.aspect} seed={s.start % 89} />;
     case "term": return <TermWindow s={s.start} out={s.end} spring={s.spring} clip={clip} at={s.at ?? 0} crop={s.crop ?? { x: 240, y: 420, w: 600, h: 450 }} caps={t.caps ?? "Example"} title={t.title ?? ""} top={s.top} seed={s.start % 83} />;
     case "end": return <EndCard s={s.start} spring={s.spring} />;
-    case "tech": return tech === 4 ? <TechView4 s={s} /> : tech === 3 ? <TechView3 s={s} /> : <TechView s={s} />;
+    case "tech": return tech === 5 ? <TechView5 s={s} /> : tech === 4 ? <TechView4 s={s} /> : tech === 3 ? <TechView3 s={s} /> : <TechView s={s} />;
   }
 };
 
@@ -81,6 +82,25 @@ const TechView4: React.FC<{ s: Slot }> = ({ s }) => {
   }
 };
 
+const TechView5: React.FC<{ s: Slot }> = ({ s }) => {
+  const b = { s: s.start, out: s.end, spring: s.spring };
+  const p = (s.props ?? {}) as any; // eslint-disable-line @typescript-eslint/no-explicit-any
+  switch (s.view) {
+    case "split": return <T5.Split5 {...b} {...p} />;
+    case "takeover": return <T5.Takeover5 {...b} {...p} />;
+    case "hero": return <T5.Hero5 {...b} {...p} />;
+    case "strip": return <T5.Strip5 {...b} {...p} />;
+    case "dive": return <T5.Dive5 {...b} {...p} />;
+    default: return <TechView4 s={s} />;
+  }
+};
+
+// captions turn ink while a light full-frame view is up: the mechanism, and any slot whose props carry ink: [from, to]
+const inkRanges = (slots: Slot[]): [number, number][] => [
+  ...slots.filter((s) => s.view === "mechanism").map((s): [number, number] => [s.start + 10, s.end + 6]),
+  ...slots.flatMap((s) => ((s.props as { ink?: [number, number][] } | undefined)?.ink ?? [])),
+];
+
 export const FastReel: React.FC<FastProps> = ({ tl, pass = "full" }) => {
   if (!tl) return null;
   const full = pass === "full";
@@ -92,7 +112,7 @@ export const FastReel: React.FC<FastProps> = ({ tl, pass = "full" }) => {
         </Sequence>
       ))}
       {tl.slots.map((s) => <SlotView key={s.id} s={s} clip={tl.clip} tech={tl.tech} />)}
-      <Captions captions={tl.captions} keywords={tl.keywords} ink={tl.slots.filter((s) => s.view === "mechanism").map((s): [number, number] => [s.start + 10, s.end + 6])} />
+      <Captions captions={tl.captions} keywords={tl.keywords} ink={inkRanges(tl.slots)} />
       {full && tl.slots.filter((s) => s.sfx).map((s) => <Sfx key={`sfx-${s.id}`} frame={s.sfx!.frame} name={s.sfx!.name} gain={s.sfx!.gain} />)}
     </AbsoluteFill>
   );

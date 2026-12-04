@@ -121,3 +121,36 @@ Not made, to save money:
 **Results:**
 - K4 came out about 1.3x thicker, not 3x. It does read dense, parallel and scarred, with the nodule.
 - ⚠ physician-check: the woven vs scar-type collagen, the nodule, and the session thickening are all illustrations of his argument, not histology.
+
+## Round 5 (2026-12-04): Krea shot list, NOT RUN yet
+
+Naim's notes on round 4: "I don't actually see scarring". He also wants the face panel made in Krea, and asked to spend carefully. The hard cap for this round is **1,400 CU**, one attempt per shot, no retries.
+
+**Not run because Krea was unreachable.** The claude.ai Krea connector answered 404 "Server not found". The local `krea-ai` server needs Naim to sign in (`/mcp`, then krea-ai). Every shot below is costed from round 4's preflight quotes (nano-banana-2.1 i2i or t2i at 2K: 44.44 CU; seedance-2-5 480p 4 s draft: 304.27 CU). **Run a fresh preflight before generating.**
+
+**Wiring:** each output drops into round 5 by file name in `public/fast/assets/sculptra/`. See `research/ostad/fast/reels/sculptra-product-talk-t9/build.py`. Until then the build uses the round-4 fallbacks.
+
+| # | Shot | Model | Input | Output (public name) | Est. CU |
+|---|---|---|---|---|---|
+| R1 | Scar B: contracted scar band tethering the surface into a dimple | nano-banana-2.1 i2i 2K 1:1 | `COL_woven_krea.png` (round 4 K1: normal woven dermis) | `scar_pull_krea.png` | 44.44 |
+| R2 | Scar pull: woven → contracted band, surface pulled down | seedance-2-5 draft 480p 4 s 1:1, first + last frame | K1 → R1 | `scar_pull_krea.mp4` | 304.27 |
+| R3 | Face A: generic bust, mid-face volume loss | nano-banana-2.1 t2i 2K 1:1 | — | (start frame only) | 44.44 |
+| R4 | Face B: evenly rounded, diffuse fullness | nano-banana-2.1 i2i | R3 | (end frame) | 44.44 |
+| R5 | Face C: cheekbone, jaw angle and chin defined | nano-banana-2.1 i2i | R3 | (end frame) | 44.44 |
+| R6 | Face A → B | seedance-2-5 draft 480p 4 s | R3 → R4 | `face_round_krea.mp4` | 304.27 |
+| R7 | Face A → C | seedance-2-5 draft 480p 4 s | R3 → R5 | `face_sculpt_krea.mp4` | 304.27 |
+| R8 | Macro skin surface (for the dive) | nano-banana-2.1 t2i 2K 1:1 | — | `skin_surface_krea.png` | 44.44 |
+| | **Total** | | | | **1,134.99 CU** (cap 1,400) |
+
+**Run order:** R1–R2 (the scar), then R3–R7 (the faces), then R8 only if the fresh preflight total still fits under the cap.
+
+**Prompts** (round-1/4 wording; tissue stills end with the usual "Keep every other pixel identical: the circle, …, the framing. No text, no letters, no labels."):
+- **R1:** "Edit the deep dermis band and the skin surface above its centre: the woven collagen in the middle third of the band has become a dense, pale, slightly glossy fibrotic scar: tight parallel bundles packed together, contracted and puckered, and as it contracts it pulls the tissue above it downward so the skin surface directly over it dips into a visible small dimple; thin taut fibrous strands run from the scar up toward the dimple. Either side of the scar the woven collagen and the smooth surface stay as they are. …"
+- **R2:** "First frame is the first image, last frame is the second image. Locked-off camera, a still medical cross-section of skin inside a circle on white. Slowly, the woven collagen in the middle of the deep band tightens into a dense, pale, glossy scar that contracts and draws together, and as it contracts it pulls the skin surface directly above it down into a small dimple. The rest of the dermis, the fat and the white lowest layer do not move. Locked-off camera, no zoom, no pan, no rotation. Same lighting, same background, same framing in every frame. No text, no logos, no hands, no flicker, no morphing of other features; only the named structure moves."
+- **R3:** "Clean medical illustration of a generic, neutral human head and shoulders bust, front view, sculpted from smooth matte clay-like material in soft warm peach-pink skin tone, eyes closed and calm, no hair (smooth cap), simplified anatomically correct features, not a real person, no likeness of anyone, in the style of a premium 3D skincare explainer. The mid-face shows mild volume loss: slightly hollow cheeks under the cheekbones, a soft jawline and flat temples. Pure white background, soft even studio light from the upper left, gentle subsurface glow, centred with a generous white margin, 1:1. No labels, no text, no letters, no numbers, no arrows, no lines, no watermark."
+- **R4:** "Edit only the volume of the face: the whole lower and mid face is now evenly fuller and rounder, puffed out uniformly everywhere, cheeks, mid-face, jaw and chin all softly inflated with no definition, a round, diffuse fullness. Keep the head shape above the brows, the eyes, nose, mouth, the clay material, the lighting, the white background and the framing identical. No text."
+- **R5:** "Edit only the volume of the face: defined, lifted high cheekbones, a crisp jaw angle, and a slightly projected, defined chin; the hollow under the cheekbones is lightly supported but the face stays slim and sculpted, not puffy. Keep … identical. No text."
+- **R6 / R7:** the first + last frame template: "Locked-off camera, front view, a still clay-like medical bust on white. Slowly, [the face fills out evenly and rounds / the cheekbones lift and define, the jaw angle and chin sharpen]. The eyes stay closed and still, no expression change, no head movement. Locked-off camera, … only the named volume changes."
+- **R8:** "Macro close-up of smooth, healthy facial skin surface seen straight on, soft warm peach-pink, fine natural pores and fine skin texture, soft even studio light, shallow depth of field at the edges, clean medical-illustration realism, no hair, no makeup, no blemishes, no person, no face, fills the whole frame, 1:1. No text, no labels, no marks."
+
+Generic illustration only. No Dr. Ostad or patient media goes to Krea. QA each output with `brand/edits/flora-anatomy/sculptra/qa/qa_clip.py` and `pair.py` as in round 4.

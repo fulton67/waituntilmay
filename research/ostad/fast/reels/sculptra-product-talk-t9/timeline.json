@@ -1,0 +1,983 @@
+{
+ "schema": "fast/1",
+ "reel": "sculptra-product-talk-t9",
+ "preset": "product-talk",
+ "fps": 24,
+ "durationInFrames": 1416,
+ "clip": "fast/sculptra-product-talk-t3/talk.mp4",
+ "keywords": [
+  "Sculptra",
+  "polylactic acid",
+  "powdered suture",
+  "collagen",
+  "bio-stimulators",
+  "hyaluronic acid",
+  "nodules",
+  "scarring",
+  "long term"
+ ],
+ "pieces": [
+  {
+   "id": "s0",
+   "in": 19.565,
+   "out": 23.415,
+   "at": 0,
+   "rate": 1.12
+  },
+  {
+   "id": "s1",
+   "in": 23.555,
+   "out": 24.355,
+   "at": 82,
+   "rate": 1.12
+  },
+  {
+   "id": "s2",
+   "in": 24.685,
+   "out": 31.255,
+   "at": 99,
+   "rate": 1.12
+  },
+  {
+   "id": "s3",
+   "in": 31.675,
+   "out": 35.735,
+   "at": 240,
+   "rate": 1.12
+  },
+  {
+   "id": "s4",
+   "in": 36.095,
+   "out": 44.045,
+   "at": 327,
+   "rate": 1.12
+  },
+  {
+   "id": "s5",
+   "in": 44.255,
+   "out": 45.195,
+   "at": 497,
+   "rate": 1.12
+  },
+  {
+   "id": "s6",
+   "in": 45.465,
+   "out": 48.155,
+   "at": 517,
+   "rate": 1.12
+  },
+  {
+   "id": "s7",
+   "in": 48.445,
+   "out": 50.773,
+   "at": 575,
+   "rate": 1.12
+  },
+  {
+   "id": "s8",
+   "in": 113.32,
+   "out": 116.98,
+   "at": 625,
+   "rate": 1.12
+  },
+  {
+   "id": "s9",
+   "in": 139.495,
+   "out": 140.255,
+   "at": 703,
+   "rate": 1.12
+  },
+  {
+   "id": "s10",
+   "in": 140.425,
+   "out": 143.635,
+   "at": 719,
+   "rate": 1.12
+  },
+  {
+   "id": "s11",
+   "in": 143.965,
+   "out": 144.785,
+   "at": 788,
+   "rate": 1.12
+  },
+  {
+   "id": "s12",
+   "in": 148.3,
+   "out": 150.5,
+   "at": 806,
+   "rate": 1.12
+  },
+  {
+   "id": "s13",
+   "in": 151.11,
+   "out": 156.4,
+   "at": 853,
+   "rate": 1.12
+  },
+  {
+   "id": "s14",
+   "in": 156.74,
+   "out": 158.77,
+   "at": 966,
+   "rate": 1.12
+  },
+  {
+   "id": "s15",
+   "in": 159.19,
+   "out": 160.15,
+   "at": 1010,
+   "rate": 1.12
+  },
+  {
+   "id": "s16",
+   "in": 160.74,
+   "out": 162.31,
+   "at": 1031,
+   "rate": 1.12
+  },
+  {
+   "id": "s17",
+   "in": 162.49,
+   "out": 166.73,
+   "at": 1065,
+   "rate": 1.12
+  },
+  {
+   "id": "s18",
+   "in": 167.18,
+   "out": 174.79,
+   "at": 1156,
+   "rate": 1.12
+  },
+  {
+   "id": "s19",
+   "in": 175.13,
+   "out": 176.87,
+   "at": 1319,
+   "rate": 1.12
+  },
+  {
+   "id": "tail",
+   "in": 176.87,
+   "out": 179.37,
+   "at": 1356,
+   "muted": true,
+   "reason": "end card over his silence (1.0x)",
+   "rate": 1.0
+  }
+ ],
+ "captions": [
+  {
+   "from": 5,
+   "text": "Sculptra is polylactic",
+   "to": 49
+  },
+  {
+   "from": 49,
+   "text": "acid",
+   "to": 61
+  },
+  {
+   "from": 61,
+   "text": "which is powdered",
+   "to": 82
+  },
+  {
+   "from": 82,
+   "text": "suture",
+   "to": 99
+  },
+  {
+   "from": 99,
+   "text": "Unlike a traditional",
+   "to": 129
+  },
+  {
+   "from": 129,
+   "text": "hyaluronic acid filler",
+   "to": 162
+  },
+  {
+   "from": 162,
+   "text": "it works by",
+   "to": 179
+  },
+  {
+   "from": 179,
+   "text": "creating a tissue",
+   "to": 199
+  },
+  {
+   "from": 199,
+   "text": "response that stimulates",
+   "to": 227
+  },
+  {
+   "from": 227,
+   "text": "your body to",
+   "to": 247
+  },
+  {
+   "from": 247,
+   "text": "produce collagen",
+   "to": 268
+  },
+  {
+   "from": 268,
+   "text": "but that's really",
+   "to": 285
+  },
+  {
+   "from": 285,
+   "text": "a type of",
+   "to": 297
+  },
+  {
+   "from": 297,
+   "text": "collagen that leads",
+   "to": 311
+  },
+  {
+   "from": 311,
+   "text": "to scarring",
+   "to": 329
+  },
+  {
+   "from": 330,
+   "text": "And that is",
+   "to": 338
+  },
+  {
+   "from": 338,
+   "text": "why precisely I",
+   "to": 359
+  },
+  {
+   "from": 359,
+   "text": "personally take a",
+   "to": 375
+  },
+  {
+   "from": 375,
+   "text": "very conservative approach",
+   "to": 407
+  },
+  {
+   "from": 407,
+   "text": "to using Sculptra",
+   "to": 432
+  },
+  {
+   "from": 432,
+   "text": "We now know",
+   "to": 446
+  },
+  {
+   "from": 446,
+   "text": "that inflammatory reactions",
+   "to": 485
+  },
+  {
+   "from": 487,
+   "text": "nodules",
+   "to": 505
+  },
+  {
+   "from": 506,
+   "text": "scarring",
+   "to": 517
+  },
+  {
+   "from": 517,
+   "text": "occur with these",
+   "to": 541
+  },
+  {
+   "from": 541,
+   "text": "bio -stimulators like",
+   "to": 578
+  },
+  {
+   "from": 578,
+   "text": "Sculptra",
+   "to": 591
+  },
+  {
+   "from": 591,
+   "text": "but not with",
+   "to": 603
+  },
+  {
+   "from": 603,
+   "text": "hyaluronic acid",
+   "to": 625
+  },
+  {
+   "from": 625,
+   "text": "So for me",
+   "to": 639
+  },
+  {
+   "from": 639,
+   "text": "aesthetic medicine is",
+   "to": 653
+  },
+  {
+   "from": 653,
+   "text": "really about thinking",
+   "to": 670
+  },
+  {
+   "from": 670,
+   "text": "long term down",
+   "to": 692
+  },
+  {
+   "from": 692,
+   "text": "the line",
+   "to": 709
+  },
+  {
+   "from": 711,
+   "text": "So again",
+   "to": 729
+  },
+  {
+   "from": 729,
+   "text": "I don't have",
+   "to": 743
+  },
+  {
+   "from": 743,
+   "text": "this issue with",
+   "to": 762
+  },
+  {
+   "from": 762,
+   "text": "hyaluronic acid injectables",
+   "to": 806
+  },
+  {
+   "from": 806,
+   "text": "I have an",
+   "to": 818
+  },
+  {
+   "from": 818,
+   "text": "issue with bio",
+   "to": 837
+  },
+  {
+   "from": 837,
+   "text": "-stimulators",
+   "to": 853
+  },
+  {
+   "from": 853,
+   "text": "Such a Sculptra",
+   "to": 878
+  },
+  {
+   "from": 878,
+   "text": "because they are",
+   "to": 894
+  },
+  {
+   "from": 894,
+   "text": "powdered suture material",
+   "to": 929
+  },
+  {
+   "from": 929,
+   "text": "and when you",
+   "to": 936
+  },
+  {
+   "from": 936,
+   "text": "put that underneath",
+   "to": 951
+  },
+  {
+   "from": 951,
+   "text": "your skin repeatedly",
+   "to": 990
+  },
+  {
+   "from": 990,
+   "text": "it can really",
+   "to": 1010
+  },
+  {
+   "from": 1010,
+   "text": "lead to",
+   "to": 1031
+  },
+  {
+   "from": 1037,
+   "text": "scarring underneath",
+   "to": 1066
+  },
+  {
+   "from": 1077,
+   "text": "It can lead",
+   "to": 1090
+  },
+  {
+   "from": 1090,
+   "text": "to potentially nodules",
+   "to": 1121
+  },
+  {
+   "from": 1121,
+   "text": "and inflammatory reactions",
+   "to": 1154
+  },
+  {
+   "from": 1154,
+   "text": "later",
+   "to": 1172
+  },
+  {
+   "from": 1172,
+   "text": "and more importantly",
+   "to": 1193
+  },
+  {
+   "from": 1193,
+   "text": "it also just",
+   "to": 1208
+  },
+  {
+   "from": 1208,
+   "text": "rounds out your",
+   "to": 1227
+  },
+  {
+   "from": 1227,
+   "text": "face as opposed",
+   "to": 1250
+  },
+  {
+   "from": 1250,
+   "text": "to using hyaluronic",
+   "to": 1277
+  },
+  {
+   "from": 1277,
+   "text": "acid strategically where",
+   "to": 1306
+  },
+  {
+   "from": 1306,
+   "text": "you can really",
+   "to": 1319
+  },
+  {
+   "from": 1322,
+   "text": "properly sculpt the",
+   "to": 1348
+  },
+  {
+   "from": 1348,
+   "text": "face",
+   "to": 1360
+  }
+ ],
+ "tech": 5,
+ "slots": [
+  {
+   "id": "title0",
+   "kind": "title",
+   "start": 5,
+   "end": 79,
+   "spring": "heavy",
+   "top": 1249,
+   "hold": true,
+   "text": {
+    "caps": "Dr. Ariel Ostad on",
+    "title": "Sculptra vs hyaluronic acid",
+    "rule": false
+   },
+   "sfx": null
+  },
+  {
+   "id": "materials",
+   "kind": "tech",
+   "view": "split",
+   "start": 82,
+   "end": 168,
+   "spring": "settle",
+   "props": {
+    "a": {
+     "med": {
+      "img": "fast/assets/sculptra/splla_a.png",
+      "span": 0.8,
+      "cy": 0.52
+     },
+     "label": "Sculptra: PLLA particles",
+     "at": 82
+    },
+    "b": {
+     "med": {
+      "clip": {
+       "src": "fast/assets/sculptra/ha_swell_krea.mp4",
+       "n": 97,
+       "map": [
+        [
+         0,
+         0
+        ],
+        [
+         145,
+         96
+        ]
+       ]
+      },
+      "span": 0.8,
+      "cy": 0.52
+     },
+     "label": "Hyaluronic acid: a gel",
+     "at": 129
+    }
+   }
+  },
+  {
+   "id": "mechanism",
+   "kind": "tech",
+   "view": "takeover",
+   "start": 168,
+   "end": 284,
+   "spring": "heavy",
+   "props": {
+    "caps": "How Sculptra works",
+    "title": "A tissue response that makes collagen",
+    "med": {
+     "clip": {
+      "src": "fast/assets/sculptra/splla.mp4",
+      "n": 121,
+      "map": [
+       [
+        0,
+        0
+       ],
+       [
+        202,
+        0
+       ],
+       [
+        262,
+        120
+       ]
+      ]
+     },
+     "span": 1.0,
+     "cy": 0.5
+    },
+    "marks": [
+     {
+      "text": "PLLA particles",
+      "u": 0.3,
+      "v": 0.6,
+      "lx": 220,
+      "ly": 110,
+      "at": 171
+     },
+     {
+      "text": "Tissue response",
+      "u": 0.64,
+      "v": 0.59,
+      "lx": 640,
+      "ly": 110,
+      "at": 199
+     },
+     {
+      "text": "New collagen",
+      "u": 0.48,
+      "v": 0.63,
+      "lx": 300,
+      "ly": 880,
+      "at": 247
+     }
+    ],
+    "months": [
+     [
+      0,
+      0
+     ],
+     [
+      202,
+      0
+     ],
+     [
+      226,
+      1
+     ],
+     [
+      250,
+      2
+     ],
+     [
+      274,
+      3
+     ]
+    ],
+    "monthsNote": "Builds gradually",
+    "ink": [
+     [
+      178,
+      290
+     ]
+    ]
+   }
+  },
+  {
+   "id": "scar",
+   "kind": "tech",
+   "view": "hero",
+   "start": 285,
+   "end": 349,
+   "spring": "settle",
+   "props": {
+    "med": {
+     "clip": {
+      "src": "fast/assets/sculptra/collagen_scar_krea.mp4",
+      "n": 97,
+      "map": [
+       [
+        0,
+        0
+       ],
+       [
+        297,
+        96
+       ]
+      ]
+     },
+     "span": 0.86,
+     "cy": 0.48
+    },
+    "marks": [
+     {
+      "text": "Dense, parallel scar-type collagen",
+      "u": 0.5,
+      "v": 0.6,
+      "lx": 430,
+      "ly": 56,
+      "at": 309
+     }
+    ],
+    "focus": {
+     "u": 0.5,
+     "v": 0.45
+    },
+    "bracket": {
+     "u": 0.9,
+     "v0": 0.55,
+     "v1": 0.66,
+     "at": 311
+    }
+   }
+  },
+  {
+   "id": "risks",
+   "kind": "tech",
+   "view": "strip",
+   "start": 432,
+   "end": 625,
+   "spring": "settle",
+   "props": {
+    "caps": "With biostimulators like Sculptra",
+    "top": 1216,
+    "tiles": [
+     {
+      "med": {
+       "img": "fast/assets/sculptra/nod_nodule_krea.png",
+       "span": 0.5,
+       "cx": 0.52,
+       "cy": 0.6
+      },
+      "label": "Inflammation",
+      "at": 446
+     },
+     {
+      "med": {
+       "clip": {
+        "src": "fast/assets/sculptra/nodule_krea.mp4",
+        "n": 72,
+        "map": [
+         [
+          0,
+          0
+         ],
+         [
+          487,
+          71
+         ]
+        ]
+       },
+       "span": 0.5,
+       "cx": 0.52,
+       "cy": 0.6
+      },
+      "label": "Nodules",
+      "at": 487,
+      "pulse": {
+       "u": 0.52,
+       "v": 0.6,
+       "at": 520
+      }
+     },
+     {
+      "med": {
+       "img": "fast/assets/sculptra/col_scar_krea.png",
+       "span": 0.55,
+       "cx": 0.5,
+       "cy": 0.6
+      },
+      "label": "Scarring",
+      "at": 506
+     }
+    ],
+    "over": {
+     "med": {
+      "img": "fast/assets/sculptra/sha_swell.png",
+      "span": 0.7,
+      "cy": 0.55
+     },
+     "label": "Not with hyaluronic acid",
+     "at": 603
+    }
+   }
+  },
+  {
+   "id": "ha",
+   "kind": "tech",
+   "view": "takeover",
+   "start": 715,
+   "end": 811,
+   "spring": "heavy",
+   "props": {
+    "caps": "Hyaluronic acid",
+    "title": "No such issue",
+    "med": {
+     "clip": {
+      "src": "fast/assets/sculptra/ha_swell_krea.mp4",
+      "n": 97,
+      "map": [
+       [
+        0,
+        0
+       ],
+       [
+        745,
+        96
+       ]
+      ]
+     },
+     "span": 1.0,
+     "cy": 0.5
+    },
+    "marks": [
+     {
+      "text": "A smooth gel",
+      "u": 0.5,
+      "v": 0.46,
+      "lx": 300,
+      "ly": 110,
+      "at": 750
+     }
+    ],
+    "ink": [
+     [
+      725,
+      817
+     ]
+    ]
+   }
+  },
+  {
+   "id": "sessions",
+   "kind": "tech",
+   "view": "dive",
+   "start": 831,
+   "end": 1176,
+   "spring": "heavy",
+   "props": {
+    "caps": "Repeated treatments",
+    "sessions": [
+     894,
+     936,
+     961
+    ],
+    "through": 975,
+    "dock": 1000,
+    "med": {
+     "clip": {
+      "src": "fast/assets/sculptra/sessions_krea.mp4",
+      "n": 97,
+      "map": [
+       [
+        0,
+        0
+       ],
+       [
+        904,
+        19
+       ],
+       [
+        946,
+        38
+       ],
+       [
+        971,
+        58
+       ],
+       [
+        1037,
+        77
+       ],
+       [
+        1090,
+        96
+       ]
+      ]
+     },
+     "span": 0.9,
+     "cx": 0.5,
+     "cy": 0.55
+    },
+    "dockMed": {
+     "span": 0.86,
+     "cx": 0.5,
+     "cy": 0.5
+    },
+    "inj": [
+     {
+      "u": 0.3,
+      "v": 0.27
+     },
+     {
+      "u": 0.52,
+      "v": 0.26
+     },
+     {
+      "u": 0.72,
+      "v": 0.27
+     }
+    ],
+    "bracket": {
+     "u": 0.9,
+     "v0": 0.66,
+     "v1": [
+      [
+       0,
+       0.62
+      ],
+      [
+       904,
+       0.6
+      ],
+      [
+       946,
+       0.58
+      ],
+      [
+       971,
+       0.55
+      ]
+     ]
+    },
+    "pulses": [
+     {
+      "u": 0.72,
+      "v": 0.57,
+      "at": 1092
+     },
+     {
+      "u": 0.72,
+      "v": 0.57,
+      "at": 1123
+     }
+    ],
+    "marks": [
+     {
+      "text": "Scar tissue",
+      "u": 0.42,
+      "v": 0.6,
+      "lx": 200,
+      "ly": 52,
+      "at": 1037,
+      "until": 1086
+     },
+     {
+      "text": "Nodule",
+      "u": 0.72,
+      "v": 0.57,
+      "lx": 560,
+      "ly": 52,
+      "at": 1090
+     },
+     {
+      "text": "Inflammation",
+      "u": 0.7,
+      "v": 0.6,
+      "lx": 330,
+      "ly": 120,
+      "at": 1121
+     }
+    ],
+    "later": 1154,
+    "ink": [
+     [
+      841,
+      1006
+     ]
+    ]
+   }
+  },
+  {
+   "id": "contour",
+   "kind": "tech",
+   "view": "contour",
+   "start": 1201,
+   "end": 1351,
+   "spring": "settle",
+   "props": {
+    "left": {
+     "caps": "Biostimulator",
+     "title": "Rounds out the face",
+     "at": 1204
+    },
+    "right": {
+     "caps": "Hyaluronic acid, placed",
+     "title": "Sculpts the face",
+     "at": 1248,
+     "points": 1319
+    }
+   }
+  },
+  {
+   "id": "end",
+   "kind": "end",
+   "start": 1356,
+   "end": 1416,
+   "spring": "settle",
+   "hold": true,
+   "sfx": {
+    "name": "card",
+    "frame": 1370,
+    "gain": 0.16
+   },
+   "box": {
+    "left": 119,
+    "top": 691,
+    "w": 842
+   }
+  }
+ ],
+ "notes": [
+  "round 5: t8 cut unchanged; tech5 layout families (BEATS.md)",
+  "krea r5: scar_pull=no, face_round=no, face_sculpt=no, skin_surface=no"
+ ]
+}
