@@ -194,3 +194,28 @@ Naim: "inflammation and nodules are the same images". In round 5 the Inflammatio
 **Still repeated elsewhere (not fixed; each needs a new render):**
 - The Scarring tile is R1, the last frame of the B3 scar hero clip, about 8 s earlier.
 - The HA gel is one render family (`sha`, `sha_swell`, and `ha_swell_krea` made from them), shown in three places: B1 materials, the B5 "Not with hyaluronic acid" tile, and the B7 takeover.
+
+### Round 5c (2026-12-04): the remaining repeats, three stills
+
+These fix the repeats listed under 5b.
+- **Model:** `google/nano-banana-2.1` i2i at 1K.
+- **Preflight:** 33.33 CU each, 100.00 CU total, under the 120 CU cap.
+- **Spent:** 100.00 CU, one attempt each.
+- **Balance:** 6,036.80 → 5,936.80 CU.
+- **Inputs:** R1 (already on Krea) and `sha.png` (uploaded). Both are tissue renders only.
+
+| # | Krea job | Input | Saved as | Public name | Used in | QA |
+|---|---|---|---|---|---|---|
+| R10 | e4581f59 | R1 | stills/SCAR_close_krea.png | scar_close_krea.png | B5 Scarring tile | PASS. Full-bleed, closer, slightly side-on: the scar bundle with taut strands tethering the puckered surface (dimple u 0.50 v 0.17, knot u 0.47 v 0.55). Not the circle view of the B3 hero, so it doesn't read as a repeat. |
+| R11 | be094145 | sha | stills/HA_macro_krea.png | ha_macro_krea.png | B1 materials (right) | PASS. A macro of the gel itself: glossy, cohesive, with micro-bubbles; full-bleed. |
+| R12 | 9f53bbad | sha | stills/HA_spread_krea.png | ha_spread_krea.png | B5 "Not with hyaluronic acid" tile | PASS. The gel is spread thinly and evenly along one plane (v 0.46–0.62); the tissue is calm (no redness, cells or lumps); the rest is unchanged (mean abs 3.35; qa/pair_HA_spread.jpg). |
+
+The B7 HA takeover keeps `ha_swell_krea.mp4`.
+
+**Nodules tile (no CU):** the clip now runs f58 → f71 (`NOD_N` − 1) over the tile's life. The capsule is already formed at f58, and the baked ripple from f72 stays out.
+
+**Audit after 5c:** every media source is used once.
+
+**Near-repeat left (not in the brief):** B1's PLLA still `splla_a` is close to the first frame of the B2 mechanism clip `splla.mp4`.
+
+QA sheet for all three: qa/r5c_new.jpg (R1 | R10 | R11 | R12 | sha).

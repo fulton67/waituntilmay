@@ -46,7 +46,9 @@ slots = [dict(old["title0"])]
 # B1 split: the two materials, his chest band
 slots.append({"id": "materials", "kind": "tech", "view": "split", "start": 82, "end": 168, "spring": "settle", "props": {
     "a": {"med": {"img": S + "splla_a.png", "span": 0.8, "cy": 0.52}, "label": "Sculptra: PLLA particles", "at": 82},
-    "b": {"med": {"clip": {"src": S + "ha_swell_krea.mp4", "n": ha, "map": [[0, 0], [145, ha - 1]]}, "span": 0.8, "cy": 0.52}, "label": "Hyaluronic acid: a gel", "at": 129}}})
+    # 5c: the HA takeover (B7) keeps the gel clip; here the gel itself, macro (R11), so the render isn't shown twice
+    "b": {"med": {"img": S + "ha_macro_krea.png", "span": 0.85, "cy": 0.5} if has("ha_macro_krea.png") else {"clip": {"src": S + "ha_swell_krea.mp4", "n": ha, "map": [[0, 0], [145, ha - 1]]}, "span": 0.8, "cy": 0.52},
+          "label": "Hyaluronic acid: a gel", "at": 129}}})
 
 # B2 takeover: the mechanism, labels pinned on the render (window 856 x 982 inside the glass)
 slots.append({"id": "mechanism", "kind": "tech", "view": "takeover", "start": 168, "end": 284, "spring": "heavy", "props": {
@@ -72,6 +74,11 @@ slots.append({"id": "scar", "kind": "tech", "view": "hero", "start": 285, "end":
 
 # B5 strip: the risks as images, lit on his words; HA slides over on "but not with hyaluronic acid"
 scar_tile = {"img": S + "scar_pull_krea.png", "span": 0.55, "cx": 0.5, "cy": 0.42} if has("scar_pull_krea.png") else {"img": S + "col_scar_krea.png", "span": 0.55, "cx": 0.5, "cy": 0.6}
+# 5c: the Scarring tile gets its own view (R10: a close, side-on look at the scar bundle tethering the puckered surface), not the B3 hero's end frame
+scar_push = {"u": 0.49, "v": 0.3, "amt": 0.12}
+if has("scar_close_krea.png"):
+    scar_tile = {"img": S + "scar_close_krea.png", "span": 0.9, "cx": 0.5, "cy": 0.4}
+    scar_push = {"u": 0.5, "v": 0.18, "amt": 0.12}  # dimple u 0.50 v 0.17, knot u 0.47 v 0.55 (read on the still)
 # round 5b (Naim: "inflammation and nodules are the same images"): Inflammation gets its own Krea still (R9, from splla_b like the nodule)
 inf = has("inf_inflammation_krea.png")
 inf_tile = {"med": {"img": S + "inf_inflammation_krea.png", "span": 0.5, "cx": 0.51, "cy": 0.58}, "label": "Inflammation", "at": 446,
@@ -79,10 +86,12 @@ inf_tile = {"med": {"img": S + "inf_inflammation_krea.png", "span": 0.5, "cx": 0
 slots.append({"id": "risks", "kind": "tech", "view": "strip", "start": 432, "end": 625, "spring": "settle", "props": {
     "caps": "With biostimulators like Sculptra", "top": 1216,
     "tiles": [inf_tile,
-              {"med": {"clip": {"src": S + "nodule_krea.mp4", "n": NOD_N, "map": [[0, 0], [487, NOD_N - 1]]}, "span": 0.5, "cx": 0.52, "cy": 0.6}, "label": "Nodules", "at": 487,
+              {"med": {"clip": {"src": S + "nodule_krea.mp4", "n": NOD_N, "map": [[0, 58], [487, 58], [620, NOD_N - 1]]}, "span": 0.5, "cx": 0.52, "cy": 0.6}, "label": "Nodules", "at": 487,
                "pulse": {"u": 0.52, "v": 0.6, "at": 520}},
-              {"med": scar_tile, "label": "Scarring", "at": 506, "push": {"u": 0.49, "v": 0.3, "amt": 0.12}}],  # pulls in on the dimple
-    "over": {"med": {"img": S + "sha_swell.png", "span": 0.7, "cy": 0.55}, "label": "Not with hyaluronic acid", "at": 603}}})
+              {"med": scar_tile, "label": "Scarring", "at": 506, "push": scar_push}],  # pulls in on the dimple
+    # 5c: the gel spread smoothly along one plane, calm tissue around it (R12), a different HA view from B1 and B7
+    "over": {"med": {"img": S + "ha_spread_krea.png", "span": 0.75, "cy": 0.55} if has("ha_spread_krea.png") else {"img": S + "sha_swell.png", "span": 0.7, "cy": 0.55},
+             "label": "Not with hyaluronic acid", "at": 603}}})
 
 # B7 takeover: HA, a smooth gel
 slots.append({"id": "ha", "kind": "tech", "view": "takeover", "start": 715, "end": 811, "spring": "heavy", "props": {
