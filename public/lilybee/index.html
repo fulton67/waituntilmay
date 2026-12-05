@@ -48,6 +48,8 @@
   #v-contact .poem a{pointer-events:auto;color:#ff3d98;text-decoration:none}
   #v-contact .poem a:hover{text-decoration:underline}
   #v-contact .poem i{font-style:italic}
+  #v-contact > figure{position:absolute;z-index:2;margin:0;cursor:zoom-in}
+  #v-contact > figure img{display:block;width:100%;height:auto}
   #v-contact .arch{position:absolute;inset:0;z-index:2;touch-action:none;pointer-events:none}
   #v-contact .arch figure{position:absolute;left:0;top:0;margin:0;cursor:grab;pointer-events:auto;border-radius:12px;overflow:hidden;transform-origin:50% 100%;will-change:transform;background:#eee}
   #v-contact .arch figure img{display:block;width:100%;height:100%;object-fit:cover;-webkit-user-drag:none;user-select:none}
@@ -66,6 +68,8 @@
   .zarrow.on{display:block}
   @media (hover:none){.zarrow.on{display:none}}
   .scatter figure video{display:block;width:100%;height:100%;object-fit:cover}
+  .scatter figure.cut{background:none!important}
+  .scatter figure.cut video{mix-blend-mode:multiply;object-fit:contain}
 
   .peek{position:absolute;pointer-events:none}
   .peek .lids{position:relative;transform-origin:50% 75%}
@@ -217,6 +221,7 @@ function drawWall(el, plan, onClick, dy = 0) {
     if (p.it.v) img.classList.add('ready');
     f.append(img);
     f._it = p.it;
+    if (p.it.cut) f.classList.add('cut');
     f.onclick = () => onClick(p.it, f);
     el.append(f);
     bottom = Math.max(bottom, p.y - dy + p.h);
@@ -297,7 +302,7 @@ function homeItems() {
   return shuffle([
     ...tag(S.book.slice(1, -1), 'book'), ...tag(S.people, 'people'), ...tag(S.made, 'made'),
     ...tag(S.her, null), ...tag(S.rest, null),
-    ...tag((window.VIDEOS || []).map(v => ({ v: v.src, l: v.poster, s: v.poster, w: v.w, h: v.h })), null)
+    ...tag((window.VIDEOS || []).map(v => ({ v: v.src, l: v.poster, s: v.poster, w: v.w, h: v.h, cut: v.cut })), null)
   ]);
 }
 function addCandy(el, plan, dy, height) {
@@ -471,21 +476,28 @@ function buildContact() {
   rows[mid] = centre(rows[mid], '<a href="mailto:studio@lilybuck.net">(studio@lilybuck.net)</a>');
   rows[mid + 2] = centre(rows[mid + 2], '<a href="https://instagram.com/' + INSTAGRAM + '" target="_blank" rel="noopener">(instagram lily)</a>');
   poem.innerHTML = rows.map((r, i) => `<div${reserved.has(i) ? ' class="keep"' : ''}>${r}</div>`).join('');
-  // Her photos ride a rainbow arch along the bottom: an endless strip, like ninepointsixthree's
-  // wall turned on its side and bent, where a tile swells as it nears the top of the arch.
-  const strip = document.createElement('div');
-  strip.className = 'arch';
-  const list = S.her.length < 14 ? [...S.her, ...S.her, ...S.her] : shuffle(S.her);
-  list.forEach(it => {
-    const f = document.createElement('figure');
-    const img = new Image();
-    img.src = it.s; img.alt = ''; img.draggable = false;
-    f.append(img);
-    f._it = it;
-    strip.append(f);
+  // Her photos sit still on top of the text, scattered and a little crooked, never over the band with the links.
+  const W = innerWidth, H = el.clientHeight, top = 56;
+  const band = { y: (mid - 2.5) * lineH + poem.offsetTop, h: 6 * lineH };
+  const placed = [];
+  shuffle(S.her).slice(0, mobile() ? 7 : 11).forEach(it => {
+    const w = (mobile() ? rand(22, 30) : rand(8, 12)) * W / 100, h = w * it.h / it.w;
+    for (let t = 0; t < 60; t++) {
+      const r = { x: rand(8, W - w - 8), y: rand(top, H - h - 10), w, h };
+      const clash = q => r.x < q.x + q.w + 10 && r.x + r.w + 10 > q.x && r.y < q.y + q.h + 10 && r.y + r.h + 10 > q.y;
+      if (clash({ x: 0, y: band.y, w: W, h: band.h }) || placed.some(clash)) continue;
+      placed.push(r);
+      const f = document.createElement('figure');
+      const img = new Image();
+      img.src = it.s; img.alt = '';
+      f.append(img);
+      f._it = it;
+      Object.assign(f.style, { left: r.x + 'px', top: r.y + 'px', width: w + 'px', transform: `rotate(${rand(-4, 4).toFixed(1)}deg)` });
+      f.onclick = () => openZoom(it, f);
+      el.append(f);
+      break;
+    }
   });
-  el.append(strip);
-  arch = { strip, figs: [...strip.children], s: 0, v: 0 };
 }
 
 // Shared arch state; one live arch at a time (the contact page rebuilds it).
