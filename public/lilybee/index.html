@@ -48,8 +48,9 @@
   #v-contact .poem a{pointer-events:auto;color:#ff3d98;text-decoration:none}
   #v-contact .poem a:hover{text-decoration:underline}
   #v-contact .poem i{font-style:italic}
-  #v-contact figure{position:absolute;z-index:2;margin:0;cursor:zoom-in}
-  #v-contact figure img{display:block;width:100%;height:auto}
+  #v-contact .arch{position:absolute;inset:0;z-index:2;touch-action:none;pointer-events:none}
+  #v-contact .arch figure{position:absolute;left:0;top:0;margin:0;cursor:grab;pointer-events:auto;border-radius:12px;overflow:hidden;transform-origin:50% 100%;will-change:transform;background:#eee}
+  #v-contact .arch figure img{display:block;width:100%;height:100%;object-fit:cover;-webkit-user-drag:none;user-select:none}
 
   #zoom{position:fixed;inset:0;z-index:30;background:#fff;display:none;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior:contain;scrollbar-width:none}
   #zoom::-webkit-scrollbar{display:none}
@@ -109,10 +110,10 @@
 <header class="bar">
 <a class="home-link" href="#">all</a>
 <nav>
-  <a href="#book">book</a>
-  <a href="#people">people</a>
+  <a href="#print">print</a>
+  <a href="#record">record</a>
   <a href="#made">made</a>
-  <a class="contact" href="#contact">contact</a>
+  <a class="contact" href="#information">information</a>
 </nav>
 </header>
 
@@ -470,28 +471,79 @@ function buildContact() {
   rows[mid] = centre(rows[mid], '<a href="mailto:studio@lilybuck.net">(studio@lilybuck.net)</a>');
   rows[mid + 2] = centre(rows[mid + 2], '<a href="https://instagram.com/' + INSTAGRAM + '" target="_blank" rel="noopener">(instagram lily)</a>');
   poem.innerHTML = rows.map((r, i) => `<div${reserved.has(i) ? ' class="keep"' : ''}>${r}</div>`).join('');
-  // Her photos stand in one row along the bottom, all the same height, on top of the text.
-  const W = innerWidth, H = el.clientHeight, gap = 6, side = 8;
-  const row = shuffle(S.her).slice(0, mobile() ? 5 : 9);
-  const ratio = row.reduce((a, it) => a + it.w / it.h, 0);
-  const rowH = Math.min(H * (mobile() ? 0.2 : 0.26), (W - 2 * side - gap * (row.length - 1)) / ratio);
-  let x = (W - (rowH * ratio + gap * (row.length - 1))) / 2;
-  row.forEach(it => {
-    const w = rowH * it.w / it.h;
+  // Her photos ride a rainbow arch along the bottom: an endless strip, like ninepointsixthree's
+  // wall turned on its side and bent, where a tile swells as it nears the top of the arch.
+  const strip = document.createElement('div');
+  strip.className = 'arch';
+  const list = S.her.length < 14 ? [...S.her, ...S.her, ...S.her] : shuffle(S.her);
+  list.forEach(it => {
     const f = document.createElement('figure');
     const img = new Image();
-    img.src = it.s; img.alt = '';
+    img.src = it.s; img.alt = ''; img.draggable = false;
     f.append(img);
     f._it = it;
-    Object.assign(f.style, { left: x + 'px', top: H - rowH - side + 'px', width: w + 'px' });
-    f.onclick = () => openZoom(it, f);
-    el.append(f);
-    x += w + gap;
+    strip.append(f);
   });
+  el.append(strip);
+  arch = { strip, figs: [...strip.children], s: 0, v: 0 };
 }
 
-const routes = { book: 'book', 1: 'book', people: 'people', 2: 'people', made: 'made', furniture: 'made', 3: 'made', contact: 'contact' };
-const sections = { book: 'v-book', people: 'v-people', made: 'v-made', contact: 'v-contact' };
+// Shared arch state; one live arch at a time (the contact page rebuilds it).
+let arch = null;
+function archFrame() {
+  requestAnimationFrame(archFrame);
+  if (!arch || !arch.strip.isConnected || !document.getElementById('v-contact').classList.contains('on')) return;
+  const el = document.getElementById('v-contact');
+  const W = innerWidth, H = el.clientHeight, m = mobile();
+  const tw = m ? 62 : 92, th = tw * 1.254, pitch = tw + (m ? 8 : 10);
+  const top = H * (m ? 0.75 : 0.72), Rarc = Math.min(W * 0.5, (H - top - th * 0.6) / 0.42);
+  const cx = W / 2, cy = top + Rarc;
+  if (!arch.drag) { arch.v *= 0.94; if (Math.abs(arch.v) < 14) arch.v += (14 - arch.v) * 0.02; arch.s += arch.v / 60; }
+  const L = arch.figs.length * pitch, reach = Rarc * 0.55;
+  arch.figs.forEach((f, i) => {
+    let u = i * pitch - arch.s;
+    u = ((u % L) + L + L / 2) % L - L / 2;
+    const phi = u / Rarc;
+    if (Math.abs(phi) > 1.25) { f.style.display = 'none'; return; }
+    f.style.display = '';
+    const scale = Math.min(m ? 1.4 : 1.5, Math.max(1, 1 + 0.5 * (1 - Math.abs(u) / reach)));
+    const x = cx + Rarc * Math.sin(phi), y = cy - Rarc * Math.cos(phi);
+    Object.assign(f.style, { width: tw + 'px', height: th + 'px', zIndex: Math.round(scale * 100) });
+    f.style.transform = `translate(${x - tw / 2}px, ${y - th}px) rotate(${phi}rad) scale(${scale})`;
+  });
+}
+requestAnimationFrame(archFrame);
+// Drag, swipe or wheel the arch; a tap without movement opens the photo.
+{
+  const view = document.getElementById('v-contact');
+  let x0 = 0, s0 = 0, lastX = 0, lastT = 0, moved = 0;
+  view.addEventListener('pointerdown', e => {
+    if (!arch || !e.target.closest('.arch')) return;
+    arch.drag = true; x0 = lastX = e.clientX; s0 = arch.s; lastT = performance.now(); moved = 0;
+    view.setPointerCapture(e.pointerId);
+  });
+  view.addEventListener('pointermove', e => {
+    if (!arch || !arch.drag) return;
+    const now = performance.now();
+    arch.v = -(e.clientX - lastX) / Math.max(1, now - lastT) * 1000;
+    lastX = e.clientX; lastT = now;
+    moved = Math.max(moved, Math.abs(e.clientX - x0));
+    arch.s = s0 - (e.clientX - x0) * 1.3;
+  });
+  view.addEventListener('pointerup', e => {
+    if (!arch || !arch.drag) return;
+    arch.drag = false;
+    if (moved < 6) {
+      view.releasePointerCapture(e.pointerId);
+      const f = document.elementFromPoint(e.clientX, e.clientY)?.closest('.arch figure');
+      if (f) openZoom(f._it, f);
+    }
+  });
+  view.addEventListener('wheel', e => { if (!arch) return; e.preventDefault(); arch.s += (e.deltaX || e.deltaY) * 0.5; arch.v = 0; }, { passive: false });
+}
+
+const routes = { print: 'print', book: 'print', 1: 'print', record: 'record', people: 'record', 2: 'record', made: 'made', furniture: 'made', 3: 'made', information: 'information', contact: 'information' };
+const sections = { print: 'v-book', record: 'v-people', made: 'v-made', information: 'v-contact' };
 function route() {
   const key = routes[location.hash.replace('#', '')] || '';
   const id = sections[key] || 'v-home';

@@ -27,9 +27,9 @@ export default function LilybeeLogin() {
   }
 
   return (
-    <main style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", background: "#fff", fontFamily: "Helvetica, Arial, sans-serif" }}>
+    <main style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", background: "#FAF9F6", color: "#373737", fontFamily: "Helvetica, Arial, sans-serif", fontSize: 11 }}>
       <form onSubmit={submit} style={{ display: "flex", flexDirection: "column", gap: 10, width: 240 }}>
-        <p style={{ fontSize: 13, color: "#555", margin: 0 }}>lily buck</p>
+        <p style={{ fontSize: 11, margin: 0 }}>lily buck — editor</p>
         <input
           type="password"
           value={password}
@@ -37,10 +37,10 @@ export default function LilybeeLogin() {
           autoFocus
           autoCapitalize="none"
           placeholder="password"
-          style={{ border: "none", borderBottom: "1px solid #000", padding: "6px 0", fontSize: 16, fontFamily: "inherit", outline: "none", background: "transparent" }}
+          style={{ border: "0.5px solid rgba(188,188,188,.7)", borderRadius: 24, padding: "9px 14px", fontSize: 16, fontFamily: "inherit", outline: "none", background: "rgba(219,219,219,.7)", color: "#373737" }}
         />
         {error && <p style={{ fontSize: 12, color: "#c00", margin: 0 }}>wrong password</p>}
-        <button disabled={busy} style={{ alignSelf: "flex-start", border: "none", background: "none", padding: 0, fontSize: 13, textDecoration: "underline", cursor: "pointer", fontFamily: "inherit" }}>
+        <button disabled={busy} style={{ alignSelf: "flex-start", border: "0.5px solid rgba(188,188,188,.7)", borderRadius: 24, background: "rgba(108,108,108,.7)", color: "#F8F8F8", padding: "7px 16px", fontSize: 11, cursor: "pointer", fontFamily: "inherit" }}>
           {busy ? "…" : "enter"}
         </button>
       </form>
