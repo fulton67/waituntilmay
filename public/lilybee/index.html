@@ -96,7 +96,7 @@
   .crawler{position:absolute;left:0;top:0;z-index:14;opacity:0;width:100px;pointer-events:none;transition:opacity .6s;will-change:transform}
   .web{position:absolute;z-index:13;pointer-events:none;mix-blend-mode:multiply;opacity:0;transition:opacity 2s}
   .web.on{opacity:.75}
-  .rower{position:fixed;left:0;top:0;z-index:15;height:26px;pointer-events:none;transform-origin:0 0;will-change:transform}
+  .rower{position:fixed;left:0;top:0;z-index:15;height:26px;opacity:0;pointer-events:none;transform-origin:0 0;will-change:transform}
 
   #fx{position:fixed;inset:0;z-index:40;pointer-events:none;overflow:hidden}
   .spk{position:absolute;left:0;top:0;width:7px;height:7px;display:none}
@@ -854,13 +854,16 @@ function rain(sources) {
   function sail(now) {
     const W = innerWidth, H = Math.max(innerHeight, probe.offsetHeight), R = mobile() ? 46 : 22;
     const total = 2 * LEAD + Math.PI * (R - GAP) + (W - 2 * R);
-    const d = ((now - t0) / 1000 * SPEED) % total;
+    const d = (now - t0) / 1000 * SPEED;
+    if (d >= total) { boat.style.opacity = 0; return later(rand(90, 240)); }
     const [x, y, a] = at(d, W, H, R);
     boat.style.transform = `translate(${x}px, ${y}px) rotate(${a}rad) translate(-50%, -100%)`;
     boat.style.opacity = Math.min(1, d / 25, (total - d) / 25);
     requestAnimationFrame(sail);
   }
-  if (boat && !calm) requestAnimationFrame(sail);
+  // The boat is a rare visitor: one trip after a random wait, then a long while before another.
+  const later = secs => setTimeout(() => requestAnimationFrame(now => { t0 = now; sail(now); }), secs * 1000);
+  if (boat && !calm && Math.random() < 0.35) later(rand(6, 40));
 }
 
 // The spider walks the edges of the prints like the canoe walks the screen: along a top edge,
