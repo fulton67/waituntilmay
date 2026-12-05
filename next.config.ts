@@ -27,12 +27,14 @@ const nextConfig: NextConfig = {
   // Dylan Neustadter's own domain serves the /gillenwebsite pages at its root (it moved off Wix).
   async rewrites() {
     const dylan = [{ type: "host" as const, value: "(www\\.)?dylansproduce\\.net" }];
+    const lily = [{ type: "host" as const, value: "(www\\.)?lilybee\\.site" }];
     return {
       beforeFiles: [
         { source: "/", has: dylan, destination: "/gillenwebsite" },
         { source: "/about", has: dylan, destination: "/gillenwebsite/about" },
         { source: "/discography", has: dylan, destination: "/gillenwebsite/discography" },
         { source: "/lilybee", destination: "/lilybee/index.html" },
+        { source: "/", has: lily, destination: "/lilybee/index.html" },
       ],
       afterFiles: [],
       fallback: [],
