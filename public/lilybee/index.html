@@ -7,12 +7,14 @@
 <meta property="og:title" content="Lily Buck">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://lilybee.site/">
-<meta property="og:image" content="https://lilybee.site/lilybee/assets/og.jpg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
+<meta property="og:image" content="https://lilybee.site/lilybee/assets/og2.jpg">
+<meta property="og:image:width" content="2400">
+<meta property="og:image:height" content="1260">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://lilybee.site/lilybee/assets/og.jpg">
-<link rel="icon" href="data:,">
+<meta name="twitter:image" content="https://lilybee.site/lilybee/assets/og2.jpg">
+<link rel="icon" type="image/png" href="/lilybee/assets/favicon.png">
+<link rel="apple-touch-icon" href="/lilybee/assets/apple-touch-icon.png">
+<meta property="og:site_name" content="Lily Buck">
 <link rel="stylesheet" href="https://use.typekit.net/vzz0hgt.css">
 <style>
   :root{
@@ -1020,6 +1022,24 @@ function rain(sources) {
   document.addEventListener('click', e => { if (press.classList.contains('on') && !press.contains(e.target)) close(); });
   addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
   addEventListener('hashchange', close);
+}
+
+// The tab icon is the dragon flapping its wings. Browsers only animate a favicon if it is swapped
+// frame by frame; Safari ignores the swaps and keeps the first frame.
+if (!calm) {
+  const link = document.querySelector('link[rel="icon"]'), strip = new Image(), cv = document.createElement('canvas');
+  cv.width = cv.height = 64;
+  const cx = cv.getContext('2d');
+  strip.onload = () => {
+    let i = 0;
+    setInterval(() => {
+      cx.clearRect(0, 0, 64, 64);
+      cx.drawImage(strip, i * 64, 0, 64, 64, 0, 0, 64, 64);
+      link.href = cv.toDataURL('image/png');
+      i = (i + 1) % 16;
+    }, 140);
+  };
+  strip.src = '/lilybee/assets/fav-strip.png';
 }
 
 buildHome();
