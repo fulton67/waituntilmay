@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lily Buck</title>
 <link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://use.typekit.net/vzz0hgt.css">
 <style>
   :root{
     --mint:#79c6b0; --pink:#f1c6c9; --sky:#aee0e6; --butter:#ece78e; --brown:#7b5e3b;
@@ -13,7 +14,7 @@
   *{box-sizing:border-box;margin:0;padding:0}
   html{scroll-behavior:auto;scrollbar-width:none;overflow-anchor:none}
   html::-webkit-scrollbar{display:none}
-  body{background:#fff;color:var(--ink);font:12px/1.3 "Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  body{background:#fff;color:var(--ink);font:italic 400 13px/1.3 "neue-haas-grotesk-display",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
   ::selection{background:var(--mint);color:#fff}
   a{color:inherit;text-decoration:none}
 
@@ -43,7 +44,7 @@
   #v-book .page.cover{max-width:min(48vw,560px)}
   #v-book .page.seen{opacity:1;transform:none}
   #v-contact{position:relative;min-height:100vh;min-height:100lvh;display:flex;align-items:center;justify-content:center}
-  #v-contact .card{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;column-gap:clamp(18px,6vw,90px);row-gap:28px;width:min(92vw,820px);font:13px/1.45 "Times New Roman",Times,serif;color:#333}
+  #v-contact .card{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;column-gap:clamp(18px,6vw,90px);row-gap:28px;width:min(92vw,820px);font:italic 400 14px/1.4 "neue-haas-grotesk-display",sans-serif;color:#333}
   #v-contact .side:first-child{justify-self:end}
   #v-contact .side{white-space:nowrap}
   #v-contact figure{margin:0;width:clamp(130px,30vw,300px);cursor:zoom-in}
@@ -68,7 +69,7 @@
   .scatter figure.cut{background:none!important}
   .scatter figure.cut img{object-fit:contain}
 
-  #press{position:fixed;z-index:25;width:448px;display:none;user-select:none;-webkit-user-select:none;background:#fff;padding:14px 14px 10px;box-shadow:0 10px 40px rgba(0,0,0,.14)}
+  #press{position:fixed;z-index:25;width:448px;display:none;user-select:none;-webkit-user-select:none}
   #press.on{display:block;animation:pressIn .18s ease-out}
   #press .pimg{position:relative;aspect-ratio:4/3;cursor:ew-resize;touch-action:none}
   #press .pimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;visibility:hidden;filter:drop-shadow(0 6px 14px rgba(0,0,0,.12))}
