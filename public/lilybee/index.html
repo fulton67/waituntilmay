@@ -496,15 +496,16 @@ function archFrame() {
   const el = document.getElementById('v-contact');
   const W = innerWidth, H = el.clientHeight, m = mobile();
   const tw = m ? 62 : 92, th = tw * 1.254, pitch = tw + (m ? 8 : 10);
-  const top = H * (m ? 0.75 : 0.72), Rarc = Math.min(W * 0.5, (H - top - th * 0.6) / 0.42);
+  const top = H * (m ? 0.75 : 0.72), Rarc = m ? W * 0.9 : Math.min(W * 0.6, H * 1.1);
   const cx = W / 2, cy = top + Rarc;
   if (!arch.drag) { arch.v *= 0.94; if (Math.abs(arch.v) < 14) arch.v += (14 - arch.v) * 0.02; arch.s += arch.v / 60; }
-  const L = arch.figs.length * pitch, reach = Rarc * 0.55;
+  arch.geom = { cx, cy, Rarc, th, W };
+  const L = arch.figs.length * pitch, reach = m ? W * 0.32 : Math.min(W * 0.2, 260);
   arch.figs.forEach((f, i) => {
     let u = i * pitch - arch.s;
     u = ((u % L) + L + L / 2) % L - L / 2;
     const phi = u / Rarc;
-    if (Math.abs(phi) > 1.25) { f.style.display = 'none'; return; }
+    if (Math.abs(Rarc * Math.sin(phi)) > W / 2 + tw * 2 || Math.abs(phi) > 1.4) { f.style.display = 'none'; return; }
     f.style.display = '';
     const scale = Math.min(m ? 1.4 : 1.5, Math.max(1, 1 + 0.5 * (1 - Math.abs(u) / reach)));
     const x = cx + Rarc * Math.sin(phi), y = cy - Rarc * Math.cos(phi);
@@ -929,9 +930,22 @@ function rain(sources) {
     return list.sort((p, q) => { const a = pageRect(p), c = pageRect(q); return Math.hypot(a.x - b.x, a.y - b.y) - Math.hypot(c.x - b.x, c.y - b.y); })[Math.floor(Math.random() * Math.min(3, list.length))];
   }
 
+  let archA = 0, archDir = 1;
+  function onArch(dt) {
+    const g = arch.geom, w = bug.offsetWidth, h = bug.offsetHeight || w * 0.4;
+    const Rw = g.Rarc + g.th * (mobile() ? 1.4 : 1.5) + 2;
+    const lim = Math.asin(Math.min(0.99, (g.W / 2 - w * 0.6) / Rw));
+    archA += archDir * speed() * dt / Rw;
+    if (Math.abs(archA) > lim) { archA = Math.sign(archA) * lim; archDir *= -1; }
+    const x = g.cx + Rw * Math.sin(archA), y = g.cy - Rw * Math.cos(archA) + scrollY;
+    bug.style.opacity = 1;
+    bug.style.transformOrigin = `50% ${FOOT * 100}%`;
+    bug.style.transform = `translate(${x - w / 2}px, ${y - h * FOOT}px) rotate(${archA}rad) scaleX(${archDir > 0 ? -1 : 1})`;
+  }
   function step(now) {
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;
+    if (arch && arch.geom && document.getElementById('v-contact').classList.contains('on')) { onArch(dt); requestAnimationFrame(step); return; }
     if (trip) {
       trip.done += speed() * dt;
       const k = Math.min(1, trip.done / trip.len);
