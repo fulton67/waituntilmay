@@ -85,7 +85,7 @@
   .peek.blink .lids{animation:blink .16s ease-in-out 1}
   @keyframes blink{50%{transform:scaleY(.08)}}
   .dragon{position:absolute;pointer-events:none}
-  .kiss{position:fixed;right:0;bottom:0;z-index:0;width:min(46vw,440px);pointer-events:none;display:none}
+  .kiss{position:fixed;right:0;bottom:0;z-index:0;width:80vw;opacity:.6;pointer-events:none;display:none}
   body.home .kiss{display:block}
   main{position:relative;z-index:1}
   .crawler{position:absolute;left:0;top:0;z-index:14;opacity:0;width:100px;pointer-events:none;transition:opacity .6s;will-change:transform}
@@ -1012,6 +1012,9 @@ function rain(sources) {
   addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
   addEventListener('hashchange', close);
 }
+
+// The kissing girls fill the back right corner at a different, always large, size each visit.
+document.querySelector('.kiss').style.width = (mobile() ? rand(78, 105) : rand(42, 62)) + 'vw';
 
 buildHome();
 buildBook();
