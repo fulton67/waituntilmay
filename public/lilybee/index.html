@@ -85,6 +85,9 @@
   .peek.blink .lids{animation:blink .16s ease-in-out 1}
   @keyframes blink{50%{transform:scaleY(.08)}}
   .dragon{position:absolute;pointer-events:none}
+  .kiss{position:fixed;right:0;bottom:0;z-index:0;width:min(46vw,440px);pointer-events:none;display:none}
+  body.home .kiss{display:block}
+  main{position:relative;z-index:1}
   .crawler{position:absolute;left:0;top:0;z-index:14;opacity:0;width:100px;pointer-events:none;transition:opacity .6s;will-change:transform}
   .web{position:absolute;z-index:13;pointer-events:none;mix-blend-mode:multiply;opacity:0;transition:opacity 2s}
   .web.on{opacity:.75}
@@ -141,6 +144,7 @@
 <button class="zarrow zprev" aria-label="previous" style="left:6px">&larr;</button><button class="zarrow znext" aria-label="next" style="right:6px">&rarr;</button>
 <img class="rower" src="/lilybee/assets/canoe.gif" alt="">
 <img class="crawler" src="/lilybee/assets/anim/spider-walk-a.webp" alt="" aria-hidden="true">
+<img class="kiss" src="/lilybee/assets/anim/kiss-ascii-a.webp" alt="" aria-hidden="true">
 <div id="fx"></div>
 <div id="press" aria-hidden="true"><div class="pimg"></div><p class="pcap">print — <span class="pn">1</span> / <span class="pt"></span> · slide across to flip · <a href="#print">all pages</a></p></div>
 
@@ -449,18 +453,37 @@ function buildMade() {
 const INSTAGRAM = 'lilyyyyyeeeee';
 // Information: one of her photos in the middle, different on every visit, her name to its
 // left and the word "information" to its right, with the ways to reach her underneath.
+// A shuffled deck that's only refilled when used up, remembered between visits, so the photo
+// is a different one of her each time and none repeats until all have been shown.
+function nextHer() {
+  let deck = [];
+  try { deck = JSON.parse(localStorage.getItem('lb-her') || '[]').filter(i => i < S.her.length); } catch {}
+  if (!deck.length) deck = shuffle(S.her.map((_, i) => i));
+  const i = deck.shift();
+  try { localStorage.setItem('lb-her', JSON.stringify(deck)); } catch {}
+  return S.her[i];
+}
+let herTimer = 0;
 function buildContact() {
   const el = document.getElementById('v-contact');
-  const it = pick(S.her);
+  const it = nextHer();
   el.innerHTML = `<div class="card">
     <span class="side">lily buck</span>
     <figure><img src="${it.l}" alt=""></figure>
     <span class="side">information</span>
     <p class="reach"><a href="mailto:studio@lilybuck.net">studio@lilybuck.net</a><br><a href="https://instagram.com/${INSTAGRAM}" target="_blank" rel="noopener">instagram</a></p>
   </div>`;
-  const f = el.querySelector('figure');
+  const f = el.querySelector('figure'), img = f.querySelector('img');
   f._it = it;
-  f.onclick = () => openZoom(it, f);
+  f.onclick = () => openZoom(f._it, f);
+  // While the page is open it keeps changing to another photo of her.
+  clearInterval(herTimer);
+  herTimer = setInterval(() => {
+    if (!el.classList.contains('on')) return clearInterval(herTimer);
+    const next = nextHer(), pre = new Image();
+    pre.onload = () => { img.src = next.l; f._it = next; };
+    pre.src = next.l;
+  }, 2600);
 }
 
 // Shared arch state; one live arch at a time (the contact page rebuilds it).
@@ -524,6 +547,7 @@ function route() {
   const key = routes[location.hash.replace('#', '')] || '';
   const id = sections[key] || 'v-home';
   document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === id));
+  document.body.classList.toggle('home', id === 'v-home');
   // Contact is sized to the screen, so it can only be laid out once it's visible.
   if (id === 'v-contact') buildContact();
   document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', !!key && a.getAttribute('href') === '#' + key));
