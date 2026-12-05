@@ -43,7 +43,7 @@
   #v-book .page.cover{max-width:min(48vw,560px)}
   #v-book .page.seen{opacity:1;transform:none}
   #v-contact{position:relative;height:100vh;height:100svh;overflow:hidden}
-  #v-contact .poem{position:absolute;inset:52px 4vw 3vh;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;font:13px/1.5 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;color:#222;white-space:pre;pointer-events:none}
+  #v-contact .poem{position:absolute;inset:4px 3vw 4px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;font:13px/1.5 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;color:#222;white-space:pre;pointer-events:none}
   #v-contact .poem .keep{position:relative;z-index:3}
   #v-contact .poem a{pointer-events:auto;color:#ff3d98;text-decoration:none}
   #v-contact .poem a:hover{text-decoration:underline}
@@ -426,27 +426,23 @@ function buildContact() {
   rows[mid] = centre(rows[mid], '<a href="mailto:studio@lilybuck.net">(studio@lilybuck.net)</a>');
   rows[mid + 2] = centre(rows[mid + 2], '<a href="https://instagram.com/' + INSTAGRAM + '" target="_blank" rel="noopener">(instagram lily)</a>');
   poem.innerHTML = rows.map((r, i) => `<div${reserved.has(i) ? ' class="keep"' : ''}>${r}</div>`).join('');
-  // Her photos sit still on top of the text, scattered, never over the band with the links.
-  const W = innerWidth, H = el.clientHeight, top = 56;
-  const band = { y: (mid - 2.5) * lineH + poem.offsetTop, h: 6 * lineH };
-  const placed = [];
-  shuffle(S.her).slice(0, mobile() ? 7 : 11).forEach(it => {
-    const w = (mobile() ? rand(22, 30) : rand(8, 12)) * W / 100, h = w * it.h / it.w;
-    for (let t = 0; t < 60; t++) {
-      const r = { x: rand(8, W - w - 8), y: rand(top, H - h - 10), w, h };
-      const clash = q => r.x < q.x + q.w + 10 && r.x + r.w + 10 > q.x && r.y < q.y + q.h + 10 && r.y + r.h + 10 > q.y;
-      if (clash({ x: 0, y: band.y, w: W, h: band.h }) || placed.some(clash)) continue;
-      placed.push(r);
-      const f = document.createElement('figure');
-      const img = new Image();
-      img.src = it.s; img.alt = '';
-      f.append(img);
-      f._it = it;
-      Object.assign(f.style, { left: r.x + 'px', top: r.y + 'px', width: w + 'px', transform: `rotate(${rand(-3, 3).toFixed(1)}deg)` });
-      f.onclick = () => openZoom(it, f);
-      el.append(f);
-      break;
-    }
+  // Her photos stand in one row along the bottom, all the same height, on top of the text.
+  const W = innerWidth, H = el.clientHeight, gap = 6, side = 8;
+  const row = shuffle(S.her).slice(0, mobile() ? 5 : 9);
+  const ratio = row.reduce((a, it) => a + it.w / it.h, 0);
+  const rowH = Math.min(H * (mobile() ? 0.2 : 0.26), (W - 2 * side - gap * (row.length - 1)) / ratio);
+  let x = (W - (rowH * ratio + gap * (row.length - 1))) / 2;
+  row.forEach(it => {
+    const w = rowH * it.w / it.h;
+    const f = document.createElement('figure');
+    const img = new Image();
+    img.src = it.s; img.alt = '';
+    f.append(img);
+    f._it = it;
+    Object.assign(f.style, { left: x + 'px', top: H - rowH - side + 'px', width: w + 'px' });
+    f.onclick = () => openZoom(it, f);
+    el.append(f);
+    x += w + gap;
   });
 }
 
