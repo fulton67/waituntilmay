@@ -43,11 +43,12 @@
   #v-book .page.cover{max-width:min(48vw,560px)}
   #v-book .page.seen{opacity:1;transform:none}
   #v-contact{position:relative;height:100vh;height:100svh;overflow:hidden}
-  #v-contact .poem{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;width:min(78vw,420px);font:13px/1.55 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;color:#222;white-space:pre;pointer-events:none}
+  #v-contact .poem{position:absolute;inset:52px 4vw 3vh;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;font:13px/1.5 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;color:#222;white-space:pre;pointer-events:none}
+  #v-contact .poem .keep{position:relative;z-index:3}
   #v-contact .poem a{pointer-events:auto;color:#ff3d98;text-decoration:none}
   #v-contact .poem a:hover{text-decoration:underline}
   #v-contact .poem i{font-style:italic}
-  #v-contact figure{position:absolute;z-index:1;margin:0;cursor:zoom-in;will-change:transform}
+  #v-contact figure{position:absolute;z-index:2;margin:0;cursor:zoom-in}
   #v-contact figure img{display:block;width:100%;height:auto}
 
   #zoom{position:fixed;inset:0;z-index:30;background:#fff;display:none;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior:contain;scrollbar-width:none}
@@ -363,49 +364,63 @@ function buildMade() {
 // with the ways to reach her left in. Her own photos drift in a slow ring around it.
 const INSTAGRAM = 'lilyyyyyeeeee';
 function poemLine(width) {
-  const marks = ['.', ',', '’', '—', '?', '.', ',', '. . . . .', ';'];
+  const marks = ['.', ',', '’', '—', '?', '.', ',', '. . . . .', ';', '’', '-'];
   let out = '';
-  while (out.length < width - 4) out += ' '.repeat(2 + Math.floor(Math.random() * 7)) + pick(marks);
+  while (out.length < width) out += ' '.repeat(3 + Math.floor(Math.random() * 13)) + pick(marks);
   return out.slice(0, width);
 }
+function splice(row, at, text) { return row.slice(0, at) + text + row.slice(at + text.replace(/<[^>]+>/g, '').length); }
 function buildContact() {
   const el = document.getElementById('v-contact');
-  const width = mobile() ? 40 : 52;
-  const rows = Array.from({ length: mobile() ? 26 : 30 }, () => poemLine(width));
-  const asides = ['<i>(lily buck)</i>', '(lily buck)', '<i>(pause)</i>', '(lily buck)', '<i>(laughing)</i>'];
-  asides.forEach(a => { const r = Math.floor(Math.random() * rows.length); if (rows[r].includes('<')) return; rows[r] = rows[r].slice(0, Math.floor(Math.random() * (width - 14))) + '  ' + a; });
-  const mid = Math.floor(rows.length / 2);
-  rows[mid - 2] = ' '.repeat(Math.floor(width / 5)) + '.     (lily buck)     —     ?';
-  rows[mid] = ' '.repeat(Math.floor(width / 7)) + '’   <a href="mailto:studio@lilybuck.net">(studio@lilybuck.net)</a>   .';
-  rows[mid + 2] = ' '.repeat(Math.floor(width / 4)) + '—   <a href="https://instagram.com/' + INSTAGRAM + '" target="_blank" rel="noopener">(instagram lily)</a>   ,';
   const poem = document.createElement('div');
   poem.className = 'poem';
-  poem.innerHTML = rows.join('\n');
-  const photos = shuffle(S.her).slice(0, mobile() ? 9 : 12).map((it, i, all) => {
-    const f = document.createElement('figure');
-    const img = new Image();
-    img.src = it.s; img.alt = '';
-    f.append(img);
-    f._it = it;
-    f._a = (i / all.length) * Math.PI * 2;
-    f.style.width = (mobile() ? rand(16, 24) : rand(6, 10)) + 'vw';
-    f.onclick = () => openZoom(it, f);
-    return f;
+  el.replaceChildren(poem);
+  // Fill the page edge to edge: as many monospace-ish columns and rows as the box holds.
+  const probe = document.createElement('span');
+  // Measured on a real line of marks: the probe must not stretch as a flex item, or the width is the box's.
+  probe.textContent = poemLine(400);
+  probe.style.alignSelf = 'flex-start';
+  poem.append(probe);
+  const charW = probe.getBoundingClientRect().width / 400;
+  const lineH = parseFloat(getComputedStyle(poem).lineHeight);
+  probe.remove();
+  const cols = Math.max(20, Math.floor(poem.clientWidth / charW) - 1);
+  const rows = Array.from({ length: Math.max(12, Math.floor(poem.clientHeight / lineH)) }, () => poemLine(cols));
+  const asides = ['(lily buck)', '(lily buck)', '<i>(pause)</i>', '(lily buck)', '<i>(laughing)</i>', '(lily buck)', '<i>(traffic)</i>', '(lily buck)', '<i>(singing)</i>'];
+  const mid = Math.floor(rows.length / 2);
+  const reserved = new Set([mid - 2, mid - 1, mid, mid + 1, mid + 2]);
+  asides.forEach(a => {
+    const r = Math.floor(Math.random() * rows.length);
+    if (reserved.has(r) || rows[r].includes('<')) return;
+    rows[r] = splice(rows[r], Math.floor(Math.random() * (cols - 14)), a);
   });
-  el.replaceChildren(poem, ...photos);
-}
-function orbit(t) {
-  const el = document.getElementById('v-contact');
-  if (el.classList.contains('on')) {
-    const cx = innerWidth / 2, cy = el.clientHeight / 2;
-    const rx = innerWidth * (mobile() ? 0.4 : 0.38), ry = el.clientHeight * 0.4;
-    el.querySelectorAll('figure').forEach(f => {
-      const a = f._a + t / 26000 * Math.PI * 2;
-      const w = f.offsetWidth, h = f.offsetHeight;
-      f.style.transform = `translate(${cx + Math.cos(a) * rx - w / 2}px, ${cy + Math.sin(a) * ry - h / 2}px) rotate(${Math.sin(a * 3) * 6}deg)`;
-    });
-  }
-  if (!calm) requestAnimationFrame(orbit);
+  const centre = (row, html) => splice(row, Math.max(0, Math.floor((cols - html.replace(/<[^>]+>/g, '').length) / 2)), html);
+  rows[mid - 2] = centre(rows[mid - 2], '(lily buck)');
+  rows[mid] = centre(rows[mid], '<a href="mailto:studio@lilybuck.net">(studio@lilybuck.net)</a>');
+  rows[mid + 2] = centre(rows[mid + 2], '<a href="https://instagram.com/' + INSTAGRAM + '" target="_blank" rel="noopener">(instagram lily)</a>');
+  poem.innerHTML = rows.map((r, i) => `<div${reserved.has(i) ? ' class="keep"' : ''}>${r}</div>`).join('');
+  // Her photos sit still on top of the text, scattered, never over the band with the links.
+  const W = innerWidth, H = el.clientHeight, top = 56;
+  const band = { y: (mid - 2.5) * lineH + poem.offsetTop, h: 6 * lineH };
+  const placed = [];
+  shuffle(S.her).slice(0, mobile() ? 7 : 11).forEach(it => {
+    const w = (mobile() ? rand(22, 30) : rand(8, 12)) * W / 100, h = w * it.h / it.w;
+    for (let t = 0; t < 60; t++) {
+      const r = { x: rand(8, W - w - 8), y: rand(top, H - h - 10), w, h };
+      const clash = q => r.x < q.x + q.w + 10 && r.x + r.w + 10 > q.x && r.y < q.y + q.h + 10 && r.y + r.h + 10 > q.y;
+      if (clash({ x: 0, y: band.y, w: W, h: band.h }) || placed.some(clash)) continue;
+      placed.push(r);
+      const f = document.createElement('figure');
+      const img = new Image();
+      img.src = it.s; img.alt = '';
+      f.append(img);
+      f._it = it;
+      Object.assign(f.style, { left: r.x + 'px', top: r.y + 'px', width: w + 'px', transform: `rotate(${rand(-3, 3).toFixed(1)}deg)` });
+      f.onclick = () => openZoom(it, f);
+      el.append(f);
+      break;
+    }
+  });
 }
 
 const routes = { book: 'book', 1: 'book', people: 'people', 2: 'people', made: 'made', furniture: 'made', 3: 'made', contact: 'contact' };
@@ -414,6 +429,8 @@ function route() {
   const key = routes[location.hash.replace('#', '')] || '';
   const id = sections[key] || 'v-home';
   document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === id));
+  // Contact is sized to the screen, so it can only be laid out once it's visible.
+  if (id === 'v-contact') buildContact();
   document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', !!key && a.getAttribute('href') === '#' + key));
   document.querySelector('.home-link').classList.toggle('on', !key || id === 'v-home');
   closeZoom();
@@ -726,11 +743,8 @@ buildHome();
 buildBook();
 buildPeople();
 buildMade();
-buildContact();
 addEventListener('hashchange', route);
 route();
-requestAnimationFrame(orbit);
-if (calm) orbit(0);
 
 if (!calm) {
   if (matchMedia('(hover: hover) and (pointer: fine)').matches) sparkleTrail();
@@ -741,7 +755,8 @@ let lastMobile = mobile();
 addEventListener('resize', () => {
   if (mobile() === lastMobile) return;
   lastMobile = mobile();
-  buildHome(); buildPeople(); buildMade(); buildContact();
+  buildHome(); buildPeople(); buildMade();
+  if (document.getElementById('v-contact').classList.contains('on')) buildContact();
   feedHome();
 });
 </script>

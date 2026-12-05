@@ -142,7 +142,7 @@ export default function LilybeeAdmin() {
         <span style={{ marginLeft: "auto", fontSize: 12, color: status === "all saved" ? "#4A7C59" : "#888" }}>{status}</span>
       </header>
       <p style={{ fontSize: 12, color: "#888", marginTop: 0, lineHeight: 1.5 }}>
-        drop photos onto a section (or tap “+ add”) · hold ⠿ and drag to reorder · changes go live right away · size: auto is random each visit, S / M / L fixes it (where it lands is always random)
+        drop photos onto a section (or tap “+ add”) · “page” picks which page a photo is on · hold ⠿ and drag to reorder · changes go live right away · size: auto is random each visit, S / M / L fixes it (where it lands is always random)
       </p>
       {SECTIONS.map(({ key, label, note }) => (
         <section
@@ -184,15 +184,17 @@ export default function LilybeeAdmin() {
                       ))}
                     </span>
                   )}
-                  <select
-                    value=""
-                    aria-label="move to section"
-                    onChange={(e) => { const to = e.target.value as Key; edit((s) => { const [x] = s[key].splice(i, 1); s[to].unshift(x); return s; }); }}
-                    style={{ fontSize: 11, border: "none", background: "none", padding: 0, fontFamily: "inherit", color: "#888", maxWidth: 64 }}
-                  >
-                    <option value="">move…</option>
-                    {SECTIONS.filter((x) => x.key !== key).map((x) => <option key={x.key} value={x.key}>{x.label}</option>)}
-                  </select>
+                  <label style={{ fontSize: 11, color: "#888", display: "inline-flex", gap: 3, alignItems: "center" }}>
+                    page
+                    <select
+                      value={key}
+                      aria-label="which page this photo is on"
+                      onChange={(e) => { const to = e.target.value as Key; if (to === key) return; edit((s) => { const [x] = s[key].splice(i, 1); s[to].unshift(x); return s; }); }}
+                      style={{ fontSize: 11, border: "none", borderBottom: "1px solid #ccc", background: "none", padding: 0, fontFamily: "inherit", color: "#000" }}
+                    >
+                      {SECTIONS.map((x) => <option key={x.key} value={x.key}>{x.label}</option>)}
+                    </select>
+                  </label>
                 </figcaption>
               </figure>
             ))}

@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { DEV_COOKIE, readDevToken } from "./crm/lib/dev-session";
 import { devAuthEnabled, supabaseConfig } from "./crm/lib/env";
 import { refreshSupabaseSession } from "./crm/lib/supabase/proxy";
-import { ADMIN_COOKIE, VIEW_COOKIE, tokenFor } from "./lib/lilybee-auth";
+import { ADMIN_COOKIE, tokenFor } from "./lib/lilybee-auth";
 
 const LUNCH_BELLS_COOKIE = "lb-auth";
 // Sign-in, invite links, the magic-link landings, sign-out, and static brand assets (the sign-in page needs the wordmark).
@@ -24,21 +24,15 @@ function lunchBells(req: NextRequest) {
 }
 
 const LILYBEE_HOST = /^(www\.)?lilybee\.site$/;
-const LILYBEE_OPEN = ["/lilybee/login", "/api/lilybee/login"];
 
-async function lilybee(req: NextRequest) {
-  const { pathname } = req.nextUrl;
-  if (LILYBEE_OPEN.some((p) => pathname.startsWith(p))) return NextResponse.next();
-
-  const admin = pathname.startsWith("/lilybee/admin") || pathname.startsWith("/api/lilybee/admin");
-  const kind = admin ? "admin" : "view";
-  const expected = await tokenFor(kind);
-  if (expected && req.cookies.get(kind === "admin" ? ADMIN_COOKIE : VIEW_COOKIE)?.value === expected) return NextResponse.next();
-
-  if (pathname.startsWith("/api/")) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+// The portfolio is public; only the photo editor and its API sit behind the admin password.
+async function lilybeeAdmin(req: NextRequest) {
+  const expected = await tokenFor("admin");
+  if (expected && req.cookies.get(ADMIN_COOKIE)?.value === expected) return NextResponse.next();
+  if (req.nextUrl.pathname.startsWith("/api/")) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   const url = req.nextUrl.clone();
   url.pathname = "/lilybee/login";
-  url.search = admin ? "?admin=1" : "";
+  url.search = "?admin=1";
   return NextResponse.redirect(url);
 }
 
@@ -68,12 +62,17 @@ async function crm(req: NextRequest) {
 
 export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
-  if (pathname === "/") return LILYBEE_HOST.test(req.headers.get("host") ?? "") ? lilybee(req) : NextResponse.next();
-  if (pathname.startsWith("/lilybee") || pathname.startsWith("/api/lilybee")) return lilybee(req);
+  if (pathname === "/admin") {
+    if (!LILYBEE_HOST.test(req.headers.get("host") ?? "")) return NextResponse.next();
+    const url = req.nextUrl.clone();
+    url.pathname = "/lilybee/admin";
+    return NextResponse.redirect(url);
+  }
+  if (pathname.startsWith("/lilybee/admin") || pathname.startsWith("/api/lilybee/admin")) return lilybeeAdmin(req);
   if (pathname.startsWith("/crm")) return crm(req);
   return lunchBells(req);
 }
 
 export const config = {
-  matcher: ["/", "/lilybee", "/lilybee/:path*", "/api/lilybee/:path*", "/lunch-bells", "/lunch-bells/:path*", "/crm", "/crm/:path*"],
+  matcher: ["/admin", "/lilybee/admin/:path*", "/lilybee/admin", "/api/lilybee/admin/:path*", "/lunch-bells", "/lunch-bells/:path*", "/crm", "/crm/:path*"],
 };
