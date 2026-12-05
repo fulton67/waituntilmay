@@ -344,7 +344,10 @@ function addCandy(el, plan, dy, height) {
 // as if it were one of the prints itself. One per stretch of wall, the first near the top.
 function addDragon(el, plan, dy, height) {
   const dw = mobile() ? rand(17, 22) : rand(6, 8), dh = dw * 736 / 544;
-  const near = homeCursor <= 10 ? plan.filter(p => p.y - dy < 120) : plan;
+  // On a phone the first screen stays calm, and later stretches only sometimes get one.
+  const fold = innerHeight / innerWidth * 100;
+  if (mobile() && homeCursor > 10 && Math.random() < 0.5) return null;
+  const near = mobile() ? plan.filter(p => p.y > fold * 1.1) : homeCursor <= 10 ? plan.filter(p => p.y - dy < 120) : plan;
   for (const p of shuffle(near)) {
     const r = { x: p.x + p.w + (mobile() ? 1 : 0.5), y: p.y + p.h * rand(0.05, 0.4) - dh * 0.25, w: dw, h: dh };
     if (r.x + r.w > 97 || r.y - dy < 2 || r.y - dy + r.h > height) continue;
@@ -355,8 +358,9 @@ function addDragon(el, plan, dy, height) {
     v.className = 'dragon';
     Object.assign(v.style, { left: r.x + 'vw', top: r.y - dy + 'vw', width: r.w + 'vw' });
     el.append(v);
-    return;
+    return p;
   }
+  return null;
 }
 // Her drawn eyes peeking over the top edge of a print, bottoms tucked behind it. The pupils are
 // cut out as their own layers so they can glance side to side; a blink squashes the whole eye.
@@ -364,8 +368,12 @@ const EYES = `<div class="lids"><img src="/lilybee/assets/eyes/base.webp" alt=""
   <img class="pupil" src="/lilybee/assets/eyes/pupil0.webp" alt="" style="left:12.13%;top:24.76%;width:14.43%">
   <img class="pupil" src="/lilybee/assets/eyes/pupil1.webp" alt="" style="left:82.62%;top:20.95%;width:14.1%"></div>`;
 const peekers = new Set();
-function addEyes(el, plan, dy) {
-  const hosts = shuffle(plan.filter(p => !p.it.v && p.w >= (mobile() ? 20 : 7))).slice(0, Math.random() < 0.5 ? 1 : 2);
+function addEyes(el, plan, dy, avoid) {
+  const fold = innerHeight / innerWidth * 100;
+  // Keep clear of the dragon's print so two animations never pile onto one photo.
+  const clear = p => !avoid || Math.abs(p.y - avoid.y) > (mobile() ? 90 : 30);
+  const hosts = shuffle(plan.filter(p => !p.it.v && !p.it.cut && p.w >= (mobile() ? 20 : 7) && clear(p) && (!mobile() || p.y > fold * 0.9)))
+    .slice(0, mobile() || Math.random() < 0.5 ? 1 : 2);
   hosts.forEach(p => {
     const w = mobile() ? rand(16, 20) : rand(5.5, 7), h = w * 315 / 915;
     const svg = document.createElement('div');
@@ -403,8 +411,8 @@ function addChunk() {
   const height = plan.end - homeCursor;
   el.style.height = height + 'vw';
   addCandy(el, plan, homeCursor, height);
-  addDragon(el, plan, homeCursor, height);
-  addEyes(el, plan, homeCursor);
+  const dragonAt = addDragon(el, plan, homeCursor, height);
+  addEyes(el, plan, homeCursor, dragonAt);
   home.append(el);
   homeTail = plan.filter(p => p.y + p.h > plan.end - 40);
   homeCursor = plan.end;
@@ -952,8 +960,9 @@ function rain(sources) {
   function step(now) {
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;
-    // The information page stays bare: no spider there.
-    if (document.getElementById('v-contact').classList.contains('on')) { bug.style.opacity = 0; fig = null; trip = null; requestAnimationFrame(step); return; }
+    // The information and print pages stay bare, and on a phone the spider waits until you scroll.
+    const on = id => document.getElementById(id).classList.contains('on');
+    if (on('v-contact') || on('v-book') || (mobile() && on('v-home') && scrollY < innerHeight * 0.8)) { bug.style.opacity = 0; fig = null; trip = null; requestAnimationFrame(step); return; }
     if (trip) {
       trip.done += speed() * dt;
       const k = Math.min(1, trip.done / trip.len);
