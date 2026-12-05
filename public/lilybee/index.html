@@ -66,6 +66,11 @@
   @media (hover:none){.zarrow.on{display:none}}
   .scatter figure video{display:block;width:100%;height:100%;object-fit:cover}
 
+  .dragon,.crawler{filter:brightness(1.08) contrast(1.2)}
+  .dragon{position:absolute;pointer-events:none;mix-blend-mode:multiply}
+  .crawler{position:absolute;left:0;top:0;z-index:14;width:100px;pointer-events:none;mix-blend-mode:multiply;transition:opacity .6s;will-change:transform}
+  .web{position:absolute;z-index:13;pointer-events:none;mix-blend-mode:multiply;opacity:0;transition:opacity 2s}
+  .web.on{opacity:.75}
   .rower{position:fixed;left:0;top:0;z-index:15;height:26px;pointer-events:none;transform-origin:0 0;will-change:transform}
 
   #fx{position:fixed;inset:0;z-index:40;pointer-events:none;overflow:hidden}
@@ -88,6 +93,7 @@
     #v-book .page.cover{max-width:70vw}
     #v-contact .poem{font-size:11px}
     .rower{height:20px}
+    .crawler{width:76px}
   }
   @media (prefers-reduced-motion:reduce){
     .rower{display:none}
@@ -117,6 +123,7 @@
 <div class="zbar"><span class="zcount"></span><button class="zclose" aria-label="close">close</button></div>
 <button class="zarrow zprev" aria-label="previous" style="left:6px">&larr;</button><button class="zarrow znext" aria-label="next" style="right:6px">&rarr;</button>
 <img class="rower" src="/lilybee/assets/canoe.gif" alt="">
+<video class="crawler" src="/lilybee/assets/anim/spider-walk.mp4" muted loop playsinline autoplay preload="auto" aria-hidden="true"></video>
 <div id="fx"></div>
 
 <script src="/api/lilybee/data"></script>
@@ -304,6 +311,25 @@ function addCandy(el, plan, dy, height) {
     i++;
   }
 }
+// The dragon stands in a gap just right of a print, pointing at it with its left hand,
+// as if it were one of the prints itself. One per stretch of wall, the first near the top.
+function addDragon(el, plan, dy, height) {
+  const dw = mobile() ? rand(17, 22) : rand(6, 8), dh = dw * 736 / 544;
+  const near = homeCursor <= 10 ? plan.filter(p => p.y - dy < 120) : plan;
+  for (const p of shuffle(near)) {
+    const r = { x: p.x + p.w + (mobile() ? 1 : 0.5), y: p.y + p.h * rand(0.05, 0.4) - dh * 0.25, w: dw, h: dh };
+    if (r.x + r.w > 97 || r.y - dy < 2 || r.y - dy + r.h > height) continue;
+    if (plan.some(q => q !== p && r.x < q.x + q.w + 1 && r.x + r.w + 1 > q.x && r.y < q.y + q.h + 1 && r.y + r.h + 1 > q.y)) continue;
+    const v = document.createElement('video');
+    Object.assign(v, { muted: true, loop: true, playsInline: true, preload: 'none', poster: '/lilybee/assets/anim/dragon.webp', src: '/lilybee/assets/anim/dragon.mp4' });
+    v.setAttribute('muted', '');
+    v.className = 'dragon';
+    Object.assign(v.style, { left: r.x + 'vw', top: r.y - dy + 'vw', width: r.w + 'vw' });
+    clipWatch.observe(v);
+    el.append(v);
+    return;
+  }
+}
 function addChunk() {
   const plan = planWall(homeItems(), { top: homeCursor, prior: homeTail });
   const el = document.createElement('div');
@@ -312,6 +338,7 @@ function addChunk() {
   const height = plan.end - homeCursor;
   el.style.height = height + 'vw';
   addCandy(el, plan, homeCursor, height);
+  addDragon(el, plan, homeCursor, height);
   home.append(el);
   homeTail = plan.filter(p => p.y + p.h > plan.end - 40);
   homeCursor = plan.end;
@@ -737,6 +764,116 @@ function rain(sources) {
     requestAnimationFrame(sail);
   }
   if (boat && !calm) requestAnimationFrame(sail);
+}
+
+// The spider walks the edges of the prints like the canoe walks the screen: along a top edge,
+// around the corner and down the side, feet always on the edge. After a lap or two it sets
+// off across the page to another print, and now and then it leaves a web in a corner.
+{
+  const bug = document.querySelector('.crawler');
+  const FOOT = 0.87, R = 8;
+  const speed = () => (mobile() ? 20 : 28);
+  let fig = null, d = 0, laps = 0, trip = null, last = performance.now(), webs = 0, lastWeb = 0, lastCorner = -1;
+
+  const pageRect = f => { const r = f.getBoundingClientRect(); return { x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height }; };
+  const onScreen = f => { const r = f.getBoundingClientRect(); return f.isConnected && r.bottom > 0 && r.top < innerHeight && r.width > 60; };
+  const candidates = () => [...document.querySelectorAll('.view.on figure')].filter(f => f._it && onScreen(f));
+
+  // Clockwise round a rounded rectangle; returns the point, the heading, and which corner (0-3) or -1 on a straight.
+  function around(b, dist) {
+    const q = Math.PI * R / 2, sides = [b.w - 2 * R, b.h - 2 * R, b.w - 2 * R, b.h - 2 * R];
+    const total = 2 * (b.w + b.h) - 8 * R + 4 * q;
+    dist = ((dist % total) + total) % total;
+    const starts = [[b.x + R, b.y], [b.x + b.w, b.y + R], [b.x + b.w - R, b.y + b.h], [b.x, b.y + b.h - R]];
+    const centres = [[b.x + b.w - R, b.y + R], [b.x + b.w - R, b.y + b.h - R], [b.x + R, b.y + b.h - R], [b.x + R, b.y + R]];
+    for (let k = 0; k < 4; k++) {
+      const a = k * Math.PI / 2;
+      if (dist <= sides[k]) return { x: starts[k][0] + Math.cos(a) * dist, y: starts[k][1] + Math.sin(a) * dist, t: a, corner: -1, total };
+      dist -= sides[k];
+      if (dist <= q) {
+        const ang = a - Math.PI / 2 + dist / R;
+        return { x: centres[k][0] + R * Math.cos(ang), y: centres[k][1] + R * Math.sin(ang), t: ang + Math.PI / 2, corner: k, total };
+      }
+      dist -= q;
+    }
+    return { x: starts[0][0], y: starts[0][1], t: 0, corner: -1, total };
+  }
+
+  function place(x, y, t) {
+    const w = bug.offsetWidth, h = bug.offsetHeight || w * 0.55;
+    // Crossing open page it stays upright and just faces the way it's going.
+    let flip = -1;
+    if (trip && Math.cos(t) < 0) { flip = 1; t -= Math.PI; }
+    bug.style.transformOrigin = `50% ${FOOT * 100}%`;
+    bug.style.transform = `translate(${x - w / 2}px, ${y - h * FOOT}px) rotate(${t}rad) scaleX(${flip})`;
+  }
+
+  function spin(b, k) {
+    if (webs >= 4 || performance.now() - lastWeb < 20000 || Math.random() > 0.35) return;
+    const size = rand(54, 90);
+    const cx = k === 0 || k === 1 ? b.x + b.w : b.x, cy = k === 1 || k === 2 ? b.y + b.h : b.y;
+    const web = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    web.setAttribute('viewBox', '-50 -50 100 100');
+    web.classList.add('web');
+    Object.assign(web.style, { left: cx - size / 2 + 'px', top: cy - size / 2 + 'px', width: size + 'px', height: size + 'px' });
+    const spokes = 9, lines = [];
+    for (let i = 0; i < spokes; i++) { const a = i / spokes * Math.PI * 2 + rand(-0.1, 0.1); lines.push(`M0 0L${Math.cos(a) * 48} ${Math.sin(a) * 48}`); }
+    for (let r = 8; r < 48; r += rand(5, 8)) {
+      let path = '';
+      for (let i = 0; i <= spokes; i++) { const a = (i % spokes) / spokes * Math.PI * 2, rr = r * rand(0.9, 1.05); path += (i ? 'Q' + Math.cos(a - Math.PI / spokes) * rr * 0.8 + ' ' + Math.sin(a - Math.PI / spokes) * rr * 0.8 + ' ' : 'M') + Math.cos(a) * rr + ' ' + Math.sin(a) * rr; }
+      lines.push(path);
+    }
+    web.innerHTML = `<path d="${lines.join('')}" fill="none" stroke="#777" stroke-width=".5"/>`;
+    document.body.append(web);
+    requestAnimationFrame(() => web.classList.add('on'));
+    webs++; lastWeb = performance.now();
+  }
+
+  function pickFig(except) {
+    const list = candidates().filter(f => f !== except);
+    if (!list.length) return null;
+    if (!except) return pick(list);
+    const b = pageRect(except);
+    return list.sort((p, q) => { const a = pageRect(p), c = pageRect(q); return Math.hypot(a.x - b.x, a.y - b.y) - Math.hypot(c.x - b.x, c.y - b.y); })[Math.floor(Math.random() * Math.min(3, list.length))];
+  }
+
+  function step(now) {
+    const dt = Math.min(0.1, (now - last) / 1000);
+    last = now;
+    if (trip) {
+      trip.done += speed() * dt;
+      const k = Math.min(1, trip.done / trip.len);
+      place(trip.x0 + (trip.x1 - trip.x0) * k, trip.y0 + (trip.y1 - trip.y0) * k, trip.t);
+      if (k >= 1) { fig = trip.to; d = 0; laps = 0; trip = null; }
+    } else {
+      if (!fig || !onScreen(fig)) {
+        fig = pickFig(null);
+        d = 0; laps = 0;
+        bug.style.opacity = fig ? 1 : 0;
+      }
+      if (fig) {
+        const b = pageRect(fig);
+        d += speed() * dt;
+        const p = around(b, d);
+        place(p.x, p.y, p.t);
+        if (p.corner !== -1 && p.corner !== lastCorner) spin(b, p.corner);
+        lastCorner = p.corner;
+        if (d > p.total) { d -= p.total; laps++; }
+        // Leave from the top-left corner after a lap or two, towards a nearby print.
+        if (laps >= 1 && p.corner === 3 && Math.random() < 0.02) {
+          const to = pickFig(fig);
+          if (to) {
+            const nb = pageRect(to), x1 = nb.x + R, y1 = nb.y;
+            trip = { x0: p.x, y0: p.y, x1, y1, to, done: 0, len: Math.hypot(x1 - p.x, y1 - p.y), t: Math.atan2(y1 - p.y, x1 - p.x) };
+          }
+        }
+      }
+    }
+    requestAnimationFrame(step);
+  }
+  addEventListener('hashchange', () => { document.querySelectorAll('.web').forEach(w => w.remove()); webs = 0; fig = null; trip = null; });
+  if (calm) bug.remove();
+  else requestAnimationFrame(step);
 }
 
 buildHome();
