@@ -42,18 +42,15 @@
   #v-book .page{display:block;margin:0 auto 16vh;width:auto;max-width:min(86vw,1100px);max-height:82vh;opacity:0;transform:translateY(24px);transition:opacity .8s,transform .8s}
   #v-book .page.cover{max-width:min(48vw,560px)}
   #v-book .page.seen{opacity:1;transform:none}
-  #v-contact{position:relative;height:100vh;height:100svh;overflow:hidden}
-  #v-contact .poem{position:absolute;inset:4px 3vw 4px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;font:13px/1.5 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;color:#222;white-space:pre;pointer-events:none}
-  #v-contact .poem .keep{position:relative;z-index:3}
-  #v-contact .poem a{pointer-events:auto;color:#ff3d98;text-decoration:none}
-  #v-contact .poem a:hover{text-decoration:underline}
-  #v-contact .poem i{font-style:italic}
-  #v-contact > figure{position:absolute;z-index:2;margin:0;cursor:zoom-in}
-  #v-contact > figure img{display:block;width:100%;height:auto}
-  #v-contact .arch{position:absolute;inset:0;z-index:2;touch-action:none;pointer-events:none}
-  #v-contact .arch figure{position:absolute;left:0;top:0;margin:0;cursor:grab;pointer-events:auto;border-radius:12px;overflow:hidden;transform-origin:50% 100%;will-change:transform;background:#eee}
-  #v-contact .arch figure img{display:block;width:100%;height:100%;object-fit:cover;-webkit-user-drag:none;user-select:none}
-
+  #v-contact{position:relative;min-height:100vh;min-height:100lvh;display:flex;align-items:center;justify-content:center}
+  #v-contact .card{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;column-gap:clamp(18px,6vw,90px);row-gap:28px;width:min(92vw,820px);font:13px/1.45 "Times New Roman",Times,serif;color:#333}
+  #v-contact .side:first-child{justify-self:end}
+  #v-contact .side{white-space:nowrap}
+  #v-contact figure{margin:0;width:clamp(130px,30vw,300px);cursor:zoom-in}
+  #v-contact figure img{display:block;width:100%;height:auto}
+  #v-contact .reach{grid-column:1/-1;justify-self:center;margin:0;text-align:center}
+  #v-contact .reach a{color:#333;text-decoration:none;border-bottom:1px solid #ccc}
+  #v-contact .reach a:hover{border-color:#333}
   #zoom{position:fixed;inset:0;z-index:30;background:#fff;display:none;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior:contain;scrollbar-width:none}
   #zoom::-webkit-scrollbar{display:none}
   #zoom.on{display:flex}
@@ -69,17 +66,25 @@
   @media (hover:none){.zarrow.on{display:none}}
   .scatter figure video{display:block;width:100%;height:100%;object-fit:cover}
   .scatter figure.cut{background:none!important}
-  .scatter figure.cut video{mix-blend-mode:multiply;object-fit:contain}
+  .scatter figure.cut img{object-fit:contain}
 
+  #press{position:fixed;z-index:25;width:448px;display:none;user-select:none;-webkit-user-select:none;background:#fff;padding:14px 14px 10px;box-shadow:0 10px 40px rgba(0,0,0,.14)}
+  #press.on{display:block;animation:pressIn .18s ease-out}
+  #press .pimg{position:relative;aspect-ratio:4/3;cursor:ew-resize;touch-action:none}
+  #press .pimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;visibility:hidden;filter:drop-shadow(0 6px 14px rgba(0,0,0,.12))}
+  #press .pimg img.on{visibility:visible}
+  #press .pcap{margin-top:8px;text-align:center;font-size:11px;letter-spacing:.02em;color:#333}
+  #press .pcap a{border-bottom:1px solid #ccc}
+  @keyframes pressIn{from{opacity:0;transform:translateY(6px)}}
+  @media (max-width:699px){#press{width:88vw;left:6vw!important;top:22vh!important}}
   .peek{position:absolute;pointer-events:none}
   .peek .lids{position:relative;transform-origin:50% 75%}
   .peek .lids img{display:block;width:100%}
   .peek .lids .pupil{position:absolute;transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
   .peek.blink .lids{animation:blink .16s ease-in-out 1}
   @keyframes blink{50%{transform:scaleY(.08)}}
-  .dragon,.crawler{filter:brightness(1.08) contrast(1.2)}
-  .dragon{position:absolute;pointer-events:none;mix-blend-mode:multiply}
-  .crawler{position:absolute;left:0;top:0;z-index:14;width:100px;pointer-events:none;mix-blend-mode:multiply;transition:opacity .6s;will-change:transform}
+  .dragon{position:absolute;pointer-events:none}
+  .crawler{position:absolute;left:0;top:0;z-index:14;opacity:0;width:100px;pointer-events:none;transition:opacity .6s;will-change:transform}
   .web{position:absolute;z-index:13;pointer-events:none;mix-blend-mode:multiply;opacity:0;transition:opacity 2s}
   .web.on{opacity:.75}
   .rower{position:fixed;left:0;top:0;z-index:15;height:26px;pointer-events:none;transform-origin:0 0;will-change:transform}
@@ -134,8 +139,9 @@
 <div class="zbar"><span class="zcount"></span><button class="zclose" aria-label="close">close</button></div>
 <button class="zarrow zprev" aria-label="previous" style="left:6px">&larr;</button><button class="zarrow znext" aria-label="next" style="right:6px">&rarr;</button>
 <img class="rower" src="/lilybee/assets/canoe.gif" alt="">
-<video class="crawler" src="/lilybee/assets/anim/spider-walk.mp4" muted loop playsinline autoplay preload="auto" aria-hidden="true"></video>
+<img class="crawler" src="/lilybee/assets/anim/spider-walk-a.webp" alt="" aria-hidden="true">
 <div id="fx"></div>
+<div id="press" aria-hidden="true"><div class="pimg"></div><p class="pcap">print — <span class="pn">1</span> / <span class="pt"></span> · slide across to flip · <a href="#print">all pages</a></p></div>
 
 <script src="/api/lilybee/data"></script>
 <script src="/lilybee/videos.js"></script>
@@ -302,7 +308,8 @@ function homeItems() {
   return shuffle([
     ...tag(S.book.slice(1, -1), 'book'), ...tag(S.people, 'people'), ...tag(S.made, 'made'),
     ...tag(S.her, null), ...tag(S.rest, null),
-    ...tag((window.VIDEOS || []).map(v => ({ v: v.src, l: v.poster, s: v.poster, w: v.w, h: v.h, cut: v.cut })), null)
+    // Cut-outs are transparent animated images, so they go in as plain prints with no backing.
+    ...tag((window.VIDEOS || []).map(v => v.cut ? { l: v.src, s: v.src, w: v.w, h: v.h, cut: true } : { v: v.src, l: v.poster, s: v.poster, w: v.w, h: v.h }), null)
   ]);
 }
 function addCandy(el, plan, dy, height) {
@@ -332,12 +339,11 @@ function addDragon(el, plan, dy, height) {
     const r = { x: p.x + p.w + (mobile() ? 1 : 0.5), y: p.y + p.h * rand(0.05, 0.4) - dh * 0.25, w: dw, h: dh };
     if (r.x + r.w > 97 || r.y - dy < 2 || r.y - dy + r.h > height) continue;
     if (plan.some(q => q !== p && r.x < q.x + q.w + 1 && r.x + r.w + 1 > q.x && r.y < q.y + q.h + 1 && r.y + r.h + 1 > q.y)) continue;
-    const v = document.createElement('video');
-    Object.assign(v, { muted: true, loop: true, playsInline: true, preload: 'none', poster: '/lilybee/assets/anim/dragon.webp', src: '/lilybee/assets/anim/dragon.mp4' });
-    v.setAttribute('muted', '');
+    const v = new Image();
+    v.src = '/lilybee/assets/anim/dragon-a.webp';
+    v.alt = '';
     v.className = 'dragon';
     Object.assign(v.style, { left: r.x + 'vw', top: r.y - dy + 'vw', width: r.w + 'vw' });
-    clipWatch.observe(v);
     el.append(v);
     return;
   }
@@ -440,64 +446,20 @@ function buildMade() {
 // Contact: a page of scattered punctuation, like a transcript with the words taken out,
 // with the ways to reach her left in. Her own photos drift in a slow ring around it.
 const INSTAGRAM = 'lilyyyyyeeeee';
-function poemLine(width) {
-  const marks = ['.', ',', '’', '—', '?', '.', ',', '. . . . .', ';', '’', '-'];
-  let out = '';
-  while (out.length < width) out += ' '.repeat(3 + Math.floor(Math.random() * 13)) + pick(marks);
-  return out.slice(0, width);
-}
-function splice(row, at, text) { return row.slice(0, at) + text + row.slice(at + text.replace(/<[^>]+>/g, '').length); }
+// Information: one of her photos in the middle, different on every visit, her name to its
+// left and the word "information" to its right, with the ways to reach her underneath.
 function buildContact() {
   const el = document.getElementById('v-contact');
-  const poem = document.createElement('div');
-  poem.className = 'poem';
-  el.replaceChildren(poem);
-  // Fill the page edge to edge: as many monospace-ish columns and rows as the box holds.
-  const probe = document.createElement('span');
-  // Measured on a real line of marks: the probe must not stretch as a flex item, or the width is the box's.
-  probe.textContent = poemLine(400);
-  probe.style.alignSelf = 'flex-start';
-  poem.append(probe);
-  const charW = probe.getBoundingClientRect().width / 400;
-  const lineH = parseFloat(getComputedStyle(poem).lineHeight);
-  probe.remove();
-  const cols = Math.max(20, Math.floor(poem.clientWidth / charW) - 1);
-  const rows = Array.from({ length: Math.max(12, Math.floor(poem.clientHeight / lineH)) }, () => poemLine(cols));
-  const asides = ['(lily buck)', '(lily buck)', '<i>(pause)</i>', '(lily buck)', '<i>(laughing)</i>', '(lily buck)', '<i>(traffic)</i>', '(lily buck)', '<i>(singing)</i>'];
-  const mid = Math.floor(rows.length / 2);
-  const reserved = new Set([mid - 2, mid - 1, mid, mid + 1, mid + 2]);
-  asides.forEach(a => {
-    const r = Math.floor(Math.random() * rows.length);
-    if (reserved.has(r) || rows[r].includes('<')) return;
-    rows[r] = splice(rows[r], Math.floor(Math.random() * (cols - 14)), a);
-  });
-  const centre = (row, html) => splice(row, Math.max(0, Math.floor((cols - html.replace(/<[^>]+>/g, '').length) / 2)), html);
-  rows[mid - 2] = centre(rows[mid - 2], '(lily buck)');
-  rows[mid] = centre(rows[mid], '<a href="mailto:studio@lilybuck.net">(studio@lilybuck.net)</a>');
-  rows[mid + 2] = centre(rows[mid + 2], '<a href="https://instagram.com/' + INSTAGRAM + '" target="_blank" rel="noopener">(instagram lily)</a>');
-  poem.innerHTML = rows.map((r, i) => `<div${reserved.has(i) ? ' class="keep"' : ''}>${r}</div>`).join('');
-  // Her photos sit still on top of the text, scattered and a little crooked, never over the band with the links.
-  const W = innerWidth, H = el.clientHeight, top = 56;
-  const band = { y: (mid - 2.5) * lineH + poem.offsetTop, h: 6 * lineH };
-  const placed = [];
-  shuffle(S.her).slice(0, mobile() ? 7 : 11).forEach(it => {
-    const w = (mobile() ? rand(22, 30) : rand(8, 12)) * W / 100, h = w * it.h / it.w;
-    for (let t = 0; t < 60; t++) {
-      const r = { x: rand(8, W - w - 8), y: rand(top, H - h - 10), w, h };
-      const clash = q => r.x < q.x + q.w + 10 && r.x + r.w + 10 > q.x && r.y < q.y + q.h + 10 && r.y + r.h + 10 > q.y;
-      if (clash({ x: 0, y: band.y, w: W, h: band.h }) || placed.some(clash)) continue;
-      placed.push(r);
-      const f = document.createElement('figure');
-      const img = new Image();
-      img.src = it.s; img.alt = '';
-      f.append(img);
-      f._it = it;
-      Object.assign(f.style, { left: r.x + 'px', top: r.y + 'px', width: w + 'px', transform: `rotate(${rand(-4, 4).toFixed(1)}deg)` });
-      f.onclick = () => openZoom(it, f);
-      el.append(f);
-      break;
-    }
-  });
+  const it = pick(S.her);
+  el.innerHTML = `<div class="card">
+    <span class="side">lily buck</span>
+    <figure><img src="${it.l}" alt=""></figure>
+    <span class="side">information</span>
+    <p class="reach"><a href="mailto:studio@lilybuck.net">studio@lilybuck.net</a><br><a href="https://instagram.com/${INSTAGRAM}" target="_blank" rel="noopener">instagram</a></p>
+  </div>`;
+  const f = el.querySelector('figure');
+  f._it = it;
+  f.onclick = () => openZoom(it, f);
 }
 
 // Shared arch state; one live arch at a time (the contact page rebuilds it).
@@ -957,7 +919,8 @@ function rain(sources) {
   function step(now) {
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;
-    if (arch && arch.geom && document.getElementById('v-contact').classList.contains('on')) { onArch(dt); requestAnimationFrame(step); return; }
+    // The information page stays bare: no spider there.
+    if (document.getElementById('v-contact').classList.contains('on')) { bug.style.opacity = 0; fig = null; trip = null; requestAnimationFrame(step); return; }
     if (trip) {
       trip.done += speed() * dt;
       const k = Math.min(1, trip.done / trip.len);
@@ -992,6 +955,37 @@ function rain(sources) {
   addEventListener('hashchange', () => { document.querySelectorAll('.web').forEach(w => w.remove()); webs = 0; fig = null; trip = null; });
   if (calm) bug.remove();
   else requestAnimationFrame(step);
+}
+
+// Print pops up like a newsprint sample: a small panel where you tapped, and sliding across it
+// flips through every page of the book, the way simonakust.com shows her newsprint.
+{
+  const press = document.getElementById('press'), box = press.querySelector('.pimg'), num = press.querySelector('.pn');
+  let pages = [], shown = 0;
+  const show = i => { if (i === shown && pages[i].classList.contains('on')) return; pages[shown].classList.remove('on'); pages[i].classList.add('on'); shown = i; num.textContent = i + 1; };
+  function open(x, y) {
+    if (!pages.length) {
+      pages = S.book.map(it => { const im = new Image(); im.src = it.s; im.alt = ''; im.draggable = false; box.append(im); return im; });
+      press.querySelector('.pt').textContent = pages.length;
+    }
+    const w = 448, h = w * 0.75 + 30;
+    Object.assign(press.style, { left: Math.max(12, Math.min(innerWidth - w - 12, x - w / 2)) + 'px', top: Math.max(50, Math.min(innerHeight - h - 12, y + 18)) + 'px' });
+    press.classList.add('on');
+    show(0);
+  }
+  const close = () => press.classList.remove('on');
+  const scrub = e => { const r = box.getBoundingClientRect(); show(Math.max(0, Math.min(pages.length - 1, Math.floor((e.clientX - r.left) / r.width * pages.length)))); };
+  box.addEventListener('pointermove', scrub);
+  box.addEventListener('pointerdown', e => { box.setPointerCapture(e.pointerId); scrub(e); });
+  document.querySelector('nav a[href="#print"]').addEventListener('click', e => {
+    e.preventDefault();
+    e.stopPropagation();
+    press.classList.contains('on') ? close() : open(e.clientX, e.clientY);
+  });
+  press.querySelector('.pcap a').addEventListener('click', close);
+  document.addEventListener('click', e => { if (press.classList.contains('on') && !press.contains(e.target)) close(); });
+  addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+  addEventListener('hashchange', close);
 }
 
 buildHome();
