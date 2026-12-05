@@ -142,6 +142,14 @@ function sprinkle(base, extra) {
 // now and then butted against the previous one. Positions are in vw so the
 // arrangement keeps its shape at any window size. `prior` lets a new stretch
 // of wall dodge the prints hanging down from the stretch above it.
+// A size set in the editor narrows the pick to a band; unset leaves it to chance.
+function sizeBand(sizes, z) {
+  const n = sizes.length, third = Math.max(1, Math.round(n / 3));
+  if (z === 'sm') return sizes.slice(0, third);
+  if (z === 'lg') return sizes.slice(n - third);
+  if (z === 'md') return sizes.slice(third, n - third).length ? sizes.slice(third, n - third) : sizes.slice(Math.floor(n / 2), Math.floor(n / 2) + 1);
+  return sizes;
+}
 function planWall(items, opts = {}) {
   const sizes = opts.sizes || (mobile() ? [16, 22, 28, 36] : [5, 6.5, 8, 10, 12, 15, 19]);
   const step = opts.step || (mobile() ? [8, 20] : [2, 9]);
@@ -152,7 +160,7 @@ function planWall(items, opts = {}) {
   let y = opts.top ?? 10;
   let prev = null;
   items.forEach(it => {
-    const w = it.z === 'sm' ? pick(sizes.slice(0, 2)) : pick(sizes);
+    const w = pick(sizeBand(sizes, it.z));
     const h = w * it.h / it.w;
     let r = null;
     // Now and then a print is butted right up against the one before it.
@@ -183,6 +191,7 @@ function drawWall(el, plan, onClick, dy = 0) {
   plan.forEach(p => {
     const f = document.createElement('figure');
     Object.assign(f.style, { left: p.x + 'vw', top: p.y - dy + 'vw', width: p.w + 'vw', height: p.h + 'vw' });
+    if (p.it.b) f.style.background = `center/cover url(${p.it.b})`;
     const img = p.it.v ? clip(p.it) : new Image();
     if (!p.it.v) {
       img.loading = 'lazy';
