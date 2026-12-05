@@ -69,15 +69,14 @@
   .scatter figure.cut{background:none!important}
   .scatter figure.cut img{object-fit:contain}
 
-  #press{position:fixed;z-index:25;width:448px;display:none;user-select:none;-webkit-user-select:none}
-  #press.on{display:block;animation:pressIn .18s ease-out}
+  #press{position:fixed;z-index:25;left:50%;top:50%;transform:translate(-50%,-50%);width:min(90vw,860px);display:none;user-select:none;-webkit-user-select:none}
+  #press.on{display:block;animation:pressIn .2s ease-out}
   #press .pimg{position:relative;aspect-ratio:4/3;cursor:ew-resize;touch-action:none}
   #press .pimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;visibility:hidden;filter:drop-shadow(0 6px 14px rgba(0,0,0,.12))}
   #press .pimg img.on{visibility:visible}
-  #press .pcap{margin-top:8px;text-align:center;font-size:11px;letter-spacing:.02em;color:#333}
+  #press .pcap{margin-top:12px;text-align:center;font-size:15px;letter-spacing:.01em;color:#111}
   #press .pcap a{border-bottom:1px solid #ccc}
-  @keyframes pressIn{from{opacity:0;transform:translateY(6px)}}
-  @media (max-width:699px){#press{width:88vw;left:6vw!important;top:22vh!important}}
+  @keyframes pressIn{from{opacity:0;transform:translate(-50%,-48%)}}
   .peek{position:absolute;pointer-events:none}
   .peek .lids{position:relative;transform-origin:50% 75%}
   .peek .lids img{display:block;width:100%}
@@ -85,8 +84,6 @@
   .peek.blink .lids{animation:blink .16s ease-in-out 1}
   @keyframes blink{50%{transform:scaleY(.08)}}
   .dragon{position:absolute;pointer-events:none}
-  .kiss{position:fixed;right:0;bottom:0;z-index:0;width:min(430px,62vw);height:auto;pointer-events:none;display:none}
-  body.home .kiss{display:block}
   main{position:relative;z-index:1}
   .crawler{position:absolute;left:0;top:0;z-index:14;opacity:0;width:100px;pointer-events:none;transition:opacity .6s;will-change:transform}
   .web{position:absolute;z-index:13;pointer-events:none;mix-blend-mode:multiply;opacity:0;transition:opacity 2s}
@@ -144,7 +141,6 @@
 <button class="zarrow zprev" aria-label="previous" style="left:6px">&larr;</button><button class="zarrow znext" aria-label="next" style="right:6px">&rarr;</button>
 <img class="rower" src="/lilybee/assets/canoe.gif" alt="">
 <img class="crawler" src="/lilybee/assets/anim/spider-walk-a.webp" alt="" aria-hidden="true">
-<img class="kiss" src="/lilybee/assets/anim/kiss-ascii-a.webp" alt="" aria-hidden="true">
 <div id="fx"></div>
 <div id="press" aria-hidden="true"><div class="pimg"></div><p class="pcap">print — <span class="pn">1</span> / <span class="pt"></span> · slide across to flip · <a href="#print">all pages</a></p></div>
 
@@ -190,7 +186,8 @@ function planWall(items, opts = {}) {
   let y = opts.top ?? 10;
   let prev = null;
   items.forEach(it => {
-    const w = pick(sizeBand(sizes, it.z));
+    // Cut-out animations get their own roomy size, around 300 x 400 on a laptop.
+    const w = it.cut ? (mobile() ? rand(48, 56) : rand(19, 23)) : pick(sizeBand(sizes, it.z));
     const h = w * it.h / it.w;
     let r = null;
     // Now and then a print is butted right up against the one before it.
@@ -314,7 +311,7 @@ function homeItems() {
     ...tag(S.book.slice(1, -1), 'book'), ...tag(S.people, 'people'), ...tag(S.made, 'made'),
     ...tag(S.her, null), ...tag(S.rest, null),
     // Cut-outs are transparent animated images, so they go in as plain prints with no backing.
-    ...tag((window.VIDEOS || []).map(v => v.cut ? { l: v.src, s: v.src, w: v.w, h: v.h, cut: true } : { v: v.src, l: v.poster, s: v.poster, w: v.w, h: v.h }), null)
+    ...tag((window.VIDEOS || []).map(v => v.cut ? { l: v.src, s: v.src, w: v.w, h: v.h, cut: true, z: v.z } : { v: v.src, l: v.poster, s: v.poster, w: v.w, h: v.h }), null)
   ]);
 }
 function addCandy(el, plan, dy, height) {
@@ -993,8 +990,6 @@ function rain(sources) {
       pages = S.book.map(it => { const im = new Image(); im.src = it.s; im.alt = ''; im.draggable = false; box.append(im); return im; });
       press.querySelector('.pt').textContent = pages.length;
     }
-    const w = 448, h = w * 0.75 + 30;
-    Object.assign(press.style, { left: Math.max(12, Math.min(innerWidth - w - 12, x - w / 2)) + 'px', top: Math.max(50, Math.min(innerHeight - h - 12, y + 18)) + 'px' });
     press.classList.add('on');
     show(0);
   }
