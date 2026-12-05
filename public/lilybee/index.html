@@ -67,10 +67,11 @@
   @media (hover:none){.zarrow.on{display:none}}
   .scatter figure video{display:block;width:100%;height:100%;object-fit:cover}
 
-  .peek{position:absolute;pointer-events:none;overflow:visible}
-  .peek .eye{transform-box:fill-box;transform-origin:50% 60%}
-  .peek.blink .eye{animation:blink .16s ease-in-out 1}
-  .peek .pupil{transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
+  .peek{position:absolute;pointer-events:none}
+  .peek .lids{position:relative;transform-origin:50% 75%}
+  .peek .lids img{display:block;width:100%}
+  .peek .lids .pupil{position:absolute;transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
+  .peek.blink .lids{animation:blink .16s ease-in-out 1}
   @keyframes blink{50%{transform:scaleY(.08)}}
   .dragon,.crawler{filter:brightness(1.08) contrast(1.2)}
   .dragon{position:absolute;pointer-events:none;mix-blend-mode:multiply}
@@ -336,21 +337,20 @@ function addDragon(el, plan, dy, height) {
     return;
   }
 }
-// Cartoon eyes peeking over the top edge of a print, bottoms tucked behind it.
-// They glance side to side and blink, sometimes twice in a row.
-const EYE = x => `<g class="eye"><path d="M${x - 14} 14 q-4 -6 -9 -6 M${x - 8} 9 q-2 -6 -7 -8" fill="none" stroke="#111" stroke-width="2.6" stroke-linecap="round"/>
-  <ellipse cx="${x}" cy="44" rx="19" ry="27" fill="#fff" stroke="#111" stroke-width="2.6"/>
-  <g class="pupil"><ellipse cx="${x + 2}" cy="42" rx="8.5" ry="12.5" fill="#111"/><ellipse cx="${x + 5}" cy="36" rx="2.6" ry="3.6" fill="#fff"/></g></g>`;
+// Her drawn eyes peeking over the top edge of a print, bottoms tucked behind it. The pupils are
+// cut out as their own layers so they can glance side to side; a blink squashes the whole eye.
+const EYES = `<div class="lids"><img src="/lilybee/assets/eyes/base.webp" alt="">
+  <img class="pupil" src="/lilybee/assets/eyes/pupil0.webp" alt="" style="left:12.13%;top:24.76%;width:14.43%">
+  <img class="pupil" src="/lilybee/assets/eyes/pupil1.webp" alt="" style="left:82.62%;top:20.95%;width:14.1%"></div>`;
 const peekers = new Set();
 function addEyes(el, plan, dy) {
   const hosts = shuffle(plan.filter(p => !p.it.v && p.w >= (mobile() ? 20 : 7))).slice(0, Math.random() < 0.5 ? 1 : 2);
   hosts.forEach(p => {
-    const w = mobile() ? rand(13, 17) : rand(4.5, 6), h = w * 72 / 120;
-    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.setAttribute('viewBox', '0 0 120 72');
-    svg.classList.add('peek');
-    svg.innerHTML = EYE(32) + EYE(90);
-    Object.assign(svg.style, { left: p.x + rand(0, Math.max(0, p.w - w)) + 'vw', top: p.y - dy - h * 0.62 + 'vw', width: w + 'vw' });
+    const w = mobile() ? rand(16, 20) : rand(5.5, 7), h = w * 315 / 915;
+    const svg = document.createElement('div');
+    svg.className = 'peek';
+    svg.innerHTML = EYES;
+    Object.assign(svg.style, { left: p.x + rand(0, Math.max(0, p.w - w)) + 'vw', top: p.y - dy - h * 0.8 + 'vw', width: w + 'vw' });
     // Behind the prints, so the photo's top edge cuts the eyes off like a wall they're peering over.
     el.prepend(svg);
     peekers.add(svg);
@@ -362,11 +362,11 @@ function eyesLive() {
     const r = svg.getBoundingClientRect();
     if (r.bottom < 0 || r.top > innerHeight) return;
     if (Math.random() < 0.35) {
-      const look = pick([-7, -4, 0, 4, 7]);
-      svg.querySelectorAll('.pupil').forEach(pu => pu.style.transform = `translate(${look}px, ${rand(-1.5, 1.5)}px)`);
+      const look = pick([-42, -30, -15, 0, 0]);
+      svg.querySelectorAll('.pupil').forEach(pu => pu.style.transform = `translate(${look}%, ${rand(-6, 4)}%)`);
     }
     if (Math.random() < 0.3) {
-      const blink = () => { svg.classList.remove('blink'); void svg.getBBox(); svg.classList.add('blink'); };
+      const blink = () => { svg.classList.remove('blink'); void svg.offsetWidth; svg.classList.add('blink'); };
       blink();
       if (Math.random() < 0.35) setTimeout(blink, 220);
     }
