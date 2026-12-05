@@ -42,7 +42,13 @@
   #v-book .page{display:block;margin:0 auto 16vh;width:auto;max-width:min(86vw,1100px);max-height:82vh;opacity:0;transform:translateY(24px);transition:opacity .8s,transform .8s}
   #v-book .page.cover{max-width:min(48vw,560px)}
   #v-book .page.seen{opacity:1;transform:none}
-  #v-book .num{display:block;text-align:center;margin:-13vh 0 13vh;color:var(--brown);opacity:.5;font-size:10px;letter-spacing:.1em}
+  #v-contact{position:relative;height:100vh;height:100svh;overflow:hidden}
+  #v-contact .poem{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;width:min(78vw,420px);font:13px/1.55 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;color:#222;white-space:pre;pointer-events:none}
+  #v-contact .poem a{pointer-events:auto;color:#ff3d98;text-decoration:none}
+  #v-contact .poem a:hover{text-decoration:underline}
+  #v-contact .poem i{font-style:italic}
+  #v-contact figure{position:absolute;z-index:1;margin:0;cursor:zoom-in;will-change:transform}
+  #v-contact figure img{display:block;width:100%;height:auto}
 
   #zoom{position:fixed;inset:0;z-index:30;background:#fff;display:none;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior:contain;scrollbar-width:none}
   #zoom::-webkit-scrollbar{display:none}
@@ -79,7 +85,7 @@
     nav{gap:12px;top:12px;right:14px}
     #v-book .page{max-width:94vw;margin-bottom:10vh}
     #v-book .page.cover{max-width:70vw}
-    #v-book .num{margin:-7vh 0 7vh}
+    #v-contact .poem{font-size:11px}
     .rower{height:20px}
   }
   @media (prefers-reduced-motion:reduce){
@@ -93,8 +99,8 @@
 <nav>
   <a href="#book">book</a>
   <a href="#people">people</a>
-  <a href="#furniture">furniture</a>
-  <a class="contact" href="mailto:studio@lilybuck.net">contact</a>
+  <a href="#made">made</a>
+  <a class="contact" href="#contact">contact</a>
 </nav>
 </header>
 
@@ -103,6 +109,7 @@
   <section class="view" id="v-book"></section>
   <section class="view" id="v-people"><div class="scatter" id="peopleWall"></div></section>
   <section class="view" id="v-made"><div class="scatter" id="madeWall"></div></section>
+  <section class="view" id="v-contact"></section>
 </main>
 
 <div id="zoom"></div>
@@ -111,7 +118,7 @@
 <img class="rower" src="/lilybee/assets/canoe.gif" alt="">
 <div id="fx"></div>
 
-<script src="/lilybee/data.js"></script>
+<script src="/api/lilybee/data"></script>
 <script src="/lilybee/videos.js"></script>
 <script>
 const S = window.SITE;
@@ -145,7 +152,7 @@ function planWall(items, opts = {}) {
   let y = opts.top ?? 10;
   let prev = null;
   items.forEach(it => {
-    const w = pick(sizes);
+    const w = it.z === 'sm' ? pick(sizes.slice(0, 2)) : pick(sizes);
     const h = w * it.h / it.w;
     let r = null;
     // Now and then a print is butted right up against the one before it.
@@ -264,7 +271,7 @@ const goHome = openZoom;
 function homeItems() {
   const tag = (list, to) => list.map(it => ({ ...it, to }));
   return shuffle([
-    ...tag(S.book.slice(1, -1), 'book'), ...tag(S.people, 'people'), ...tag(S.made, 'furniture'),
+    ...tag(S.book.slice(1, -1), 'book'), ...tag(S.people, 'people'), ...tag(S.made, 'made'),
     ...tag(S.her, null), ...tag(S.rest, null),
     ...tag((window.VIDEOS || []).map(v => ({ v: v.src, l: v.poster, s: v.poster, w: v.w, h: v.h })), null)
   ]);
@@ -327,10 +334,7 @@ function buildBook() {
     img.src = it.l;
     img.alt = `page ${i + 1}`;
     img.style.aspectRatio = `${it.w} / ${it.h}`;
-    const n = document.createElement('span');
-    n.className = 'num';
-    n.textContent = String(i + 1).padStart(2, '0');
-    return [img, n];
+    return [img];
   }));
   const io = new IntersectionObserver(es => es.forEach(e => {
     if (e.isIntersecting) { e.target.classList.add('seen'); io.unobserve(e.target); }
@@ -346,8 +350,57 @@ function buildMade() {
   drawWall(document.getElementById('madeWall'), planWall(S.made, { sizes, step: mobile() ? [20, 30] : [10, 16] }), openZoom);
 }
 
-const routes = { book: 'book', 1: 'book', people: 'people', 2: 'people', furniture: 'furniture', 3: 'furniture' };
-const sections = { book: 'v-book', people: 'v-people', furniture: 'v-made' };
+// Contact: a page of scattered punctuation, like a transcript with the words taken out,
+// with the ways to reach her left in. Her own photos drift in a slow ring around it.
+const INSTAGRAM = 'lilyyyyyeeeee';
+function poemLine(width) {
+  const marks = ['.', ',', '’', '—', '?', '.', ',', '. . . . .', ';'];
+  let out = '';
+  while (out.length < width - 4) out += ' '.repeat(2 + Math.floor(Math.random() * 7)) + pick(marks);
+  return out.slice(0, width);
+}
+function buildContact() {
+  const el = document.getElementById('v-contact');
+  const width = mobile() ? 40 : 52;
+  const rows = Array.from({ length: mobile() ? 26 : 30 }, () => poemLine(width));
+  const asides = ['<i>(lily buck)</i>', '(lily buck)', '<i>(pause)</i>', '(lily buck)', '<i>(laughing)</i>'];
+  asides.forEach(a => { const r = Math.floor(Math.random() * rows.length); if (rows[r].includes('<')) return; rows[r] = rows[r].slice(0, Math.floor(Math.random() * (width - 14))) + '  ' + a; });
+  const mid = Math.floor(rows.length / 2);
+  rows[mid - 2] = ' '.repeat(Math.floor(width / 5)) + '.     (lily buck)     —     ?';
+  rows[mid] = ' '.repeat(Math.floor(width / 7)) + '’   <a href="mailto:studio@lilybuck.net">(studio@lilybuck.net)</a>   .';
+  rows[mid + 2] = ' '.repeat(Math.floor(width / 4)) + '—   <a href="https://instagram.com/' + INSTAGRAM + '" target="_blank" rel="noopener">(instagram lily)</a>   ,';
+  const poem = document.createElement('div');
+  poem.className = 'poem';
+  poem.innerHTML = rows.join('\n');
+  const photos = shuffle(S.her).slice(0, mobile() ? 9 : 12).map((it, i, all) => {
+    const f = document.createElement('figure');
+    const img = new Image();
+    img.src = it.s; img.alt = '';
+    f.append(img);
+    f._it = it;
+    f._a = (i / all.length) * Math.PI * 2;
+    f.style.width = (mobile() ? rand(16, 24) : rand(6, 10)) + 'vw';
+    f.onclick = () => openZoom(it, f);
+    return f;
+  });
+  el.replaceChildren(poem, ...photos);
+}
+function orbit(t) {
+  const el = document.getElementById('v-contact');
+  if (el.classList.contains('on')) {
+    const cx = innerWidth / 2, cy = el.clientHeight / 2;
+    const rx = innerWidth * (mobile() ? 0.4 : 0.38), ry = el.clientHeight * 0.4;
+    el.querySelectorAll('figure').forEach(f => {
+      const a = f._a + t / 26000 * Math.PI * 2;
+      const w = f.offsetWidth, h = f.offsetHeight;
+      f.style.transform = `translate(${cx + Math.cos(a) * rx - w / 2}px, ${cy + Math.sin(a) * ry - h / 2}px) rotate(${Math.sin(a * 3) * 6}deg)`;
+    });
+  }
+  if (!calm) requestAnimationFrame(orbit);
+}
+
+const routes = { book: 'book', 1: 'book', people: 'people', 2: 'people', made: 'made', furniture: 'made', 3: 'made', contact: 'contact' };
+const sections = { book: 'v-book', people: 'v-people', made: 'v-made', contact: 'v-contact' };
 function route() {
   const key = routes[location.hash.replace('#', '')] || '';
   const id = sections[key] || 'v-home';
@@ -664,8 +717,11 @@ buildHome();
 buildBook();
 buildPeople();
 buildMade();
+buildContact();
 addEventListener('hashchange', route);
 route();
+requestAnimationFrame(orbit);
+if (calm) orbit(0);
 
 if (!calm) {
   if (matchMedia('(hover: hover) and (pointer: fine)').matches) sparkleTrail();
@@ -676,7 +732,7 @@ let lastMobile = mobile();
 addEventListener('resize', () => {
   if (mobile() === lastMobile) return;
   lastMobile = mobile();
-  buildHome(); buildPeople(); buildMade();
+  buildHome(); buildPeople(); buildMade(); buildContact();
   feedHome();
 });
 </script>

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { DEV_COOKIE, readDevToken } from "./crm/lib/dev-session";
 import { devAuthEnabled, supabaseConfig } from "./crm/lib/env";
 import { refreshSupabaseSession } from "./crm/lib/supabase/proxy";
+import { ADMIN_COOKIE, VIEW_COOKIE, tokenFor } from "./lib/lilybee-auth";
 
 const LUNCH_BELLS_COOKIE = "lb-auth";
 // Sign-in, invite links, the magic-link landings, sign-out, and static brand assets (the sign-in page needs the wordmark).
@@ -20,6 +21,25 @@ function lunchBells(req: NextRequest) {
   const loginUrl = req.nextUrl.clone();
   loginUrl.pathname = "/lunch-bells/login";
   return NextResponse.redirect(loginUrl);
+}
+
+const LILYBEE_HOST = /^(www\.)?lilybee\.site$/;
+const LILYBEE_OPEN = ["/lilybee/login", "/api/lilybee/login"];
+
+async function lilybee(req: NextRequest) {
+  const { pathname } = req.nextUrl;
+  if (LILYBEE_OPEN.some((p) => pathname.startsWith(p))) return NextResponse.next();
+
+  const admin = pathname.startsWith("/lilybee/admin") || pathname.startsWith("/api/lilybee/admin");
+  const kind = admin ? "admin" : "view";
+  const expected = await tokenFor(kind);
+  if (expected && req.cookies.get(kind === "admin" ? ADMIN_COOKIE : VIEW_COOKIE)?.value === expected) return NextResponse.next();
+
+  if (pathname.startsWith("/api/")) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  const url = req.nextUrl.clone();
+  url.pathname = "/lilybee/login";
+  url.search = admin ? "?admin=1" : "";
+  return NextResponse.redirect(url);
 }
 
 async function crm(req: NextRequest) {
@@ -47,10 +67,13 @@ async function crm(req: NextRequest) {
 }
 
 export async function proxy(req: NextRequest) {
-  if (req.nextUrl.pathname.startsWith("/crm")) return crm(req);
+  const { pathname } = req.nextUrl;
+  if (pathname === "/") return LILYBEE_HOST.test(req.headers.get("host") ?? "") ? lilybee(req) : NextResponse.next();
+  if (pathname.startsWith("/lilybee") || pathname.startsWith("/api/lilybee")) return lilybee(req);
+  if (pathname.startsWith("/crm")) return crm(req);
   return lunchBells(req);
 }
 
 export const config = {
-  matcher: ["/lunch-bells", "/lunch-bells/:path*", "/crm", "/crm/:path*"],
+  matcher: ["/", "/lilybee", "/lilybee/:path*", "/api/lilybee/:path*", "/lunch-bells", "/lunch-bells/:path*", "/crm", "/crm/:path*"],
 };
