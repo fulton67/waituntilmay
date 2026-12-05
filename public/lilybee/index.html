@@ -150,7 +150,7 @@
 <img class="rower" src="/lilybee/assets/canoe.gif" alt="">
 <img class="crawler" src="/lilybee/assets/anim/spider-walk-a.webp" alt="" aria-hidden="true">
 <div id="fx"></div>
-<div id="press" aria-hidden="true"><div class="pimg"></div><p class="pcap">print — <span class="pn">1</span> / <span class="pt"></span> · slide across to flip · <a href="#print">all pages</a></p></div>
+<div id="press" aria-hidden="true"><div class="pimg"></div><p class="pcap"><a href="#print">all pages</a></p></div>
 
 <script src="/api/lilybee/data"></script>
 <script src="/lilybee/videos.js"></script>
@@ -990,13 +990,12 @@ function rain(sources) {
 // Print pops up like a newsprint sample: a small panel where you tapped, and sliding across it
 // flips through every page of the book, the way simonakust.com shows her newsprint.
 {
-  const press = document.getElementById('press'), box = press.querySelector('.pimg'), num = press.querySelector('.pn');
+  const press = document.getElementById('press'), box = press.querySelector('.pimg');
   let pages = [], shown = 0;
-  const show = i => { if (i === shown && pages[i].classList.contains('on')) return; pages[shown].classList.remove('on'); pages[i].classList.add('on'); shown = i; num.textContent = i + 1; };
+  const show = i => { if (i === shown && pages[i].classList.contains('on')) return; pages[shown].classList.remove('on'); pages[i].classList.add('on'); shown = i; };
   function open(x, y) {
     if (!pages.length) {
       pages = S.book.map(it => { const im = new Image(); im.src = it.s; im.alt = ''; im.draggable = false; box.append(im); return im; });
-      press.querySelector('.pt').textContent = pages.length;
     }
     press.classList.add('on');
     show(0);
