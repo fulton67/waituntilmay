@@ -1,0 +1,73 @@
+{
+ "motion_lint": {
+  "pass": true,
+  "tail": "motion_lint: PASS (0 violations)"
+ },
+ "banned_lint": {
+  "pass": true,
+  "tail": "banned_lint: PASS (0 violations in 10 files)"
+ },
+ "sfx_check": {
+  "pass": true,
+  "tail": "sfx_check: PASS"
+ },
+ "cuts_on_sentence_end": {
+  "pass": false,
+  "pieces": [
+   {
+    "piece": "p0",
+    "ends_on_sentence": true,
+    "cuts_a_word": false,
+    "quiet_in": true,
+    "quiet_out": false
+   },
+   {
+    "piece": "p1",
+    "ends_on_sentence": true,
+    "cuts_a_word": false,
+    "quiet_in": true,
+    "quiet_out": true
+   }
+  ]
+ },
+ "faces_clear": {
+  "pass": true,
+  "overlaps": [],
+  "n": 0
+ },
+ "hold_min": {
+  "pass": true,
+  "short": []
+ },
+ "audio_levels": {
+  "pass": true,
+  "integrated_lufs": -29.9,
+  "true_peak_dbtp": -8.6,
+  "gain_to_-14": 15.9,
+  "peak_after_gain": 7.3,
+  "limiter_needed": true,
+  "note": "the render masters to -14 LUFS / -1 dBTP (limiter when peak_after_gain > -1)"
+ },
+ "comprehension": {
+  "pass": false,
+  "answers": {
+   "concern": "The video never states her concern directly, though it implies she wanted to improve her temples, the bridge of her nose and her laugh lines.",
+   "usual": "The video says nothing about how this is usually done.",
+   "instead": "The video only shows that filler was used on her temples, nose bridge and laugh lines, and it never says who did it or how the method differs from the usual one.",
+   "result": "Right after the filler, her temples look smoother, her nose bridge looks straighter and lifted, her laugh lines are softer, her face looks more natural, and there is no bruising."
+  },
+  "confusing": [
+   "\"The shape of her face just looks supernatural\" conflicts with \"She looks even more natural\"; 'supernatural' may be a mis-transcription of 'super natural'.",
+   "\"just what we call a better strut\": the term 'strut' is not explained.",
+   "\"much more better\" is ungrammatical.",
+   "The questions refer to 'Usually' and 'His approach', but the material never mentions a usual method or names a male provider.",
+   "\"Right after her filler\": the results are shown immediately after treatment, so the lasting outcome is unknown."
+  ],
+  "match": {
+   "concern": true,
+   "result": true
+  },
+  "notes": "Both answers name the same three filler areas (temples, nose bridge, laugh lines) and the same immediate results: smoother temples, softer laugh lines, a straighter and lifted nose bridge, a natural look and no bruising.",
+  "s": 38.3
+ }
+}

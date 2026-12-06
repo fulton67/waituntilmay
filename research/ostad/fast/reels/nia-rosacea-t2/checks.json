@@ -1,0 +1,44 @@
+{
+ "faces_clear": {
+  "pass": true,
+  "n": 0,
+  "overlaps": [],
+  "face_bottom_max": 852
+ },
+ "hold_min": {
+  "pass": true,
+  "short": [],
+  "lit": {
+   "title": 60,
+   "define": 75,
+   "jar": 48,
+   "face": 153,
+   "barrier": 82,
+   "compare_plate": 68,
+   "oil": 74,
+   "compare": 52,
+   "product": 66,
+   "end": 60
+  }
+ },
+ "frozen_picture": {
+  "pass": true,
+  "bad": []
+ },
+ "audio": {
+  "pass": true,
+  "integrated_lufs": -14.2,
+  "true_peak_dbtp": -1.4
+ },
+ "freeze": {
+  "pass": true,
+  "freezes_s": []
+ },
+ "name_cover": {
+  "pass": true,
+  "n_uncovered": 0,
+  "ranges": [],
+  "frames": [],
+  "checked": 742
+ }
+}

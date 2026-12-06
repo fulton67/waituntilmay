@@ -1,0 +1,35 @@
+{
+ "faces_clear": {
+  "pass": true,
+  "overlaps": [],
+  "n": 0,
+  "untracked_frames": 0
+ },
+ "one_at_a_time": {
+  "pass": true,
+  "overlaps": []
+ },
+ "hold_min": {
+  "pass": true,
+  "short": []
+ },
+ "no_freeze": {
+  "pass": true,
+  "late": []
+ },
+ "cuts_quiet": {
+  "pass": false,
+  "loud_edges": [
+   [
+    "s0",
+    15.23,
+    8.6
+   ]
+  ]
+ },
+ "no_name": {
+  "pass": true,
+  "n_found": 0,
+  "note": "candidate proper nouns from the local transcript, checked against every timeline string (never printed)"
+ }
+}

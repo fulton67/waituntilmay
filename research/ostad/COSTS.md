@@ -67,4 +67,27 @@ Rule: check the asset library first. Any paid generation gets its cost and reaso
 Budget from 2026-12-06: Flora RISD balance $99.77 must cover ~20 reels over a month (~$5 a reel). Drafts first; 1080p only for approved takes (Flora "Finalize in 1080p" or a 720p/1080p re-run). Never 4K.
 | 2026-12-06 | nia-rosacea | Flora RISD / Seedance 2.5 draft 480p 7 s | A2: two fingers per side dab + rub cream on red cheeks/nose (run_m17d43b3fjc874b5az459zpf6s8kkfep), Naim asked for finger application | 1.506 | Naim |
 
-**2026-12-06 total: $3.725** (Flora RISD balance after: ~$96.04)
+| 2026-12-06 | nia-rosacea | Flora RISD / Nano Banana 2.1 t2i 2K | N1A barrier cracked (brick/mortar stratum corneum, flushed dermis), run_m177ngrb9xpe80qn6hewssd6158kjhwz | 0.077 | Naim (round-2 notes: explain niacinamide) |
+| 2026-12-06 | nia-rosacea | Flora RISD / Nano Banana 2.1 i2i 2K | N1B barrier sealed + calm, run_m17c64q0n2bmp903xtsc407k1x8kjgqj; animated in Remotion, no Seedance | 0.077 | Naim |
+
+A2 (two-finger rub) rejected by Naim 2026-12-06: hands look fake/AI. No AI hands from now on.
+
+| 2026-12-06 | nia-rosacea | Flora RISD / Seedance 2.5 draft 480p 4 s 1:1 | N1 barrier: lipid fills cracks + flush calms (N1A→N1B), run_m17a2fjr8b867q15pk4gxcvvbd8kjeft, PASS | 0.856 | Naim ($8/day cap, ~$5 a video) |
+
+**2026-12-06 total so far: $4.735** (nia-rosacea reel $4.735 of $5, closed; Jan 7 reels capped at $3.10; day cap $8; Flora RISD balance after: ~$95.03)
+
+| date | reel | service / model | what | usd | approved by |
+|---|---|---|---|---|---|
+| 2026-12-06 | jan07-plan / jan07-after (P0007 filler, IMG_1731 + IMG_1740) | Flora RISD / Nano Banana 2.1 t2i 2K 4:3 | J1A temple block, hollow (run_m170nsxa04n3vs3e9dv41pkgn98kkght) | 0.077 | Naim via coordinator (<= $5 for both Jan 7 reels) |
+| 2026-12-06 | jan07 | Flora RISD / Nano Banana 2.1 t2i 2K 4:3 | J2A laugh-line block, deep crease (run_m17e7wemy7yr6dse1h7pstj0bx8kjhke) | 0.077 | Naim |
+| 2026-12-06 | jan07 | Flora RISD / Nano Banana 2.1 t2i 2K 4:3 | J3A nose cut-away, bridge dip (run_m172pe4qqv7fj221jty23b9c5s8kkejj) | 0.077 | Naim |
+| 2026-12-06 | jan07 | Flora RISD / Nano Banana 2.1 i2i 2K | J1B temple: gel deep on bone, surface level (run_m1739vnv5vzrz19s91hnd3pyyd8kjbv7) | 0.077 | Naim |
+| 2026-12-06 | jan07 | Flora RISD / Nano Banana 2.1 i2i 2K | J2B laugh line: gel under crease, groove soft (run_m170fh5pje24n9gzbrvvwwnj758kkks3) | 0.077 | Naim |
+| 2026-12-06 | jan07 | Flora RISD / Nano Banana 2.1 i2i 2K | J3B nose: gel line on bridge, profile straight (run_m17ds9btc97737re0dykrqg5s18kja5y) | 0.077 | Naim |
+| 2026-12-06 | jan07 | Flora RISD / Seedance 2.5 draft 480p 5 s 4:3 | J1 temple hollow refills, J1A -> J1B (run_m173r8810k5s0brtd9afhynej98kjvka) | 1.100 | Naim |
+| 2026-12-06 | jan07 | Flora RISD / Seedance 2.5 draft 480p 5 s 4:3 | J2 laugh line softens, J2A -> J2B (run_m17fh80qcfrxbn32rnv7n01twx8kkq7t) | 1.100 | Naim |
+
+| 2026-12-06 | jan07 | Flora RISD / Nano Banana 2.1 t2i 2K 4:3 | V1A needle tip in tissue block nicks a vessel, bleed (run_m17dghnj60kmptrw5b7wch5jnx8kkn8c) | 0.077 | Naim (cap now $3.10 for both Jan 7 reels) |
+| 2026-12-06 | jan07 | Flora RISD / Nano Banana 2.1 i2i 2K | V1B blunt cannula slides past, vessel pushed aside intact (run_m17cpjmdp1s237f6xk7tqcw54h8kk8qt) | 0.077 | Naim |
+
+**Jan 07 reels total: $2.816** of the $3.10 cap (was $2.662 before the V1 pair) (no patient footage, frame or audio sent; tissue prompted from text only). Nose J3 kept as stills (the edit was too subtle for a clip).

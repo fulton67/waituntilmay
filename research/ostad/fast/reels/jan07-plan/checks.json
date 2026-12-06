@@ -1,0 +1,68 @@
+{
+ "motion_lint": {
+  "pass": true,
+  "tail": "motion_lint: PASS (0 violations)"
+ },
+ "banned_lint": {
+  "pass": true,
+  "tail": "banned_lint: PASS (0 violations in 10 files)"
+ },
+ "sfx_check": {
+  "pass": true,
+  "tail": "sfx_check: PASS"
+ },
+ "cuts_on_sentence_end": {
+  "pass": true,
+  "pieces": [
+   {
+    "piece": "p0",
+    "ends_on_sentence": true,
+    "cuts_a_word": false,
+    "quiet_in": true,
+    "quiet_out": true
+   }
+  ]
+ },
+ "faces_clear": {
+  "pass": true,
+  "overlaps": [],
+  "n": 0
+ },
+ "hold_min": {
+  "pass": true,
+  "short": []
+ },
+ "audio_levels": {
+  "pass": true,
+  "integrated_lufs": -33.3,
+  "true_peak_dbtp": -15.2,
+  "gain_to_-14": 19.3,
+  "peak_after_gain": 4.1,
+  "limiter_needed": true,
+  "note": "the render masters to -14 LUFS / -1 dBTP (limiter when peak_after_gain > -1)"
+ },
+ "comprehension": {
+  "pass": false,
+  "answers": {
+   "problem": "The patient is bothered by hollow temples (temporal atrophy), some hollowness in her laugh lines, and wants a stronger bridge and more structure on her nose even though she already has a nice profile.",
+   "usual": "The video doesn't say what is usually done or how these concerns are usually treated.",
+   "here": "The plan is to inject her temples and laugh lines and to inject her nose to build up the bridge and structure.",
+   "why": "Filling the temples smooths the area and creates better facial proportions, and the video says it also lifts the jawline and better defines the cheekbones; filling the laugh lines softens their hollowness, and the nose work gives a better bridge that casts a shadow.",
+   "result": "The video promises smoother temples, a lifted jawline, more defined cheekbones, softer laugh lines and a more structured nose bridge, but the transcript never shows or describes the actual outcome."
+  },
+  "confusing": [
+   "\"one of the benefits of injecting the temples is that it does lift up the jawline\": it isn't explained how filling the temples would lift the jawline, which is far below them.",
+   "\"she's got a beautiful jawline chin\": this seems to clash with saying the treatment will lift and define her jawline.",
+   "\"she does have a little bit of what we call temporal atrophy\": the video never says what the injected product is.",
+   "\"you'll see that perform\": the transcript cuts off and never describes a result."
+  ],
+  "match": {
+   "problem": true,
+   "here": true,
+   "why": true,
+   "result": false
+  },
+  "notes": "The viewer gets the problem, plan and reasons right, and adding the nose concern is fine. For the result, they say no outcome is shown and list promised effects; they miss the editor's point of better proportions from a simple treatment.",
+  "s": 37.8
+ }
+}

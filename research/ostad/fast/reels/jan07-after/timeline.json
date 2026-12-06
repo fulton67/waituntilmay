@@ -1,0 +1,266 @@
+{
+ "schema": "fast/1",
+ "reel": "jan07-after",
+ "preset": "patient-walkthrough",
+ "fps": 24,
+ "durationInFrames": 762,
+ "clip": "fast/jan07-after/talk.mp4",
+ "pieces": [
+  {
+   "id": "p0",
+   "in": 5.05,
+   "out": 9.3,
+   "at": 0,
+   "sentences": [
+    1,
+    2
+   ],
+   "reason": "sentences 1-2 whole"
+  },
+  {
+   "id": "p1",
+   "in": 9.84,
+   "out": 34.84,
+   "at": 102,
+   "sentences": [
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "reason": "sentences 4-9 whole"
+  },
+  {
+   "id": "tail",
+   "in": 34.84,
+   "out": 37.34,
+   "at": 702,
+   "muted": true,
+   "reason": "end card over his silence"
+  }
+ ],
+ "captions": [
+  {
+   "from": 2,
+   "text": "I love it",
+   "to": 21
+  },
+  {
+   "from": 21,
+   "text": "That's what I",
+   "to": 34
+  },
+  {
+   "from": 34,
+   "text": "need and my",
+   "to": 47
+  },
+  {
+   "from": 47,
+   "text": "temples and my",
+   "to": 68
+  },
+  {
+   "from": 68,
+   "text": "nose just look",
+   "to": 86
+  },
+  {
+   "from": 86,
+   "text": "straighter",
+   "to": 103
+  },
+  {
+   "from": 103,
+   "text": "So if you",
+   "to": 112
+  },
+  {
+   "from": 112,
+   "text": "notice her temples",
+   "to": 131
+  },
+  {
+   "from": 131,
+   "text": "are definitely smoother",
+   "to": 178
+  },
+  {
+   "from": 193,
+   "text": "The shape of",
+   "to": 214
+  },
+  {
+   "from": 214,
+   "text": "her face just",
+   "to": 236
+  },
+  {
+   "from": 236,
+   "text": "looks supernatural",
+   "to": 264
+  },
+  {
+   "from": 264,
+   "text": "She looks very",
+   "to": 295
+  },
+  {
+   "from": 295,
+   "text": "pretty",
+   "to": 304
+  },
+  {
+   "from": 304,
+   "text": "She looks even",
+   "to": 325
+  },
+  {
+   "from": 325,
+   "text": "more natural and",
+   "to": 367
+  },
+  {
+   "from": 367,
+   "text": "her laugh lines",
+   "to": 389
+  },
+  {
+   "from": 389,
+   "text": "got much softer",
+   "to": 418
+  },
+  {
+   "from": 418,
+   "text": "And then the",
+   "to": 446
+  },
+  {
+   "from": 446,
+   "text": "most important thing",
+   "to": 478
+  },
+  {
+   "from": 478,
+   "text": "is that the",
+   "to": 486
+  },
+  {
+   "from": 486,
+   "text": "bridge of the",
+   "to": 496
+  },
+  {
+   "from": 496,
+   "text": "nose is much",
+   "to": 511
+  },
+  {
+   "from": 511,
+   "text": "more better",
+   "to": 536
+  },
+  {
+   "from": 536,
+   "text": "just what we",
+   "to": 548
+  },
+  {
+   "from": 548,
+   "text": "call a better",
+   "to": 560
+  },
+  {
+   "from": 560,
+   "text": "strut",
+   "to": 571
+  },
+  {
+   "from": 571,
+   "text": "and it's basically",
+   "to": 593
+  },
+  {
+   "from": 593,
+   "text": "it's lifted and",
+   "to": 638
+  },
+  {
+   "from": 638,
+   "text": "it looks great",
+   "to": 656
+  },
+  {
+   "from": 656,
+   "text": "And the nice",
+   "to": 672
+  },
+  {
+   "from": 672,
+   "text": "thing is there's",
+   "to": 683
+  },
+  {
+   "from": 683,
+   "text": "no bruising",
+   "to": 704
+  }
+ ],
+ "keywords": [
+  "temples",
+  "smoother",
+  "natural",
+  "laugh",
+  "softer",
+  "bridge",
+  "strut",
+  "bruising"
+ ],
+ "slots": [
+  {
+   "id": "title0",
+   "kind": "title",
+   "start": 6,
+   "end": 89,
+   "spring": "heavy",
+   "sfx": {
+    "name": "exo_chapter",
+    "frame": 29,
+    "gain": 0.32
+   },
+   "top": 1119,
+   "text": {
+    "caps": "Patient story",
+    "title": "Right after her filler"
+   },
+   "box": {
+    "left": 98,
+    "top": 1079,
+    "w": 884
+   }
+  },
+  {
+   "id": "end",
+   "kind": "end",
+   "start": 702,
+   "end": 762,
+   "spring": "settle",
+   "hold": true,
+   "sfx": {
+    "name": "card",
+    "frame": 716,
+    "gain": 0.16
+   },
+   "box": {
+    "left": 119,
+    "top": 691,
+    "w": 842
+   }
+  }
+ ],
+ "warnings": [
+  "piece 0: no 80 ms gap after sentence 2"
+ ]
+}
