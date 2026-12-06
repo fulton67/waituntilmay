@@ -1,0 +1,409 @@
+{
+ "schema": "fast/1",
+ "reel": "jan07-plan",
+ "preset": "procedure-explainer",
+ "fps": 24,
+ "durationInFrames": 1289,
+ "clip": "fast/jan07-plan/talk.mp4",
+ "pieces": [
+  {
+   "id": "p0",
+   "in": 6.77,
+   "out": 57.978,
+   "at": 0,
+   "sentences": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "reason": "sentences 1-6 whole"
+  },
+  {
+   "id": "tail",
+   "in": 57.978,
+   "out": 60.478,
+   "at": 1229,
+   "muted": true,
+   "reason": "end card over his silence"
+  }
+ ],
+ "captions": [
+  {
+   "from": 4,
+   "text": "She presents with",
+   "to": 31
+  },
+  {
+   "from": 31,
+   "text": "a little bit",
+   "to": 41
+  },
+  {
+   "from": 41,
+   "text": "of hollowness on",
+   "to": 56
+  },
+  {
+   "from": 56,
+   "text": "her temples is",
+   "to": 72
+  },
+  {
+   "from": 72,
+   "text": "something she notices",
+   "to": 97
+  },
+  {
+   "from": 97,
+   "text": "that kind of",
+   "to": 124
+  },
+  {
+   "from": 124,
+   "text": "bothers her a",
+   "to": 138
+  },
+  {
+   "from": 138,
+   "text": "bit",
+   "to": 142
+  },
+  {
+   "from": 142,
+   "text": "so she wants",
+   "to": 158
+  },
+  {
+   "from": 158,
+   "text": "us to inject",
+   "to": 174
+  },
+  {
+   "from": 174,
+   "text": "her temples",
+   "to": 187
+  },
+  {
+   "from": 187,
+   "text": "This is a",
+   "to": 212
+  },
+  {
+   "from": 212,
+   "text": "simple treatment that",
+   "to": 233
+  },
+  {
+   "from": 233,
+   "text": "can actually create",
+   "to": 259
+  },
+  {
+   "from": 259,
+   "text": "better proportions",
+   "to": 288
+  },
+  {
+   "from": 290,
+   "text": "If you just",
+   "to": 302
+  },
+  {
+   "from": 302,
+   "text": "focus",
+   "to": 318
+  },
+  {
+   "from": 318,
+   "text": "she's got beautiful",
+   "to": 339
+  },
+  {
+   "from": 339,
+   "text": "cheeks",
+   "to": 349
+  },
+  {
+   "from": 349,
+   "text": "she's got a",
+   "to": 361
+  },
+  {
+   "from": 361,
+   "text": "beautiful jawline chin",
+   "to": 400
+  },
+  {
+   "from": 402,
+   "text": "and she does",
+   "to": 436
+  },
+  {
+   "from": 436,
+   "text": "have a little",
+   "to": 446
+  },
+  {
+   "from": 446,
+   "text": "bit of what",
+   "to": 456
+  },
+  {
+   "from": 456,
+   "text": "we call temporal",
+   "to": 474
+  },
+  {
+   "from": 474,
+   "text": "atrophy",
+   "to": 486
+  },
+  {
+   "from": 486,
+   "text": "By injecting here",
+   "to": 508
+  },
+  {
+   "from": 508,
+   "text": "we can actually",
+   "to": 521
+  },
+  {
+   "from": 521,
+   "text": "make that area",
+   "to": 536
+  },
+  {
+   "from": 536,
+   "text": "smooth",
+   "to": 558
+  },
+  {
+   "from": 572,
+   "text": "and one of",
+   "to": 583
+  },
+  {
+   "from": 583,
+   "text": "the benefits of",
+   "to": 613
+  },
+  {
+   "from": 613,
+   "text": "injecting the temples",
+   "to": 632
+  },
+  {
+   "from": 632,
+   "text": "is that it",
+   "to": 644
+  },
+  {
+   "from": 644,
+   "text": "does lift up",
+   "to": 661
+  },
+  {
+   "from": 661,
+   "text": "the jawline and",
+   "to": 699
+  },
+  {
+   "from": 699,
+   "text": "it kind of",
+   "to": 710
+  },
+  {
+   "from": 710,
+   "text": "defines the cheekbone",
+   "to": 738
+  },
+  {
+   "from": 738,
+   "text": "a little better",
+   "to": 763
+  },
+  {
+   "from": 774,
+   "text": "She has a",
+   "to": 787
+  },
+  {
+   "from": 787,
+   "text": "little bit of",
+   "to": 812
+  },
+  {
+   "from": 812,
+   "text": "hollowness in her",
+   "to": 830
+  },
+  {
+   "from": 830,
+   "text": "laugh lines that",
+   "to": 845
+  },
+  {
+   "from": 845,
+   "text": "bothers her a",
+   "to": 863
+  },
+  {
+   "from": 863,
+   "text": "bit",
+   "to": 865
+  },
+  {
+   "from": 865,
+   "text": "so we're going",
+   "to": 874
+  },
+  {
+   "from": 874,
+   "text": "to improve that",
+   "to": 892
+  },
+  {
+   "from": 892,
+   "text": "And then lastly",
+   "to": 915
+  },
+  {
+   "from": 925,
+   "text": "even though she",
+   "to": 938
+  },
+  {
+   "from": 938,
+   "text": "has a really",
+   "to": 948
+  },
+  {
+   "from": 948,
+   "text": "nice profile of",
+   "to": 973
+  },
+  {
+   "from": 973,
+   "text": "her nose",
+   "to": 999
+  },
+  {
+   "from": 999,
+   "text": "she wants us",
+   "to": 1015
+  },
+  {
+   "from": 1015,
+   "text": "to create a",
+   "to": 1031
+  },
+  {
+   "from": 1031,
+   "text": "little bit of",
+   "to": 1045
+  },
+  {
+   "from": 1045,
+   "text": "better bridge",
+   "to": 1064
+  },
+  {
+   "from": 1064,
+   "text": "a little bit",
+   "to": 1077
+  },
+  {
+   "from": 1077,
+   "text": "of better structure",
+   "to": 1097
+  },
+  {
+   "from": 1097,
+   "text": "on her nose",
+   "to": 1110
+  },
+  {
+   "from": 1110,
+   "text": "so she can",
+   "to": 1131
+  },
+  {
+   "from": 1131,
+   "text": "have a shadow",
+   "to": 1150
+  },
+  {
+   "from": 1150,
+   "text": "on her nose",
+   "to": 1181
+  },
+  {
+   "from": 1181,
+   "text": "and you'll see",
+   "to": 1194
+  },
+  {
+   "from": 1194,
+   "text": "that perform",
+   "to": 1228
+  }
+ ],
+ "keywords": [
+  "temples",
+  "atrophy",
+  "smooth",
+  "jawline",
+  "cheekbone",
+  "laugh",
+  "lines",
+  "bridge",
+  "structure"
+ ],
+ "slots": [
+  {
+   "id": "title0",
+   "kind": "title",
+   "start": 6,
+   "end": 89,
+   "spring": "heavy",
+   "sfx": {
+    "name": "exo_chapter",
+    "frame": 29,
+    "gain": 0.32
+   },
+   "top": 1080,
+   "text": {
+    "caps": "The treatment",
+    "title": "Temples, laugh lines, nose"
+   },
+   "box": {
+    "left": 98,
+    "top": 1040,
+    "w": 884
+   }
+  },
+  {
+   "id": "end",
+   "kind": "end",
+   "start": 1229,
+   "end": 1289,
+   "spring": "settle",
+   "hold": true,
+   "sfx": {
+    "name": "card",
+    "frame": 1243,
+    "gain": 0.16
+   },
+   "box": {
+    "left": 119,
+    "top": 691,
+    "w": 842
+   }
+  }
+ ],
+ "warnings": []
+}

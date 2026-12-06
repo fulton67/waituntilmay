@@ -1,0 +1,137 @@
+{
+ "kept_src": [
+  [
+   2.445,
+   9.155
+  ],
+  [
+   10.11,
+   40.2
+  ]
+ ],
+ "pause_cuts": [
+  {
+   "after": "office",
+   "before": "want",
+   "silence": 0.43,
+   "removed": 0.23,
+   "at_src": 5.475
+  },
+  {
+   "after": "grade",
+   "before": "cream",
+   "silence": 0.43,
+   "removed": 0.23,
+   "at_src": 11.08
+  },
+  {
+   "after": "here",
+   "before": "I",
+   "silence": 0.49,
+   "removed": 0.29,
+   "at_src": 12.94
+  },
+  {
+   "after": "product",
+   "before": "gonna",
+   "silence": 0.67,
+   "removed": 0.47,
+   "at_src": 19.39
+  },
+  {
+   "after": "barrier",
+   "before": "it",
+   "silence": 0.55,
+   "removed": 0.35,
+   "at_src": 27.41
+  },
+  {
+   "after": "reduce",
+   "before": "oil",
+   "silence": 0.29,
+   "removed": 0.09,
+   "at_src": 29.32
+  },
+  {
+   "after": "skin.",
+   "before": "This",
+   "silence": 0.43,
+   "removed": 0.23,
+   "at_src": 31.33
+  }
+ ],
+ "pieces": [
+  {
+   "id": "s0",
+   "in": 2.445,
+   "out": 5.475,
+   "at": 0,
+   "rate": 1.12
+  },
+  {
+   "id": "s1",
+   "in": 5.705,
+   "out": 9.155,
+   "at": 65,
+   "rate": 1.12
+  },
+  {
+   "id": "s2",
+   "in": 10.11,
+   "out": 11.08,
+   "at": 139,
+   "rate": 1.12
+  },
+  {
+   "id": "s3",
+   "in": 11.31,
+   "out": 12.94,
+   "at": 160,
+   "rate": 1.12
+  },
+  {
+   "id": "s4",
+   "in": 13.23,
+   "out": 19.39,
+   "at": 195,
+   "rate": 1.12
+  },
+  {
+   "id": "s5",
+   "in": 19.86,
+   "out": 27.41,
+   "at": 327,
+   "rate": 1.12
+  },
+  {
+   "id": "s6",
+   "in": 27.76,
+   "out": 29.32,
+   "at": 489,
+   "rate": 1.12
+  },
+  {
+   "id": "s7",
+   "in": 29.41,
+   "out": 31.33,
+   "at": 522,
+   "rate": 1.12
+  },
+  {
+   "id": "s8",
+   "in": 31.56,
+   "out": 40.2,
+   "at": 563,
+   "rate": 1.12
+  },
+  {
+   "id": "tail",
+   "in": 0.34,
+   "out": 2.94,
+   "at": 748,
+   "muted": true,
+   "rate": 1.0,
+   "reason": "end card over muted unused footage (1.0x); the source ends 0.39 s after her last word"
+  }
+ ]
+}
