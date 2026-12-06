@@ -20,6 +20,15 @@ export type Face = { n: number; idx: number[]; pts: (Pt[] | null)[] };
 export type Piece = { id: string; in: number; out: number; at: number; rate?: number; muted?: boolean; clip?: string };
 export type Mark = { type: "temple" | "fold" | "nose" | "contour" | "widths" | "outline"; s: number; out: number; entry?: number; tip?: number; jaw?: number; cheek?: number; chin?: number };
 
+/** the piece shown at composition frame f: its clip and the source frame (as OffthreadVideo plays it), or null between pieces */
+export const srcAt = (f: number, pieces: Piece[], clip: string, fps = 24): { clip: string; sf: number } | null => {
+  for (const p of pieces) {
+    const n = Math.max(1, Math.round(((p.out - p.in) * fps) / (p.rate ?? 1)));
+    if (f >= p.at && f < p.at + n) return { clip: p.clip ?? clip, sf: Math.round(Math.round(p.in * fps) + (f - p.at) * (p.rate ?? 1)) };
+  }
+  return null;
+};
+
 /** the talk clip's source frame shown at composition frame f, or null on a tail / other clip */
 export const srcFrame = (f: number, pieces: Piece[], clip: string, fps = 24): number | null => {
   for (const p of pieces) {
@@ -39,11 +48,14 @@ const qpath = (P: Pt[]) => (P.length < 3 ? `M${P.map((q) => q.join(",")).join(" 
 
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 
+// stroke scale for every mark (timeline jan07.stroke, default 1): set by FaceMarks before its children render (one frame = one pass)
+let SW = 1;
+
 /** a pen stroke that draws on (settle) from `s` and leaves on snap at `out` */
 const Pen: React.FC<{ P: Pt[]; f: number; s: number; out: number; w?: number; dash?: string; color?: string }> = ({ P, f, s, out, w = 4, dash, color = WHITE }) => {
   const k = clamp01(sp(f, s, "settle")), e = clamp01(sp(f, out, "snap"));
   if (k <= 0 || e >= 1) return null;
-  return <path d={qpath(P)} fill="none" stroke={color} strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" pathLength={1}
+  return <path d={qpath(P)} fill="none" stroke={color} strokeWidth={w * SW} strokeLinecap="round" strokeLinejoin="round" pathLength={1}
     strokeDasharray={dash ? undefined : `${k} 1`} style={dash ? { strokeDasharray: dash, opacity: k * (1 - e) } : { opacity: 1 - e }} />;
 };
 
@@ -51,8 +63,8 @@ const Pen: React.FC<{ P: Pt[]; f: number; s: number; out: number; w?: number; da
 const EntryX: React.FC<{ c: Pt; f: number; s: number; out: number; u: number }> = ({ c, f, s, out, u }) => {
   const k = sp(f, s, "snap"), e = clamp01(sp(f, out, "snap"));
   if (k <= 0 || e >= 1) return null;
-  const r = 7 * u * Math.max(0, k);
-  return <g style={{ opacity: clamp01(k) * (1 - e) }} stroke={WHITE} strokeWidth={3.6} strokeLinecap="round">
+  const r = 7 * u * Math.max(0, k) * (SW < 1 ? 0.8 : 1); // thin marks: a smaller x to match
+  return <g style={{ opacity: clamp01(k) * (1 - e) }} stroke={WHITE} strokeWidth={3.6 * SW} strokeLinecap="round">
     <line x1={c[0] - r} y1={c[1] - r} x2={c[0] + r} y2={c[1] + r} /><line x1={c[0] - r} y1={c[1] + r} x2={c[0] + r} y2={c[1] - r} />
   </g>;
 };
@@ -63,7 +75,7 @@ const Dim: React.FC<{ a: Pt; b: Pt; f: number; s: number; out: number; u: number
   if (k <= 0 || e >= 1) return null;
   const m = mix(a, b, 0.5), A = mix(m, a, k), B = mix(m, b, k);
   const d = sub(b, a), L = len(d) || 1, n: Pt = [-d[1] / L, d[0] / L], t = 8 * u;
-  return <g style={{ opacity: 1 - e }} stroke={WHITE} strokeWidth={3} strokeLinecap="round">
+  return <g style={{ opacity: 1 - e }} stroke={WHITE} strokeWidth={3 * SW} strokeLinecap="round">
     <line x1={A[0]} y1={A[1]} x2={B[0]} y2={B[1]} />
     <line x1={A[0] - n[0] * t} y1={A[1] - n[1] * t} x2={A[0] + n[0] * t} y2={A[1] + n[1] * t} />
     <line x1={B[0] - n[0] * t} y1={B[1] - n[1] * t} x2={B[0] + n[0] * t} y2={B[1] + n[1] * t} />
@@ -81,7 +93,7 @@ const Temple: React.FC<{ m: Mark; L: LM; f: number; u: number; id: string }> = (
   for (let x = x0 - (y1 - y0); x < x1; x += step) hatch.push(<line key={x} x1={x} y1={y1} x2={x + (y1 - y0)} y2={y0} />);
   return <g>
     <defs><clipPath id={id}><path d={`M${zone.map((p) => p.join(",")).join(" L")} Z`} /></clipPath></defs>
-    <g clipPath={`url(#${id})`} stroke={SAND} strokeWidth={2.2} style={{ opacity: 0.9 * k * (1 - e) }}>{hatch}</g>
+    <g clipPath={`url(#${id})`} stroke={SAND} strokeWidth={2.2 * SW} style={{ opacity: 0.9 * k * (1 - e) }}>{hatch}</g>
     <Pen P={[...zone, zone[0]]} f={f} s={m.s} out={m.out} w={3.4} />
     {m.entry !== undefined && <EntryX c={mix(c, L(389), 0.15)} f={f} s={m.entry} out={m.out} u={u} />}
   </g>;
@@ -129,13 +141,16 @@ const Outline: React.FC<{ m: Mark; L: LM; f: number }> = ({ m, L, f }) => (
 export const PROBE_KEYS = [389, 251, 356, 426, 432, 6, 195, 4, 454, 397, 152];
 export const probeColour = (k: number) => `hsl(${Math.round((PROBE_KEYS.indexOf(k) * 360) / PROBE_KEYS.length)}, 100%, 50%)`;
 
-export const FaceMarks: React.FC<{ marks: Mark[]; face: Face; pieces: Piece[]; clip: string; probe?: boolean }> = ({ marks, face, pieces, clip, probe }) => {
+/** faces: one track per talk clip (a merged reel cuts between two clips; a piece of a clip without a track shows no mark) */
+export const FaceMarks: React.FC<{ marks: Mark[]; faces: Record<string, Face>; pieces: Piece[]; clip: string; probe?: boolean; sw?: number }> = ({ marks, faces, pieces, clip, probe, sw = 1 }) => {
   const f = useCurrentFrame();
   const live = marks.filter((m) => f >= m.s && f <= m.out + 12);
   if (!live.length) return null;
-  const sf = srcFrame(f, pieces, clip);
-  if (sf === null) return null;
-  const P = face.pts[sf];
+  const at0 = srcAt(f, pieces, clip);
+  const face = at0 ? faces[at0.clip] : undefined;
+  if (!at0 || !face) return null;
+  SW = sw;
+  const P = face.pts[at0.sf];
   if (!P) return null; // no face on this frame: the mark hides, never held
   const at: Record<number, number> = {};
   face.idx.forEach((k, i) => { at[k] = i; });
@@ -147,7 +162,7 @@ export const FaceMarks: React.FC<{ marks: Mark[]; face: Face; pieces: Piece[]; c
     </svg>;
   }
   return (
-    <svg width={1080} height={1920} style={{ position: "absolute", inset: 0, overflow: "visible", filter: "drop-shadow(0 1px 3px rgba(6,10,20,.55))" }}>
+    <svg width={1080} height={1920} style={{ position: "absolute", inset: 0, overflow: "visible", filter: sw < 1 ? "drop-shadow(0 1px 2px rgba(6,10,20,.38))" : "drop-shadow(0 1px 3px rgba(6,10,20,.55))" }}>
       {live.map((m, i) => {
         switch (m.type) {
           case "temple": return <Temple key={i} m={m} L={L} f={f} u={u} id={`tz${i}`} />;

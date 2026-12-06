@@ -64,19 +64,20 @@ def main():
                 bx = boxes_for(p.get("clip", tl["clip"]), sf)
                 if bx is None:
                     untracked += 1; continue
+                wt, wh = w.get("top", geo["top"]), w.get("h", geo["h"])  # a merged reel: each window in its own clip's band
                 for fx, fy, fw, fh in bx:
-                    if not (98 > fx + fw or 98 + 884 < fx or geo["top"] > fy + fh or geo["top"] + geo["h"] < fy):
+                    if not (98 > fx + fw or 98 + 884 < fx or wt > fy + fh or wt + wh < fy):
                         hits.append((w["id"], f)); break
         R["faces_clear"] = {"pass": not hits, "overlaps": hits[:10], "n": len(hits), "untracked_frames": untracked}
         # one at a time
-        sl = sorted([(s["start"], s["end"], s["id"]) for s in tl["slots"] if s["kind"] in ("title", "window")])
+        sl = sorted([(s["start"], s["end"], s["id"]) for s in tl["slots"] if s["kind"] in ("title", "chapter", "window")])
         bad = [(a[2], b[2]) for a, b in zip(sl, sl[1:]) if b[0] < a[1] + 8]
         R["one_at_a_time"] = {"pass": not bad, "overlaps": bad}
         # hold min
         short = []
         for s in tl["slots"]:
             lit = s["end"] - (s["start"] + first_reach(s["spring"]))
-            need = {"title": 60, "window": 48, "end": 60}.get(s["kind"], 0)
+            need = {"title": 60, "chapter": 60, "window": 48, "end": 60}.get(s["kind"], 0)
             if lit < need:
                 short.append((s["id"], lit))
         R["hold_min"] = {"pass": not short, "short": short}
@@ -93,23 +94,25 @@ def main():
                     if c["from"] + span * c.get("rate", 1) > dur(c["src"]):
                         frz.append((w["id"], c["src"], round(c["from"] + span, 2), dur(c["src"])))
         R["no_freeze"] = {"pass": not frz, "late": frz}
-        # cuts in measured silence
-        rid = tl["clip"].split("/")[1]
-        with wave.open(str(PUB / "fast" / rid / "a16.wav")) as wv:
-            x = np.frombuffer(wv.readframes(wv.getnframes()), np.int16).astype(np.float32) / 32768
-        n = len(x) // 160
-        db = 20 * np.log10(np.sqrt((x[: n * 160].reshape(n, 160) ** 2).mean(1) + 1e-12)); fl = np.percentile(db, 10)
-        loud = []
-        for p in tl["pieces"]:
-            if p.get("muted") or p.get("clip", tl["clip"]) != tl["clip"]:
-                continue
-            for t in (p["in"], p["out"]):
-                k = int(t * 100)
-                if db[max(0, k - 4): k + 4].max() >= fl + 8:
-                    loud.append((p["id"], t, round(float(db[max(0, k - 4): k + 4].max() - fl), 1)))
+        # cuts in measured silence (every talk clip the reel cuts: a merged reel has two)
+        talks = sorted({p.get("clip", tl["clip"]) for p in tl["pieces"] if not p.get("muted") and p.get("clip", tl["clip"]).endswith("/talk.mp4")})
+        loud, words = [], []
+        for tc in talks:
+            rid = tc.split("/")[1]
+            with wave.open(str(PUB / "fast" / rid / "a16.wav")) as wv:
+                x = np.frombuffer(wv.readframes(wv.getnframes()), np.int16).astype(np.float32) / 32768
+            n = len(x) // 160
+            db = 20 * np.log10(np.sqrt((x[: n * 160].reshape(n, 160) ** 2).mean(1) + 1e-12)); fl = np.percentile(db, 10)
+            for p in tl["pieces"]:
+                if p.get("muted") or p.get("clip", tl["clip"]) != tc:
+                    continue
+                for t in (p["in"], p["out"]):
+                    k = int(t * 100)
+                    if db[max(0, k - 4): k + 4].max() >= fl + 8:
+                        loud.append((p["id"], t, round(float(db[max(0, k - 4): k + 4].max() - fl), 1)))
+            words += json.loads((PUB / "fast" / rid / "words.json").read_text(encoding="utf-8"))["words"]
         R["cuts_quiet"] = {"pass": not loud, "loud_edges": loud}
         # no name
-        words = json.loads((PUB / "fast" / rid / "words.json").read_text(encoding="utf-8"))["words"]
         caps_words = {re.sub(r"\W", "", w["w"]) for w in words if re.match(r"^[A-Z][a-z]+[,.]?$", w["w"])}
         name_like = [c for c in caps_words if c.lower() not in {"hi", "she", "so", "this", "if", "by", "and", "the", "that's", "thats", "all", "i", "her", "it's", "its", "just", "there's", "theres"}]
         blob = json.dumps(tl)

@@ -13,11 +13,13 @@ import { Window, type Win } from "./Window";
 export type Slot = { id: string; kind: string; start: number; end: number; spring: SpringName; top?: number; text?: { caps?: string; title?: string };
   sfx?: { name: string; frame: number; gain?: number } };
 export type J7Timeline = { reel: string; fps: number; durationInFrames: number; clip: string; pieces: Piece[]; captions: Caption[]; keywords?: string[];
-  slots: Slot[]; jan07: { face: string; geo: { top: number; h: number }; windows: Win[]; marks: Mark[] } };
-export type J7Props = { reel: string; layer?: "full" | "footage" | "probe"; tl?: J7Timeline; face?: Face };
+  slots: Slot[]; jan07: { face: string; faces?: Record<string, string>; stroke?: number; geo: { top: number; h: number }; windows: Win[]; marks: Mark[] } };
+export type J7Props = { reel: string; layer?: "full" | "footage" | "probe"; tl?: J7Timeline; faces?: Record<string, Face> };
 
-export const Jan07Reel: React.FC<J7Props> = ({ tl, face, layer = "full" }) => {
-  if (!tl || !face) return null;
+export const Jan07Reel: React.FC<J7Props> = ({ tl, faces, layer = "full" }) => {
+  if (!tl || !faces) return null;
+  const sw = tl.jan07.stroke ?? 1;
+  const chapters = tl.slots.filter((s) => s.kind === "chapter");
   const full = layer === "full";
   const title = tl.slots.find((s) => s.kind === "title");
   const end = tl.slots.find((s) => s.kind === "end");
@@ -28,9 +30,10 @@ export const Jan07Reel: React.FC<J7Props> = ({ tl, face, layer = "full" }) => {
           <OffthreadVideo src={staticFile(p.clip ?? tl.clip)} startFrom={Math.round(p.in * tl.fps)} playbackRate={p.rate ?? 1} muted={!!p.muted} toneMapped={false} style={{ width: 1080, height: 1920 }} />
         </Sequence>
       ))}
-      {layer !== "footage" && <FaceMarks marks={tl.jan07.marks} face={face} pieces={tl.pieces} clip={tl.clip} probe={layer === "probe"} />}
-      {full && tl.jan07.windows.map((w, i) => <Window key={w.id} win={w} top={tl.jan07.geo.top} h={tl.jan07.geo.h} seed={11 + i * 7} />)}
+      {layer !== "footage" && <FaceMarks marks={tl.jan07.marks} faces={faces} pieces={tl.pieces} clip={tl.clip} probe={layer === "probe"} sw={sw} />}
+      {full && tl.jan07.windows.map((w, i) => <Window key={w.id} win={w} top={w.top ?? tl.jan07.geo.top} h={w.h ?? tl.jan07.geo.h} seed={11 + i * 7} sw={sw} />)}
       {full && title && <TitleCard s={title.start} out={title.end} spring={title.spring} caps={title.text?.caps} title={title.text?.title ?? ""} top={title.top} rule={false} />}
+      {full && chapters.map((c) => <TitleCard key={c.id} s={c.start} out={c.end} spring={c.spring} caps={c.text?.caps} title={c.text?.title ?? ""} top={c.top} rule={false} />)}
       {full && <Captions captions={tl.captions} keywords={tl.keywords} />}
       {full && end && <EndCard s={end.start} spring={end.spring} />}
       {full && tl.slots.filter((s) => s.sfx).map((s) => <Sfx key={`sfx-${s.id}`} frame={s.sfx!.frame} name={s.sfx!.name} gain={s.sfx!.gain} />)}

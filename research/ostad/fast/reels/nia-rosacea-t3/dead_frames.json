@@ -1,0 +1,32 @@
+{
+ "sources": [
+  {
+   "source": "C:/Users/naimj/AppData/Local/Temp/claude/s/195333286444/scratchpad/t3/gfx2",
+   "tracks": 8,
+   "flagged": [],
+   "exempt": [
+    {
+     "track": 7,
+     "frames": [
+      789,
+      803
+     ],
+     "len": 15,
+     "t": [
+      32.88,
+      33.46
+     ],
+     "box_px": [
+      0,
+      0,
+      1080,
+      1920
+     ],
+     "hold_slot": "end"
+    }
+   ]
+  }
+ ],
+ "max_still_frames": 12,
+ "seconds": 5.2
+}
