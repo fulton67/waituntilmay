@@ -57,3 +57,12 @@ Rule: check the asset library first. Any paid generation gets its cost and reaso
 | 2026-11-25 | (setup session) | none | FAST LANE setup + test run | 0.00 | n/a |
 
 **2026-11-25 total: $0.00**
+
+| date | reel | service / model | what | usd | approved by |
+|---|---|---|---|---|---|
+| 2026-12-06 | nia-rosacea (IMG_1743 nurse, Nia-C+) | Flora RISD / Nano Banana 2.1 i2i 2K | face_cream_s1743: R1 red face + cream film on cheeks/nose | 0.077 | Naim ("use the flora credits", $100 for ~20 videos) |
+| 2026-12-06 | nia-rosacea | Flora RISD / Seedance 2.5 draft 480p 5 s | A: red -> cream spreads on (run_m1718b89gcqdejqevedm48ryvs8kjpat) | 1.071 | Naim |
+| 2026-12-06 | nia-rosacea | Flora RISD / Seedance 2.5 draft 480p 5 s | B: cream absorbs -> clear (run_m17bw7p205wy32jk5y624s97pn8kjv06) | 1.071 | Naim |
+
+Budget from 2026-12-06: Flora RISD balance $99.77 must cover ~20 reels over a month (~$5 a reel). Drafts first; 1080p only for approved takes (Flora "Finalize in 1080p" or a 720p/1080p re-run). Never 4K.
+**2026-12-06 total: $2.219** (Flora RISD balance after: ~$97.55)
