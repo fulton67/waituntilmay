@@ -65,4 +65,6 @@ Rule: check the asset library first. Any paid generation gets its cost and reaso
 | 2026-12-06 | nia-rosacea | Flora RISD / Seedance 2.5 draft 480p 5 s | B: cream absorbs -> clear (run_m17bw7p205wy32jk5y624s97pn8kjv06) | 1.071 | Naim |
 
 Budget from 2026-12-06: Flora RISD balance $99.77 must cover ~20 reels over a month (~$5 a reel). Drafts first; 1080p only for approved takes (Flora "Finalize in 1080p" or a 720p/1080p re-run). Never 4K.
-**2026-12-06 total: $2.219** (Flora RISD balance after: ~$97.55)
+| 2026-12-06 | nia-rosacea | Flora RISD / Seedance 2.5 draft 480p 7 s | A2: two fingers per side dab + rub cream on red cheeks/nose (run_m17d43b3fjc874b5az459zpf6s8kkfep), Naim asked for finger application | 1.506 | Naim |
+
+**2026-12-06 total: $3.725** (Flora RISD balance after: ~$96.04)
