@@ -21,7 +21,7 @@ export type Pane =
   | { kind: "vessel"; nick: number }
   | { kind: "frames"; dir: string; n: number; pm: number[]; go: number }      // a Flora clip retimed to a spring (MOTION.md 2)
   | { kind: "pair"; a: string; b: string; la: string; lb: string; at: number }; // two Flora stills side by side, B revealed on a mask
-export type Win = { id: string; s: number; out: number; caps: string; title: string; line?: string; line_at?: number; panes: Pane[];
+export type Win = { id: string; s: number; out: number; top?: number; h?: number; caps: string; title: string; line?: string; line_at?: number; panes: Pane[];
   leader?: { at: number; to: [number, number]; pane?: number }[]; hero?: boolean };
 
 const cl = (v: number) => Math.max(0, Math.min(1, v));
@@ -139,7 +139,7 @@ const PairPane: React.FC<{ p: Extract<Pane, { kind: "pair" }>; w: number; h: num
   );
 };
 
-export const Window: React.FC<{ win: Win; top: number; h: number; seed?: number }> = ({ win, top, h, seed = 7 }) => {
+export const Window: React.FC<{ win: Win; top: number; h: number; seed?: number; sw?: number }> = ({ win, top, h, seed = 7, sw = 1 }) => {
   const f = useCurrentFrame();
   const { s, out } = win;
   if (f < s || f > out + 16) return null;
@@ -182,9 +182,9 @@ export const Window: React.FC<{ win: Win; top: number; h: number; seed?: number 
           const b1x = ex - hl * (ux * 0.906 - uy * 0.423), b1y = ey - hl * (uy * 0.906 + ux * 0.423);
           const b2x = ex - hl * (ux * 0.906 + uy * 0.423), b2y = ey - hl * (uy * 0.906 - ux * 0.423);
           return <svg width={W} height={h} style={{ position: "absolute", inset: 0, overflow: "visible" }}>
-            <path d={`M${x0},${y0} L${x0},${y0 + 10} L${ex},${ey}`} stroke={INK} strokeWidth={2.4} fill="none" strokeLinejoin="round" />
+            <path d={`M${x0},${y0} L${x0},${y0 + 10} L${ex},${ey}`} stroke={INK} strokeWidth={2.4 * sw} fill="none" strokeLinejoin="round" />
             {lk > 0.6 && <path d={`M${b1x},${b1y} L${ex},${ey} L${b2x},${b2y}`}
-              stroke={INK} strokeWidth={2.4} fill="none" strokeLinecap="round" />}
+              stroke={INK} strokeWidth={2.4 * sw} fill="none" strokeLinecap="round" />}
           </svg>;
         })()}
       </div>

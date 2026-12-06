@@ -1,0 +1,1008 @@
+{
+ "schema": "fast/1",
+ "reel": "jan07-one-t1",
+ "preset": "procedure-explainer",
+ "fps": 24,
+ "durationInFrames": 1275,
+ "clip": "fast/jan07-plan/talk.mp4",
+ "pieces": [
+  {
+   "id": "p0",
+   "in": 6.77,
+   "out": 15.25,
+   "at": 0,
+   "rate": 1.12,
+   "clip": "fast/jan07-plan/talk.mp4"
+  },
+  {
+   "id": "p1",
+   "in": 15.38,
+   "out": 18.6,
+   "at": 182,
+   "rate": 1.12,
+   "clip": "fast/jan07-plan/talk.mp4"
+  },
+  {
+   "id": "p2",
+   "in": 23.92,
+   "out": 29.85,
+   "at": 251,
+   "rate": 1.12,
+   "clip": "fast/jan07-plan/talk.mp4"
+  },
+  {
+   "id": "p3",
+   "in": 38.95,
+   "out": 44.72,
+   "at": 378,
+   "rate": 1.12,
+   "clip": "fast/jan07-plan/talk.mp4"
+  },
+  {
+   "id": "p4",
+   "in": 45.01,
+   "out": 48.17,
+   "at": 502,
+   "rate": 1.12,
+   "clip": "fast/jan07-plan/talk.mp4"
+  },
+  {
+   "id": "p5",
+   "in": 48.35,
+   "out": 54.79,
+   "at": 570,
+   "rate": 1.12,
+   "clip": "fast/jan07-plan/talk.mp4"
+  },
+  {
+   "id": "p6",
+   "in": 54.94,
+   "out": 57.62,
+   "at": 708,
+   "rate": 1.12,
+   "clip": "fast/jan07-plan/talk.mp4"
+  },
+  {
+   "id": "a0",
+   "in": 5.03,
+   "out": 9.24,
+   "at": 765,
+   "rate": 1.12,
+   "clip": "fast/jan07-after/talk.mp4"
+  },
+  {
+   "id": "a1",
+   "in": 9.79,
+   "out": 12.4,
+   "at": 855,
+   "rate": 1.12,
+   "clip": "fast/jan07-after/talk.mp4"
+  },
+  {
+   "id": "a2",
+   "in": 13.55,
+   "out": 22.59,
+   "at": 911,
+   "rate": 1.12,
+   "clip": "fast/jan07-after/talk.mp4"
+  },
+  {
+   "id": "a3",
+   "in": 32.66,
+   "out": 33.02,
+   "at": 1105,
+   "rate": 1.12,
+   "clip": "fast/jan07-after/talk.mp4"
+  },
+  {
+   "id": "a4",
+   "in": 33.21,
+   "out": 34.8,
+   "at": 1113,
+   "rate": 1.12,
+   "clip": "fast/jan07-after/talk.mp4"
+  },
+  {
+   "id": "tail0",
+   "in": 34.8,
+   "out": 36.633,
+   "at": 1147,
+   "rate": 1.0,
+   "muted": true,
+   "clip": "fast/jan07-after/talk.mp4",
+   "reason": "end card over muted picture at 1.0x"
+  },
+  {
+   "id": "tail1",
+   "in": 10.0,
+   "out": 13.5,
+   "at": 1191,
+   "rate": 1.0,
+   "muted": true,
+   "clip": "fast/assets/jan07/IMG_1734.mp4",
+   "reason": "end card over muted picture at 1.0x"
+  }
+ ],
+ "captions": [
+  {
+   "from": 4,
+   "to": 28,
+   "text": "She presents with"
+  },
+  {
+   "from": 28,
+   "to": 37,
+   "text": "a little bit"
+  },
+  {
+   "from": 37,
+   "to": 50,
+   "text": "of hollowness on"
+  },
+  {
+   "from": 50,
+   "to": 64,
+   "text": "her temples is"
+  },
+  {
+   "from": 64,
+   "to": 87,
+   "text": "something she notices"
+  },
+  {
+   "from": 87,
+   "to": 111,
+   "text": "that kind of"
+  },
+  {
+   "from": 111,
+   "to": 123,
+   "text": "bothers her a"
+  },
+  {
+   "from": 123,
+   "to": 127,
+   "text": "bit"
+  },
+  {
+   "from": 127,
+   "to": 141,
+   "text": "so she wants"
+  },
+  {
+   "from": 141,
+   "to": 155,
+   "text": "us to inject"
+  },
+  {
+   "from": 155,
+   "to": 167,
+   "text": "her temples"
+  },
+  {
+   "from": 167,
+   "to": 187,
+   "text": "This is a"
+  },
+  {
+   "from": 187,
+   "to": 206,
+   "text": "simple treatment that"
+  },
+  {
+   "from": 206,
+   "to": 229,
+   "text": "can actually create"
+  },
+  {
+   "from": 229,
+   "to": 251,
+   "text": "better proportions"
+  },
+  {
+   "from": 273,
+   "to": 282,
+   "text": "have a little"
+  },
+  {
+   "from": 282,
+   "to": 291,
+   "text": "bit of what"
+  },
+  {
+   "from": 291,
+   "to": 307,
+   "text": "we call temporal"
+  },
+  {
+   "from": 307,
+   "to": 317,
+   "text": "atrophy"
+  },
+  {
+   "from": 317,
+   "to": 337,
+   "text": "By injecting here"
+  },
+  {
+   "from": 337,
+   "to": 349,
+   "text": "we can actually"
+  },
+  {
+   "from": 349,
+   "to": 362,
+   "text": "make that area"
+  },
+  {
+   "from": 362,
+   "to": 378,
+   "text": "smooth"
+  },
+  {
+   "from": 379,
+   "to": 391,
+   "text": "She has a"
+  },
+  {
+   "from": 391,
+   "to": 413,
+   "text": "little bit of"
+  },
+  {
+   "from": 413,
+   "to": 430,
+   "text": "hollowness in her"
+  },
+  {
+   "from": 430,
+   "to": 443,
+   "text": "laugh lines that"
+  },
+  {
+   "from": 443,
+   "to": 459,
+   "text": "bothers her a"
+  },
+  {
+   "from": 459,
+   "to": 461,
+   "text": "bit"
+  },
+  {
+   "from": 461,
+   "to": 469,
+   "text": "so we're going"
+  },
+  {
+   "from": 469,
+   "to": 485,
+   "text": "to improve that"
+  },
+  {
+   "from": 485,
+   "to": 502,
+   "text": "And then lastly"
+  },
+  {
+   "from": 508,
+   "to": 520,
+   "text": "even though she"
+  },
+  {
+   "from": 520,
+   "to": 529,
+   "text": "has a really"
+  },
+  {
+   "from": 529,
+   "to": 551,
+   "text": "nice profile of"
+  },
+  {
+   "from": 551,
+   "to": 571,
+   "text": "her nose"
+  },
+  {
+   "from": 571,
+   "to": 585,
+   "text": "she wants us"
+  },
+  {
+   "from": 585,
+   "to": 600,
+   "text": "to create a"
+  },
+  {
+   "from": 600,
+   "to": 612,
+   "text": "little bit of"
+  },
+  {
+   "from": 612,
+   "to": 629,
+   "text": "better bridge"
+  },
+  {
+   "from": 629,
+   "to": 641,
+   "text": "a little bit"
+  },
+  {
+   "from": 641,
+   "to": 658,
+   "text": "of better structure"
+  },
+  {
+   "from": 658,
+   "to": 670,
+   "text": "on her nose"
+  },
+  {
+   "from": 670,
+   "to": 689,
+   "text": "so she can"
+  },
+  {
+   "from": 689,
+   "to": 706,
+   "text": "have a shadow"
+  },
+  {
+   "from": 706,
+   "to": 730,
+   "text": "on her nose"
+  },
+  {
+   "from": 730,
+   "to": 742,
+   "text": "and you'll see"
+  },
+  {
+   "from": 742,
+   "to": 764,
+   "text": "that perform"
+  },
+  {
+   "from": 767,
+   "to": 784,
+   "text": "I love it"
+  },
+  {
+   "from": 784,
+   "to": 796,
+   "text": "That's what I"
+  },
+  {
+   "from": 796,
+   "to": 807,
+   "text": "need and my"
+  },
+  {
+   "from": 807,
+   "to": 826,
+   "text": "temples and my"
+  },
+  {
+   "from": 826,
+   "to": 842,
+   "text": "nose just look"
+  },
+  {
+   "from": 842,
+   "to": 857,
+   "text": "straighter"
+  },
+  {
+   "from": 857,
+   "to": 865,
+   "text": "So if you"
+  },
+  {
+   "from": 865,
+   "to": 882,
+   "text": "notice her temples"
+  },
+  {
+   "from": 882,
+   "to": 911,
+   "text": "are definitely smoother"
+  },
+  {
+   "from": 913,
+   "to": 932,
+   "text": "The shape of"
+  },
+  {
+   "from": 932,
+   "to": 951,
+   "text": "her face just"
+  },
+  {
+   "from": 951,
+   "to": 976,
+   "text": "looks supernatural"
+  },
+  {
+   "from": 976,
+   "to": 1004,
+   "text": "She looks very"
+  },
+  {
+   "from": 1004,
+   "to": 1012,
+   "text": "pretty"
+  },
+  {
+   "from": 1012,
+   "to": 1031,
+   "text": "She looks even"
+  },
+  {
+   "from": 1031,
+   "to": 1068,
+   "text": "more natural and"
+  },
+  {
+   "from": 1068,
+   "to": 1088,
+   "text": "her laugh lines"
+  },
+  {
+   "from": 1088,
+   "to": 1105,
+   "text": "got much softer"
+  },
+  {
+   "from": 1111,
+   "to": 1121,
+   "text": "And the nice"
+  },
+  {
+   "from": 1121,
+   "to": 1131,
+   "text": "thing is there's"
+  },
+  {
+   "from": 1131,
+   "to": 1146,
+   "text": "no bruising"
+  }
+ ],
+ "keywords": [
+  "temples",
+  "atrophy",
+  "smooth",
+  "jawline",
+  "cheekbone",
+  "laugh",
+  "lines",
+  "bridge",
+  "structure"
+ ],
+ "slots": [
+  {
+   "id": "title",
+   "kind": "title",
+   "start": 1,
+   "end": 86,
+   "spring": "heavy",
+   "sfx": {
+    "name": "exo_chapter",
+    "frame": 24,
+    "gain": 0.32
+   },
+   "top": 1080,
+   "text": {
+    "caps": "The treatment",
+    "title": "Temples, laugh lines, nose"
+   },
+   "box": {
+    "left": 98,
+    "top": 1040,
+    "w": 884
+   }
+  },
+  {
+   "id": "w1",
+   "kind": "window",
+   "start": 151,
+   "end": 222,
+   "spring": "heavy",
+   "box": {
+    "left": 98,
+    "top": 948,
+    "w": 884,
+    "h": 610
+   }
+  },
+  {
+   "id": "w2",
+   "kind": "window",
+   "start": 300,
+   "end": 420,
+   "spring": "heavy",
+   "box": {
+    "left": 98,
+    "top": 948,
+    "w": 884,
+    "h": 610
+   },
+   "sfx": {
+    "name": "exo_card",
+    "frame": 323,
+    "gain": 0.24
+   }
+  },
+  {
+   "id": "w3",
+   "kind": "window",
+   "start": 430,
+   "end": 501,
+   "spring": "heavy",
+   "box": {
+    "left": 98,
+    "top": 948,
+    "w": 884,
+    "h": 610
+   }
+  },
+  {
+   "id": "w4",
+   "kind": "window",
+   "start": 562,
+   "end": 756,
+   "spring": "heavy",
+   "box": {
+    "left": 98,
+    "top": 948,
+    "w": 884,
+    "h": 610
+   }
+  },
+  {
+   "id": "chapter",
+   "kind": "chapter",
+   "start": 766,
+   "end": 851,
+   "spring": "heavy",
+   "text": {
+    "caps": "Right after · 3:30 PM",
+    "title": "How it turned out"
+   },
+   "sfx": {
+    "name": "exo_chapter",
+    "frame": 789,
+    "gain": 0.28
+   },
+   "top": 1119
+  },
+  {
+   "id": "w5",
+   "kind": "window",
+   "start": 875,
+   "end": 1074,
+   "spring": "heavy",
+   "box": {
+    "left": 98,
+    "top": 1110,
+    "w": 884,
+    "h": 474
+   }
+  },
+  {
+   "id": "w6",
+   "kind": "window",
+   "start": 1112,
+   "end": 1191,
+   "spring": "heavy",
+   "box": {
+    "left": 98,
+    "top": 1110,
+    "w": 884,
+    "h": 474
+   }
+  },
+  {
+   "id": "end",
+   "kind": "end",
+   "start": 1199,
+   "end": 1275,
+   "spring": "settle",
+   "hold": true,
+   "sfx": {
+    "name": "card",
+    "frame": 1213,
+    "gain": 0.16
+   },
+   "box": {
+    "left": 119,
+    "top": 691,
+    "w": 842
+   }
+  }
+ ],
+ "jan07": {
+  "face": "fast/jan07-plan/face_v2.json",
+  "faces": {
+   "fast/jan07-plan/talk.mp4": "fast/jan07-plan/face_v2.json",
+   "fast/jan07-after/talk.mp4": "fast/jan07-after/face_v2.json"
+  },
+  "stroke": 0.55,
+  "geo": {
+   "top": 948,
+   "h": 610
+  },
+  "windows": [
+   {
+    "id": "w1",
+    "s": 151,
+    "out": 222,
+    "caps": "The procedure · temples",
+    "title": "A fine needle at the temple",
+    "panes": [
+     {
+      "kind": "clip",
+      "src": "fast/assets/jan07/IMG_1733.mp4",
+      "from": 4.0,
+      "c": [
+       600,
+       880
+      ],
+      "zoom": 1.45,
+      "rate": 1.0
+     }
+    ],
+    "src_note": "IMG_1733 4.0 s on: needle into the temple, on 'inject her temples'"
+   },
+   {
+    "id": "w2",
+    "s": 300,
+    "caps": "Temporal atrophy",
+    "title": "Volume lost at the temple leaves a hollow",
+    "line": "Filler placed deep lifts it level",
+    "line_at": 363,
+    "panes": [
+     {
+      "kind": "stills",
+      "a": "fast/assets/jan07/flora/J1A.jpg",
+      "b": "fast/assets/jan07/flora/J1B.jpg",
+      "wipe": 363
+     }
+    ],
+    "leader": [
+     {
+      "at": 310,
+      "to": [
+       0.47,
+       0.3
+      ]
+     },
+     {
+      "at": 367,
+      "to": [
+       0.47,
+       0.56
+      ]
+     }
+    ],
+    "hero": true,
+    "src_note": "Flora J1A -> J1B (generic tissue), wiped on 'smooth'",
+    "out": 420
+   },
+   {
+    "id": "w3",
+    "s": 430,
+    "out": 501,
+    "caps": "Laugh lines = nasolabial folds",
+    "title": "Filler under the fold lifts the crease",
+    "panes": [
+     {
+      "kind": "clip",
+      "src": "fast/assets/jan07/IMG_1736.mp4",
+      "from": 13.5,
+      "c": [
+       560,
+       1060
+      ],
+      "zoom": 1.55,
+      "rate": 1.0
+     },
+     {
+      "kind": "frames",
+      "dir": "fast/assets/jan07/flora/J2f",
+      "n": 119,
+      "pm": [
+       0,
+       0.0041,
+       0.0041,
+       0.0129,
+       0.0179,
+       0.0276,
+       0.0289,
+       0.0408,
+       0.0479,
+       0.0524,
+       0.0524,
+       0.0686,
+       0.072,
+       0.0754,
+       0.0773,
+       0.0836,
+       0.0836,
+       0.0836,
+       0.0836,
+       0.0875,
+       0.0915,
+       0.0952,
+       0.096,
+       0.1053,
+       0.1064,
+       0.1066,
+       0.107,
+       0.1161,
+       0.1161,
+       0.1161,
+       0.1184,
+       0.1269,
+       0.1382,
+       0.1477,
+       0.1507,
+       0.1676,
+       0.1831,
+       0.1934,
+       0.196,
+       0.2053,
+       0.2236,
+       0.2342,
+       0.2369,
+       0.2475,
+       0.2773,
+       0.2915,
+       0.2957,
+       0.3069,
+       0.3446,
+       0.358,
+       0.3635,
+       0.3742,
+       0.4047,
+       0.4198,
+       0.4224,
+       0.4371,
+       0.4597,
+       0.4714,
+       0.475,
+       0.4914,
+       0.5088,
+       0.5193,
+       0.5229,
+       0.5365,
+       0.5493,
+       0.5648,
+       0.5683,
+       0.5762,
+       0.5922,
+       0.6033,
+       0.608,
+       0.6168,
+       0.6321,
+       0.6418,
+       0.644,
+       0.6585,
+       0.6678,
+       0.679,
+       0.6804,
+       0.69,
+       0.6971,
+       0.7014,
+       0.7077,
+       0.7177,
+       0.7316,
+       0.7442,
+       0.7482,
+       0.7532,
+       0.7612,
+       0.766,
+       0.7709,
+       0.7766,
+       0.7874,
+       0.8017,
+       0.8073,
+       0.8085,
+       0.8223,
+       0.8319,
+       0.8357,
+       0.8405,
+       0.8545,
+       0.8659,
+       0.8722,
+       0.876,
+       0.8857,
+       0.8949,
+       0.8994,
+       0.9041,
+       0.9136,
+       0.9268,
+       0.933,
+       0.937,
+       0.9444,
+       0.9505,
+       0.9549,
+       0.9599,
+       0.9738,
+       0.9808,
+       1.0
+      ],
+      "go": 436
+     }
+    ],
+    "src_note": "IMG_1736 13.5 s on (cannula along the fold) | Flora J2 retimed to float from 'laugh lines'"
+   },
+   {
+    "id": "w4",
+    "s": 562,
+    "caps": "Nose · bridge",
+    "title": "Filler placed along the bridge",
+    "line": "A support line that lifts it",
+    "line_at": 650,
+    "panes": [
+     {
+      "kind": "clip",
+      "src": "fast/assets/jan07/IMG_1738.mp4",
+      "from": 1.0,
+      "c": [
+       600,
+       800
+      ],
+      "zoom": 1.5,
+      "rate": 1.0
+     },
+     {
+      "kind": "stills",
+      "a": "fast/assets/jan07/flora/J3A.jpg",
+      "b": "fast/assets/jan07/flora/J3B.jpg",
+      "wipe": 654
+     }
+    ],
+    "leader": [
+     {
+      "at": 658,
+      "to": [
+       0.62,
+       0.28
+      ],
+      "pane": 1
+     }
+    ],
+    "src_note": "IMG_1738 1.0 s (needle along the bridge) | Flora J3A -> J3B wiped on 'structure'",
+    "out": 756
+   },
+   {
+    "id": "w5",
+    "s": 875,
+    "out": 1074,
+    "caps": "3:20 PM vs 3:30 PM",
+    "title": "Before · right after",
+    "top": 1110,
+    "h": 474,
+    "panes": [
+     {
+      "kind": "ba",
+      "before": {
+       "src": "fast/jan07-plan/talk.mp4",
+       "from": 2.6,
+       "c": [
+        778,
+        722
+       ],
+       "zoom": 2.2
+      },
+      "after": {
+       "src": "fast/jan07-after/talk.mp4",
+       "from": 14.2,
+       "c": [
+        818,
+        806
+       ],
+       "zoom": 2.01
+      }
+     }
+    ],
+    "src_note": "IMG_1731 2.6 s (3:20 PM, before) | IMG_1740 14.2 s (3:30 PM, right after), on 'her temples'"
+   },
+   {
+    "id": "w6",
+    "s": 1112,
+    "caps": "Why no bruising",
+    "title": "A blunt cannula pushes vessels aside",
+    "top": 1110,
+    "h": 474,
+    "line": "A sharp needle can nick one",
+    "line_at": 1126,
+    "panes": [
+     {
+      "kind": "pair",
+      "a": "fast/assets/jan07/flora/V1A.jpg",
+      "b": "fast/assets/jan07/flora/V1B.jpg",
+      "la": "Needle: nicks a vessel",
+      "lb": "Cannula: slides past",
+      "at": 1130
+     }
+    ],
+    "leader": [
+     {
+      "at": 1142,
+      "to": [
+       0.7,
+       0.55
+      ]
+     }
+    ],
+    "src_note": "Flora V1A | V1B stills (tissue cross-section, instrument tip only, no hands); his words, IMG_1734: 'I use a cannula ... the chance of bruising is significantly less'",
+    "out": 1191
+   }
+  ],
+  "marks": [
+   {
+    "type": "temple",
+    "s": 41,
+    "out": 181
+   },
+   {
+    "type": "widths",
+    "s": 188,
+    "out": 241
+   },
+   {
+    "type": "temple",
+    "s": 300,
+    "out": 371,
+    "entry": 324
+   },
+   {
+    "type": "fold",
+    "s": 430,
+    "out": 491,
+    "entry": 461
+   },
+   {
+    "type": "nose",
+    "s": 537,
+    "out": 727,
+    "entry": 620,
+    "tip": 650
+   },
+   {
+    "type": "temple",
+    "s": 809,
+    "out": 843
+   },
+   {
+    "type": "nose",
+    "s": 827,
+    "out": 847
+   },
+   {
+    "type": "temple",
+    "s": 875,
+    "out": 910
+   },
+   {
+    "type": "outline",
+    "s": 923,
+    "out": 963
+   },
+   {
+    "type": "fold",
+    "s": 1078,
+    "out": 1105
+   }
+  ]
+ },
+ "notes": [
+  "round 2: one reel from IMG_1731 (part 1) + IMG_1740 (part 2), joined in silence under the chapter card",
+  "pause cuts: plan 4, after 1; footage 1.12x; name phrases not used",
+  "face marks and pointers at stroke 0.55 x"
+ ]
+}

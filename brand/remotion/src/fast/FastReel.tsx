@@ -10,6 +10,7 @@ import * as T3 from "./tech3";
 import * as T4 from "./tech4";
 import * as T5 from "./tech5";
 import * as T6 from "./nia2";
+import * as T7 from "./nia3";
 
 export type Slot = {
   id: string; kind: "title" | "argument" | "object" | "term" | "end" | "tech";
@@ -24,11 +25,11 @@ export type Piece = { id: string; in: number; out: number; at: number; reason?: 
 export type FastTimeline = {
   schema: "fast/1"; reel: string; preset: string; fps: number; durationInFrames: number;
   clip: string; pieces: Piece[]; captions: Caption[]; keywords?: string[]; slots: Slot[];
-  tech?: 2 | 3 | 4 | 5 | 6; // 6 = nia2.tsx (Nia-C+ rosacea round 2); which technical-visual set draws the "tech" slots (default 2 = tech.tsx as delivered; 3 = tech3.tsx, round 3; 4 = tech4.tsx, round 4; 5 = tech5.tsx, round 5, with tech4 for the views it keeps)
+  tech?: 2 | 3 | 4 | 5 | 6 | 7; // 6 = nia2.tsx (Nia-C+ rosacea round 2); which technical-visual set draws the "tech" slots (default 2 = tech.tsx as delivered; 3 = tech3.tsx, round 3; 4 = tech4.tsx, round 4; 5 = tech5.tsx, round 5, with tech4 for the views it keeps)
 };
 export type FastProps = { reel?: string; pass?: "full" | "gfx"; tl?: FastTimeline };
 
-const SlotView: React.FC<{ s: Slot; clip: string; tech?: 2 | 3 | 4 | 5 | 6 }> = ({ s, clip, tech }) => {
+const SlotView: React.FC<{ s: Slot; clip: string; tech?: 2 | 3 | 4 | 5 | 6 | 7 }> = ({ s, clip, tech }) => {
   const t = s.text ?? {};
   switch (s.kind) {
     case "title": return <TitleCard s={s.start} out={s.end} spring={s.spring} caps={t.caps} title={t.title ?? ""} num={t.num} top={s.top} rule={t.rule} />;
@@ -36,7 +37,7 @@ const SlotView: React.FC<{ s: Slot; clip: string; tech?: 2 | 3 | 4 | 5 | 6 }> = 
     case "object": return <ObjectCut s={s.start} out={s.end} spring={s.spring} src={s.src ?? ""} label={t.label ?? t.title ?? ""} box={s.box ?? { left: 600, top: 1040, w: 380 }} aspect={s.aspect} seed={s.start % 89} />;
     case "term": return <TermWindow s={s.start} out={s.end} spring={s.spring} clip={clip} at={s.at ?? 0} crop={s.crop ?? { x: 240, y: 420, w: 600, h: 450 }} caps={t.caps ?? "Example"} title={t.title ?? ""} top={s.top} seed={s.start % 83} />;
     case "end": return <EndCard s={s.start} spring={s.spring} />;
-    case "tech": return tech === 6 ? <TechView6 s={s} /> : tech === 5 ? <TechView5 s={s} /> : tech === 4 ? <TechView4 s={s} /> : tech === 3 ? <TechView3 s={s} /> : <TechView s={s} />;
+    case "tech": return tech === 7 ? <TechView7 s={s} /> : tech === 6 ? <TechView6 s={s} /> : tech === 5 ? <TechView5 s={s} /> : tech === 4 ? <TechView4 s={s} /> : tech === 3 ? <TechView3 s={s} /> : <TechView s={s} />;
   }
 };
 
@@ -101,6 +102,15 @@ const N6: Record<string, React.FC<any>> = { // eslint-disable-line @typescript-e
 };
 const TechView6: React.FC<{ s: Slot }> = ({ s }) => {
   const V = N6[s.view as string];
+  return V ? <V s={s.start} out={s.end} spring={s.spring} {...(s.props ?? {})} /> : null;
+};
+
+// Nia-C+ round 3 (nia3.tsx): round 2's views with ink arrows and the Jan 7 title
+const N7: Record<string, React.FC<any>> = { // eslint-disable-line @typescript-eslint/no-explicit-any
+  ntitle: T7.NTitle, ndefine: T7.NDefine, njar: T7.NJar, nface: T7.NFace, nbarrier: T7.NBarrier, noil: T7.NOil, ncompare: T7.NCompare, nproduct: T7.NProduct, nend: T7.NEnd,
+};
+const TechView7: React.FC<{ s: Slot }> = ({ s }) => {
+  const V = N7[s.view as string];
   return V ? <V s={s.start} out={s.end} spring={s.spring} {...(s.props ?? {})} /> : null;
 };
 
