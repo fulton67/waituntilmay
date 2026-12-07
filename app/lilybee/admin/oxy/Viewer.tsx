@@ -8,8 +8,8 @@ type Pt = { x: number; y: number };
 const MAX = 6;
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 
-export default function Viewer({ photo, small, onPrev, onNext, onClose, children }: {
-  photo: Photo; small: string; onPrev: () => void; onNext: () => void; onClose: () => void; children: ReactNode;
+export default function Viewer({ photo, small, onPrev, onNext, onClose, hasPrev, hasNext, children }: {
+  photo: Photo; small: string; onPrev: () => void; onNext: () => void; onClose: () => void; hasPrev: boolean; hasNext: boolean; children: ReactNode;
 }) {
   const [z, setZ] = useState({ s: 1, x: 0, y: 0 });
   const [drag, setDrag] = useState<Pt>({ x: 0, y: 0 });
@@ -19,9 +19,25 @@ export default function Viewer({ photo, small, onPrev, onNext, onClose, children
   const lastTap = useRef(0);
   const box = useRef<HTMLDivElement>(null);
   const [shown, setShown] = useState(photo.i);
+  // A swipe commits to one direction once it has moved a little, so a sideways flick never wobbles or shrinks.
+  const axis = useRef<"x" | "y" | null>(null);
+  const [enter, setEnter] = useState(0);
 
-  // A new photo starts un-zoomed; adjusting state during render avoids an extra effect pass.
-  if (shown !== photo.i) { setShown(photo.i); setZ({ s: 1, x: 0, y: 0 }); setDrag({ x: 0, y: 0 }); }
+  // A new photo starts un-zoomed, parked off to the side it is sliding in from; adjusting state during render avoids an extra pass.
+  if (shown !== photo.i) { setShown(photo.i); setZ({ s: 1, x: 0, y: 0 }); setSettling(false); setDrag({ x: enter, y: 0 }); }
+
+  useEffect(() => {
+    if (!enter) return;
+    const id = requestAnimationFrame(() => requestAnimationFrame(() => { setEnter(0); setSettling(true); setDrag({ x: 0, y: 0 }); }));
+    return () => cancelAnimationFrame(id);
+  }, [photo.i, enter]);
+
+  const slide = (dir: 1 | -1) => {
+    const w = innerWidth;
+    setSettling(true);
+    setDrag({ x: -dir * w, y: 0 });
+    setTimeout(() => { setEnter(dir * w); (dir > 0 ? onNext : onPrev)(); }, 170);
+  };
 
   useEffect(() => {
     const prev = document.body.style.overflow;
@@ -52,6 +68,7 @@ export default function Viewer({ photo, small, onPrev, onNext, onClose, children
 
   const down = (e: RPointerEvent) => {
     (e.target as Element).setPointerCapture?.(e.pointerId);
+    if (!pts.current.size) axis.current = null;
     pts.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
     setSettling(false);
     snapshot();
@@ -70,8 +87,10 @@ export default function Viewer({ photo, small, onPrev, onNext, onClose, children
       return;
     }
     const dx = list[0].x - st.mid.x, dy = list[0].y - st.mid.y;
-    if (st.z.s > 1) setZ({ ...st.z, x: st.z.x + dx, y: st.z.y + dy });
-    else setDrag({ x: dx, y: dy });
+    if (st.z.s > 1) { setZ({ ...st.z, x: st.z.x + dx, y: st.z.y + dy }); return; }
+    if (!axis.current && Math.hypot(dx, dy) > 10) axis.current = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+    if (axis.current === "x") setDrag({ x: (dx > 0 ? hasPrev : hasNext) ? dx : dx * 0.3, y: 0 });
+    else if (axis.current === "y") setDrag({ x: 0, y: dy });
   };
 
   const up = (e: RPointerEvent) => {
@@ -85,12 +104,11 @@ export default function Viewer({ photo, small, onPrev, onNext, onClose, children
     const now = performance.now();
     if (z.s === 1 && st.z.s === 1) {
       const fast = now - st.t < 300;
-      if (Math.abs(drag.x) > Math.max(70, Math.abs(drag.y)) || (fast && Math.abs(drag.x) > 30 && Math.abs(drag.x) > Math.abs(drag.y))) {
-        (drag.x < 0 ? onNext : onPrev)();
-        setDrag({ x: 0, y: 0 });
-        return;
+      if (axis.current === "x" && (Math.abs(drag.x) > 70 || (fast && Math.abs(drag.x) > 30))) {
+        const dir = drag.x < 0 ? 1 : -1;
+        if (dir > 0 ? hasNext : hasPrev) { slide(dir); return; }
       }
-      if (Math.abs(drag.y) > 110 || (fast && Math.abs(drag.y) > 50)) { onClose(); return; }
+      if (axis.current === "y" && (Math.abs(drag.y) > 110 || (fast && Math.abs(drag.y) > 50))) { onClose(); return; }
     }
     setSettling(true);
     setDrag({ x: 0, y: 0 });
@@ -106,7 +124,7 @@ export default function Viewer({ photo, small, onPrev, onNext, onClose, children
     setZ(zoomAt(z.s * Math.exp(-e.deltaY * 0.0022), { x: e.clientX, y: e.clientY }));
   };
 
-  const away = z.s === 1 ? Math.min(1, Math.abs(drag.y) / 300) : 0;
+  const away = z.s === 1 && drag.y ? Math.min(1, Math.abs(drag.y) / 300) : 0;
   const t = `translate(${z.x + drag.x}px, ${z.y + drag.y}px) scale(${z.s * (1 - away * 0.25)})`;
   const img = { position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "contain", pointerEvents: "none", userSelect: "none" } as const;
 

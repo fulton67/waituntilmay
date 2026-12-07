@@ -135,7 +135,7 @@ export default function OxyWip() {
       </div>
 
       {current && (
-        <Viewer photo={current} small={thumb(current.i)} onClose={() => setOpen(null)}
+        <Viewer photo={current} small={thumb(current.i)} onClose={() => setOpen(null)} hasPrev={open! > 0} hasNext={open! < shown.length - 1}
           onPrev={() => setOpen(Math.max(0, open! - 1))} onNext={() => setOpen(Math.min(shown.length - 1, open! + 1))}>
           <button style={pill} onClick={() => setOpen(Math.max(0, open! - 1))}>←</button>
           {me && <button style={mine.has(current.i) ? on : pill} onClick={() => toggle(current.i)}><Star id={current.i} lit={mine.has(current.i)} size={22} /> {mine.has(current.i) ? "starred" : "star"}</button>}
