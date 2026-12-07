@@ -50,7 +50,8 @@ def boxes_for(clip, sf, cache={}):
 
 def main():
     allok = True
-    for reel in sys.argv[1:]:
+    video = next((x.split("=", 1)[1] for x in sys.argv[1:] if x.startswith("--video=")), None)
+    for reel in [x for x in sys.argv[1:] if not x.startswith("--")]:
         tl = json.loads((PUB / "fast" / reel / "timeline.json").read_text(encoding="utf-8"))
         J = tl["jan07"]; geo = J["geo"]
         R = {}
@@ -79,7 +80,7 @@ def main():
                     for fx, fy, fw, fh in bx:
                         if not (98 > fx + fw or 98 + 884 < fx or w["top"] > fy + fh or w["top"] + w["h"] < fy):
                             hits.append((w["id"], f)); break
-            if w["kind"] == "tracked_full":
+            if w["kind"] == "tracked_full" and w.get("head_xy"):
                 F = json.loads((PUB / J["faces"][w["face"]]).read_text())
                 rects = [(w["head_xy"][0], w["head_xy"][1], 520, 190)]
                 if w.get("loupe"):
@@ -108,14 +109,14 @@ def main():
             if (ons, offs) != (1, 1) or None in seq:
                 tog.append((m["type"], m["s"], ons, offs))
         for w in J.get("panels", []):
-            if w["kind"] != "tracked_full":
+            if w["kind"] not in ("tracked_full", "clipmark"):
                 continue
             Fc = faces[w["face"]]
             for m in w["marks"]:
                 seq = [Fc["pts"][round(w["from"] * 24 + (f - w["s"]) * w["rate"])] for f in range(m["s"], m["out"] + 13)]
                 if None in seq:
                     tog.append((w["id"], m["type"], sum(1 for a_, b_ in zip(seq, seq[1:]) if (a_ is None) != (b_ is None))))
-        R["toggles"] = {"pass": not tog, "bad": tog, "n_marks": len(J["marks"]) + sum(len(w.get("marks", [])) for w in J.get("panels", []) if w["kind"] == "tracked_full"),
+        R["toggles"] = {"pass": not tog, "bad": tog, "n_marks": len(J["marks"]) + sum(len(w.get("marks", [])) for w in J.get("panels", []) if w["kind"] in ("tracked_full", "clipmark")),
                         "note": "still marks (stillmark / stillpair) cannot toggle: one still, one on, one off"}
         # one at a time
         sl = sorted([(s["start"], s["end"], s["id"]) for s in tl["slots"] if s["kind"] in ("title", "chapter", "window")])
@@ -143,10 +144,54 @@ def main():
                         frz.append((w["id"], c["src"], round(c["from"] + span, 2), dur(c["src"])))
         for w in J.get("panels", []):
             span = (w["out"] + 16 - w["s"]) / FPS
-            for c in ([w["clip"]] if w["kind"] == "split_inject" else []) + ([{"src": w["src"], "from": w["from"], "rate": w["rate"]}] if w["kind"] == "tracked_full" else []):
+            for c in ([w["clip"]] if w["kind"] == "split_inject" else []) + ([{"src": w["src"], "from": w["from"], "rate": w["rate"]}] if w["kind"] in ("tracked_full", "clipmark") else []):
                 if c["from"] + span * c.get("rate", 1) > dur(c["src"]):
                     frz.append((w["id"], c["src"], round(c["from"] + span, 2), dur(c["src"])))
         R["no_freeze"] = {"pass": not frz, "late": frz}
+        # pane edges (r2, Naim: a black vertical line at the right edge of the plan still = the crop ran past the 1080 px source and
+        # the pane's black background showed). a) geometry: every still / clip pane's crop, after the same clamp as t2.tsx / Window.tsx,
+        # stays inside its 1080 x 1920 source; b) pixels, when --video=<preview.mp4> is given: at each panel's middle frame, the 3 px
+        # columns just inside every pane's left / right edge (and the frame's outer columns for full-frame panels) hold no near-black
+        # strip (> 30 % of the column's pixels with max channel < 8: the black pane background, not dark content)
+        edge, panes = [], []
+        for w in J.get("panels", []):
+            if "top" not in w:
+                panes.append((w["id"], (w["s"] + w["out"]) // 2, [(0, 0, 1080, 1920)], w["kind"] == "tracked_full"))
+                continue
+            x0, y0, W_, H_ = 98 + 14, w["top"] + 112, 884 - 28, w["h"] - 112 - 14
+            if w["kind"] in ("stillmark", "clipmark"):
+                specs, boxes = [(w["still"] if w["kind"] == "stillmark" else {"c": w["c"], "zoom": w["zoom"]}, W_)], [(x0, y0, W_, H_)]
+            elif w["kind"] == "split_inject":
+                cw = round(H_ * 9 / 16)   # t2.tsx: the clip whole in a 9:16 slot, the render contained beside it (cream, never black)
+                specs, boxes = [({"c": w["clip"]["c"], "zoom": w["clip"]["zoom"]}, cw)], [(x0, y0, cw, H_), (x0 + cw + 12, y0, W_ - cw - 12, H_)]
+            else:
+                pw = (W_ - 12) / 2
+                boxes = [(x0, y0, pw, H_), (x0 + pw + 12, y0, pw, H_)]
+                specs = [(w["a"], pw), (w["b"], pw)] if w["kind"] == "stillpair" else [({"c": w["clip"]["c"], "zoom": w["clip"]["zoom"]}, pw)]
+            for st, pw_ in specs:
+                k0 = st["zoom"] * pw_ / 1080 * 0.99
+                hx, hy = pw_ / 2 / k0, H_ / 2 / k0
+                cx = min(max(st["c"][0], hx), 1080 - hx); cy = min(max(st["c"][1], hy), 1920 - hy)
+                if cx - hx < -0.5 or cx + hx > 1080.5 or cy - hy < -0.5 or cy + hy > 1920.5:
+                    edge.append((w["id"], "crop outside source", round(cx - hx), round(cx + hx)))
+            panes.append((w["id"], (w["s"] + w["out"]) // 2, boxes, False))
+        px = None
+        if video:
+            px = []
+            for pid, f, boxes, full in panes:
+                raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{f / FPS + 0.001:.3f}", "-i", video, "-frames:v", "1", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
+                                     capture_output=True).stdout
+                im = np.frombuffer(raw, np.uint8).reshape(1920, 1080, 3)
+                for bx, by, bw, bh in boxes:
+                    ya, yb = int(by + 26), int(by + bh - 26)  # past the 18 px rounded corners
+                    for side, xs in (("left", range(int(bx) + 1, int(bx) + 4)), ("right", range(int(bx + bw) - 4, int(bx + bw) - 1))):
+                        col = im[ya:yb, list(xs)].max(2)
+                        frac = float((col < 8).mean())  # pane background is 0-4 after encoding; dark hair on the edge stays >= 9
+                        px.append(round(frac, 3))
+                        if frac > 0.30:
+                            edge.append((pid, f, side, round(frac, 2)))
+        R["pane_edges"] = {"pass": not edge, "bad": edge, "panes": len(panes), "pixel_checked": video is not None,
+                           "max_black_frac": max(px) if px else None}
         # cuts in measured silence (every talk clip the reel cuts: a merged reel has two)
         talks = sorted({p.get("clip", tl["clip"]) for p in tl["pieces"] if not p.get("muted") and p.get("clip", tl["clip"]).endswith("/talk.mp4")})
         loud, words = [], []
