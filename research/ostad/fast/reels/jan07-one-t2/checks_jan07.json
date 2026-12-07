@@ -1,0 +1,35 @@
+{
+ "faces_clear": {
+  "pass": true,
+  "overlaps": [],
+  "n": 0,
+  "untracked_frames": 0
+ },
+ "toggles": {
+  "pass": true,
+  "bad": [],
+  "n_marks": 3,
+  "note": "still marks (stillmark / stillpair) cannot toggle: one still, one on, one off"
+ },
+ "one_at_a_time": {
+  "pass": true,
+  "overlaps": []
+ },
+ "hold_min": {
+  "pass": true,
+  "short": []
+ },
+ "no_freeze": {
+  "pass": true,
+  "late": []
+ },
+ "cuts_quiet": {
+  "pass": true,
+  "loud_edges": []
+ },
+ "no_name": {
+  "pass": true,
+  "n_found": 0,
+  "note": "candidate proper nouns from the local transcript, checked against every timeline string (never printed)"
+ }
+}

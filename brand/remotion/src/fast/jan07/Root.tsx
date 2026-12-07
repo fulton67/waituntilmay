@@ -15,6 +15,7 @@ export const Jan07Root: React.FC = () => (
   <>
     <Composition id="Jan07PlanT1" component={Jan07Reel} width={1080} height={1920} fps={24} durationInFrames={240} defaultProps={{ reel: "jan07-plan-t1" } as J7Props} calculateMetadata={meta} />
     <Composition id="Jan07OneT1" component={Jan07Reel} width={1080} height={1920} fps={24} durationInFrames={240} defaultProps={{ reel: "jan07-one-t1" } as J7Props} calculateMetadata={meta} />
+    <Composition id="Jan07OneT2" component={Jan07Reel} width={1080} height={1920} fps={24} durationInFrames={240} defaultProps={{ reel: "jan07-one-t2" } as J7Props} calculateMetadata={meta} />
     <Composition id="Jan07AfterT1" component={Jan07Reel} width={1080} height={1920} fps={24} durationInFrames={240} defaultProps={{ reel: "jan07-after-t1" } as J7Props} calculateMetadata={meta} />
   </>
 );
