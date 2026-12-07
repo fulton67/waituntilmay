@@ -2,6 +2,7 @@
 
 import { DragEvent, PointerEvent, useCallback, useEffect, useRef, useState } from "react";
 import { upload } from "@vercel/blob/client";
+import Link from "next/link";
 
 type Size = "sm" | "md" | "lg";
 type Item = { l: string; s: string; w: number; h: number; z?: Size; b?: string };
@@ -139,6 +140,7 @@ export default function LilybeeAdmin() {
         <span style={{ ...pill, cursor: "default" }}>lily buck</span>
         <button style={{ ...pill, opacity: past.length ? 1 : 0.4 }} disabled={!past.length} onClick={undo}>undo</button>
         <a href="/" target="_blank" style={{ ...pill, textDecoration: "none" }}>view site</a>
+        <Link href="/lilybee/admin/oxy" style={{ ...pill, textDecoration: "none" }}>work in progress for oxy</Link>
         <span style={{ ...pill, marginLeft: "auto", cursor: "default", background: status === "all saved" ? "rgba(219,219,219,.7)" : "rgba(108,108,108,.7)", color: status === "all saved" ? "#373737" : "#F8F8F8" }}>{status}</span>
       </header>
       <p style={{ fontSize: 11, opacity: 0.55, marginTop: 0, lineHeight: 1.4 }}>
