@@ -75,7 +75,6 @@ def main():
     j3a, j3b = M["J3A"], M["J3B"]
     ins = lambda pt, d=26: [pt[0] - d, pt[1]]                     # just inside the skin line
     j3_path = [ins(j3a[i]) for i in (4, 9, 14, 19, 24)]           # radix -> along the bridge (the dip) -> supratip
-    v1 = {"nick": [560, 725], "needle": [[290, 830], [562, 733]], "cannula": [[250, 870], [590, 755]], "bend": [600, 700]}  # read on the full-size renders
 
     still = lambda key, c, zoom, marks, label=None: {"src": M["stills"][key]["src"], "idx": M["stills"][key]["idx"], "pts": M["stills"][key]["pts"],
                                                      "c": c, "zoom": zoom, "marks": marks, **({"label": label} if label else {})}
@@ -84,42 +83,51 @@ def main():
     s1 = next(p(i) for i in range(29, 48) if p(i) >= title_end + 8)
     panels = []
     s2 = p(84)
-    panels.append({"id": "plan", "kind": "stillmark", "s": s1, "out": s2 - 10, "top": gp["top"], "h": gp["h"],
-                   "caps": "What she wants · temples", "title": "The plan on her own face", "line": "Needle entry, then filler where it's hollow", "line_at": p(45),
-                   "still": still("her_320", [836, 700], 2.05, [
-                       {"type": "temple", "s": s1 + 6, "out": s2 - 16, "entry": p(45), "beads": [p(46), p(47), p(47) + 8]},
-                       {"type": "widths", "s": p(56), "out": s2 - 16}])})
+    # r2 (Naim: the plan "can't be a still frame"): the pre-procedure consult clip IMG_1730 (she faces camera, both temples clear,
+    # no hands on her face, tracked on all 197 f), punched in with her whole head in the pane; the window closes before the clip ends
+    F30 = json.loads((PUB / "assets/jan07/t2/face_IMG_1730.json").read_text())
+    if any(P is None or P[F30["idx"].index(4)][0] < 540 for P in F30["pts"]):
+        raise SystemExit("IMG_1730 track: a frame without her face (or on his)")
+    p_out = min(s2 - 10, s1 + int(F30["n"]) - 16 - 6)
+    panels.append({"id": "plan", "kind": "clipmark", "s": s1, "out": p_out, "top": gp["top"], "h": gp["h"],
+                   "caps": "What she wants · temples", "title": "The plan on her own face",
+                   "src": A + "IMG_1730.mp4", "from": 0.0, "rate": 1.0, "face": A + "IMG_1730.mp4", "c": [760, 700], "zoom": 1.83,
+                   "marks": [{"type": "temple", "s": s1 + 6, "out": p_out - 8, "entry": p(45), "beads": [p(46), p(47), p(47) + 8]},
+                             {"type": "widths", "s": p(56), "out": p_out - 8}]})
     s3 = p(132)
     panels.append({"id": "temple", "kind": "inject_full", "s": s2, "out": s3 - 10, "caps": "Temporal atrophy", "title": "Volume lost leaves a hollow",
-                   "line": "Filler placed deep lifts the skin level", "line_at": p(95),
                    "inj": {"a": FL + "J1A.jpg", "b": FL + "J1B.jpg", "size": [1600, 1195], "lineA": j1a, "lineB": j1b, "line_at": s2 + 10,
                            "path": j1_path, "path_at": p(87), "beads": [{"t": t, "at": p(88) + 6 * i} for i, t in enumerate((0.62, 0.78, 0.94))],
                            "morph": p(95), "labels": [{"text": "Hollow", "at": s2 + 14, "p": [xd, yd - 40], "out": p(95)},
                                                       {"text": "Level", "at": p(95) + 10, "p": [xd, yd - 70]}]}})
     s4 = p(155)
-    loupe = flora_clip("J2", s3 + 12)
     panels.append({"id": "fold", "kind": "tracked_full", "s": s3, "out": s4 - 10, "src": A + "IMG_1736.mp4", "from": 13.5, "rate": 1.0,
-                   "face": "fast/assets/jan07/IMG_1736.mp4", "head_xy": [98, 250],
+                   "face": "fast/assets/jan07/IMG_1736.mp4",   # r2: no head chip, no loupe (Naim: the two small boxes repeated the clip)
                    "caps": "Laugh lines = nasolabial folds", "title": "Filler threaded under the fold",
-                   "marks": [{"type": "fold", "side": "R", "s": s3 + 8, "out": s4 - 18, "beads": [s3 + 20 + 12 * i for i in range(4)]}],
-                   "loupe": {"dir": loupe["dir"], "n": loupe["n"], "pm": loupe["pm"], "go": loupe["go"], "x": 640, "y": 250, "w": 342, "h": 205, "label": "Under the fold"}})
+                   "marks": [{"type": "fold", "side": "R", "s": s3 + 8, "out": s4 - 18, "beads": [s3 + 20 + 12 * i for i in range(4)]}]})
     panels.append({"id": "nose", "kind": "split_inject", "s": s4, "out": chap_s - 10, "top": gp["top"], "h": gp["h"],
-                   "caps": "Nose · bridge", "title": "Filler laid along the bridge", "line": "The dip fills, the profile straightens", "line_at": p(175),
-                   "clip": clip("IMG_1738", 1.0, 600, 800, 1.5),
-                   "inj": {"a": FL + "J3A.jpg", "b": FL + "J3B.jpg", "size": [1600, 1195], "lineA": j3a, "lineB": j3b, "line_at": s4 + 10, "fit": 1.35,
+                   "caps": "Nose · bridge", "title": "Filler laid along the bridge",
+                   "clip": clip("IMG_1738", 1.0, 540, 960, 1.03),   # r2: the whole 9:16 frame in a 9:16 slot (t2.tsx); 3 % over-fit so the drift never shows an edge
+                   "inj": {"a": FL + "J3A.jpg", "b": FL + "J3B.jpg", "size": [1600, 1195], "lineA": j3a, "lineB": j3b, "line_at": s4 + 10,
                            "path": j3_path, "path_at": p(169), "beads": [{"t": t, "at": p(170) + 7 * i} for i, t in enumerate((0.2, 0.42, 0.64, 0.86))],
                            "morph": p(175), "labels": []}})
     s5 = q(46)
+
+    def head_fit(key, pw=(884 - 28 - 12) / 2, ph=ga["h"] - 112 - 14):
+        """r2 (Naim: "looks cropped"): the zoom and centre that put her WHOLE head (landmark box + hair / chin margin) in the slot"""
+        P = M["stills"][key]["pts"]; xs = [q_[0] for q_ in P]; ys = [q_[1] for q_ in P]
+        fh = max(ys) - min(ys); need_h = fh * 1.75; need_w = (max(xs) - min(xs)) * 1.5
+        k = min(ph / need_h, pw / need_w)
+        cy = (min(ys) + max(ys)) / 2 - fh * 0.08
+        return [round((min(xs) + max(xs)) / 2), round(cy)], round(k * 1080 / pw, 3)
+    ca, za = head_fit("her_320"); cb, zb = head_fit("her_330")
     panels.append({"id": "compare", "kind": "stillpair", "s": s5, "out": q(64) - 4, "top": ga["top"], "h": ga["h"],
                    "caps": "Same light, same angle", "title": "3:20 PM vs 3:30 PM",
-                   "a": still("her_320", [836, 735], 3.0, [{"type": "temple", "s": s5 + 10, "out": q(64) - 10}], "3:20 PM · before"),
-                   "b": still("her_330", [896, 905], 3.0, [{"type": "temple", "s": s5 + 20, "out": q(64) - 10, "entry": s5 + 30,
+                   "a": still("her_320", ca, za, [{"type": "temple", "s": s5 + 10, "out": q(64) - 10}], "3:20 PM · before"),
+                   "b": still("her_330", cb, zb, [{"type": "temple", "s": s5 + 20, "out": q(64) - 10, "entry": s5 + 30,
                                                             "beads": [s5 + 36, s5 + 41, s5 + 46]}], "3:30 PM · right after")})
-    s6 = q(102)
-    swap = max(q(109), s6 + 40)
-    panels.append({"id": "bruise", "kind": "vessel_full", "s": s6, "out": swap + 66, "caps": "Why no bruising", "title": "A blunt cannula, not a sharp needle",
-                   "a": FL + "V1A.jpg", "b": FL + "V1B.jpg", "size": [1600, 1195], "needle": v1["needle"], "nick": v1["nick"], "cannula": v1["cannula"],
-                   "bend": v1["bend"], "swap": swap, "la": "A needle can nick a vessel", "lb": "The cannula pushes it aside"})
+    # r2: the needle-vs-cannula takeover is gone (Naim: he doesn't talk about the cannula in this cut); "no bruising" stays on his
+    # live footage and the caption
 
     # live marks (part 2 only: the track there is unbroken)
     marks = [
@@ -189,10 +197,10 @@ def main():
           "slots": sorted(slots, key=lambda s: s["start"]),
           "jan07": {"face": "fast/jan07-plan/face_v3.json",
                     "faces": {"fast/jan07-plan/talk.mp4": "fast/jan07-plan/face_v3.json", "fast/jan07-after/talk.mp4": "fast/jan07-after/face_v3.json",
-                              "fast/assets/jan07/IMG_1736.mp4": T2 + "face_IMG_1736.json"},
+                              "fast/assets/jan07/IMG_1736.mp4": T2 + "face_IMG_1736.json", A + "IMG_1730.mp4": T2 + "face_IMG_1730.json"},
                     "stroke": STROKE, "geo": gp, "windows": [], "marks": marks, "panels": panels, "ink": ink},
           "notes": ["round 3 (T2): T1's cut; part-1 markup on a still of her face, injection animations over J1 / J3, one family per beat",
-                    "V1 points (needle tail / nick, cannula tail / tip, vessel bend) read by eye on the full-size renders (colour detection hit the vessel)"]}
+                    "r2: no sand sub-lines; plan on moving IMG_1730 with tracked marks; media-sized pair slots; fold without the small boxes; no cannula takeover"]}
     d = PUB / "jan07-one-t2"; d.mkdir(parents=True, exist_ok=True)
     (d / "timeline.json").write_text(json.dumps(tl, indent=1, ensure_ascii=False), encoding="utf-8")
     rec = ROOT / "research/ostad/fast/reels/jan07-one-t2"; rec.mkdir(parents=True, exist_ok=True)
