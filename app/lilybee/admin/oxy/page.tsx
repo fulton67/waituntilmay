@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import Viewer from "./Viewer";
+import { useGridZoom } from "./useGridZoom";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 type Photo = { i: string; l: string; w: number; h: number };
@@ -33,6 +34,11 @@ export default function OxyWip() {
   const [open, setOpen] = useState<number | null>(null);
   const [status, setStatus] = useState("loading…");
   const saveTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const grid = useRef<HTMLDivElement>(null);
+  const paused = useRef(false);
+  const [tileW, setTileW] = useState(160);
+  const zoom = useGridZoom(grid, paused, setTileW);
+  useEffect(() => { paused.current = open !== null; }, [open]);
 
   const load = useCallback(() => fetch("/api/lilybee/admin/oxy", { cache: "no-store" }).then((r) => r.json()), []);
 
@@ -89,10 +95,12 @@ export default function OxyWip() {
 
   return (
     <main style={{ background: "#FAF9F6", color: ink, minHeight: "100vh", padding: "0 20px 80px", font: "13px/1.35 system-ui, sans-serif" }}>
-      <style>{`.oxy-grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px}@media(max-width:700px){.oxy-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}.oxy-tile{position:relative;aspect-ratio:1;background:#EFEDE7;overflow:hidden;cursor:zoom-in}.oxy-tile img{width:100%;height:100%;object-fit:cover;display:block}.oxy-star{position:absolute;top:2px;right:2px;border:0;background:none;cursor:pointer;padding:2px;line-height:0}.holo{display:inline-block;background-repeat:no-repeat;background-position:0 0;vertical-align:middle;filter:grayscale(1) brightness(1.6) drop-shadow(0 0 2px rgba(0,0,0,.45));opacity:.55;transition:opacity .2s}.oxy-star:hover .holo{opacity:.9}.holo.lit{filter:drop-shadow(0 1px 2px rgba(0,0,0,.35));opacity:1;animation:holo-drop .55s cubic-bezier(.3,1.5,.6,1) both,holo-turn 1.1s steps(16) infinite}@keyframes holo-turn{to{background-position-x:var(--w)}}@keyframes holo-drop{from{transform:translateY(-60px) rotate(-90deg)}to{transform:none}}.oxy-who{position:absolute;left:4px;bottom:4px;right:4px;font-size:10px;color:#fff;text-shadow:0 0 3px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}`}</style>
+      <style>{`.oxy-grid{--cols:10;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:6px;touch-action:pan-y;transform-origin:0 0}@media(max-width:700px){.oxy-grid{--cols:4}}.oxy-grid.is-zooming{will-change:transform}.oxy-grid.is-zooming .oxy-tile,.oxy-grid.is-flipping .oxy-tile{pointer-events:none}.oxy-grid.is-flipping .oxy-tile{will-change:transform}.oxy-grid.is-dense .oxy-who{display:none}.oxy-grid.is-dense .oxy-star{transform:scale(.6);transform-origin:100% 0}html.oxy-pinch-lock,html.oxy-pinch-lock body{touch-action:none!important;overscroll-behavior:none}.oxy-tile{position:relative;aspect-ratio:1;background:#EFEDE7;overflow:hidden;cursor:zoom-in}.oxy-tile img{width:100%;height:100%;object-fit:cover;display:block}.oxy-star{position:absolute;top:2px;right:2px;border:0;background:none;cursor:pointer;padding:2px;line-height:0}.holo{display:inline-block;background-repeat:no-repeat;background-position:0 0;vertical-align:middle;filter:grayscale(1) brightness(1.6) drop-shadow(0 0 2px rgba(0,0,0,.45));opacity:.55;transition:opacity .2s}.oxy-star:hover .holo{opacity:.9}.holo.lit{filter:drop-shadow(0 1px 2px rgba(0,0,0,.35));opacity:1;animation:holo-drop .55s cubic-bezier(.3,1.5,.6,1) both,holo-turn 1.1s steps(16) infinite}@keyframes holo-turn{to{background-position-x:var(--w)}}@keyframes holo-drop{from{transform:translateY(-60px) rotate(-90deg)}to{transform:none}}.oxy-who{position:absolute;left:4px;bottom:4px;right:4px;font-size:10px;color:#fff;text-shadow:0 0 3px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}`}</style>
       <header style={{ display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center", position: "sticky", top: 0, padding: "28px 0 16px", zIndex: 3, background: "linear-gradient(#FAF9F6 75%, rgba(250,249,246,0))" }}>
         <Link href="/lilybee/admin" style={{ ...pill, textDecoration: "none" }}>← photos</Link>
         <h1 style={{ fontSize: 15, fontWeight: 500, margin: "0 10px" }}>work in progress for oxy</h1>
+        <button aria-label="smaller" title="pinch or ctrl+scroll to zoom" style={pill} onClick={() => zoom.current.step(-1)}>−</button>
+        <button aria-label="bigger" title="pinch or ctrl+scroll to zoom" style={pill} onClick={() => zoom.current.step(1)}>+</button>
         <button style={view === "all" ? on : pill} onClick={() => setView("all")}>all {photos.length}</button>
         {me && <button style={view === "mine" ? on : pill} onClick={() => setView("mine")}>my stars {mine.size}</button>}
         <button style={view === "anyone" ? on : pill} onClick={() => setView("anyone")}>everyone&apos;s stars {who.size}</button>
@@ -112,12 +120,13 @@ export default function OxyWip() {
 
       {!status && !shown.length && <p style={{ opacity: 0.4 }}>No stars here yet.</p>}
 
-      <div className="oxy-grid">
+      <div className="oxy-grid" ref={grid}>
         {shown.map((p, n) => {
           const names = who.get(p.i);
           return (
             <div key={p.i} className="oxy-tile" onClick={() => setOpen(n)}>
-              <img src={thumb(p.i)} alt="" loading={n < 60 ? "eager" : "lazy"} decoding="async" width={240} height={240} />
+              {/* Zoomed in past the small copy's 480px, the browser switches to the full original so tiles never go soft. */}
+              <img src={thumb(p.i)} srcSet={p.w > 480 ? `${thumb(p.i)} 480w, ${p.l} ${p.w}w` : undefined} sizes={`${tileW}px`} referrerPolicy="no-referrer" alt="" loading={n < 60 ? "eager" : "lazy"} decoding="async" width={240} height={240} />
               {me && <button className="oxy-star" aria-label="star" onClick={(e) => { e.stopPropagation(); toggle(p.i); }}><Star id={p.i} lit={mine.has(p.i)} /></button>}
               {names && <span className="oxy-who">★ {names.join(", ")}</span>}
             </div>
