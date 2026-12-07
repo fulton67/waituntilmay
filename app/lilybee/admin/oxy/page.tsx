@@ -11,6 +11,17 @@ const line = "#E0DED8";
 const pill = { border: `1px solid ${line}`, background: "transparent", color: ink, padding: "6px 12px", font: "inherit", fontSize: 12, cursor: "pointer", borderRadius: 999 } as const;
 const on = { ...pill, background: ink, color: "#FAF9F6", borderColor: ink } as const;
 const thumb = (id: string) => `/lilybee/oxy/${id}.webp`;
+// The same Blender foil stars that fall on the front page: each strip is 16 frames of one star turning over.
+const strip = (id: string) => `url(/lilybee/assets/stars/holo-${parseInt(id, 10) % 6}.webp)`;
+
+function Star({ id, lit, size = 30 }: { id: string; lit: boolean; size?: number }) {
+  return (
+    <span
+      className={lit ? "holo lit" : "holo"}
+      style={{ width: size, height: size, backgroundImage: strip(id), backgroundSize: `${size * 16}px ${size}px`, ["--w" as string]: `${-size * 16}px` }}
+    />
+  );
+}
 
 export default function OxyWip() {
   const [photos, setPhotos] = useState<Photo[]>([]);
@@ -77,7 +88,7 @@ export default function OxyWip() {
 
   return (
     <main style={{ background: "#FAF9F6", color: ink, minHeight: "100vh", padding: "0 20px 80px", font: "13px/1.35 system-ui, sans-serif" }}>
-      <style>{`.oxy-grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px}@media(max-width:700px){.oxy-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}.oxy-tile{position:relative;aspect-ratio:1;background:#EFEDE7;overflow:hidden;cursor:zoom-in}.oxy-tile img{width:100%;height:100%;object-fit:cover;display:block}.oxy-star{position:absolute;top:4px;right:4px;width:28px;height:28px;border-radius:999px;border:0;background:rgba(250,249,246,.85);font-size:15px;line-height:28px;cursor:pointer;padding:0}.oxy-who{position:absolute;left:4px;bottom:4px;right:4px;font-size:10px;color:#fff;text-shadow:0 0 3px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}`}</style>
+      <style>{`.oxy-grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px}@media(max-width:700px){.oxy-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}.oxy-tile{position:relative;aspect-ratio:1;background:#EFEDE7;overflow:hidden;cursor:zoom-in}.oxy-tile img{width:100%;height:100%;object-fit:cover;display:block}.oxy-star{position:absolute;top:2px;right:2px;border:0;background:none;cursor:pointer;padding:2px;line-height:0}.holo{display:inline-block;background-repeat:no-repeat;background-position:0 0;vertical-align:middle;filter:grayscale(1) brightness(1.6) drop-shadow(0 0 2px rgba(0,0,0,.45));opacity:.55;transition:opacity .2s}.oxy-star:hover .holo{opacity:.9}.holo.lit{filter:drop-shadow(0 1px 2px rgba(0,0,0,.35));opacity:1;animation:holo-drop .55s cubic-bezier(.3,1.5,.6,1) both,holo-turn 1.1s steps(16) infinite}@keyframes holo-turn{to{background-position-x:var(--w)}}@keyframes holo-drop{from{transform:translateY(-60px) rotate(-90deg)}to{transform:none}}.oxy-who{position:absolute;left:4px;bottom:4px;right:4px;font-size:10px;color:#fff;text-shadow:0 0 3px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}`}</style>
       <header style={{ display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center", position: "sticky", top: 0, padding: "28px 0 16px", zIndex: 3, background: "linear-gradient(#FAF9F6 75%, rgba(250,249,246,0))" }}>
         <Link href="/lilybee/admin" style={{ ...pill, textDecoration: "none" }}>← photos</Link>
         <h1 style={{ fontSize: 15, fontWeight: 500, margin: "0 10px" }}>work in progress for oxy</h1>
@@ -107,7 +118,7 @@ export default function OxyWip() {
           return (
             <div key={p.i} className="oxy-tile" onClick={() => setOpen(n)}>
               <img src={thumb(p.i)} alt="" loading={n < 60 ? "eager" : "lazy"} decoding="async" width={240} height={240} />
-              {me && <button className="oxy-star" aria-label="star" onClick={(e) => { e.stopPropagation(); toggle(p.i); }}>{mine.has(p.i) ? "★" : "☆"}</button>}
+              {me && <button className="oxy-star" aria-label="star" onClick={(e) => { e.stopPropagation(); toggle(p.i); }}><Star id={p.i} lit={mine.has(p.i)} /></button>}
               {names && <span className="oxy-who">★ {names.join(", ")}</span>}
             </div>
           );
@@ -123,7 +134,7 @@ export default function OxyWip() {
           </div>
           <div style={{ display: "flex", gap: 6, alignItems: "center" }} onClick={(e) => e.stopPropagation()}>
             <button style={pill} onClick={() => setOpen(Math.max(0, open! - 1))}>←</button>
-            {me && <button style={mine.has(current.i) ? on : pill} onClick={() => toggle(current.i)}>{mine.has(current.i) ? "★ starred" : "☆ star"}</button>}
+            {me && <button style={mine.has(current.i) ? on : pill} onClick={() => toggle(current.i)}><Star id={current.i} lit={mine.has(current.i)} size={22} /> {mine.has(current.i) ? "starred" : "star"}</button>}
             <button style={pill} onClick={() => setOpen(Math.min(shown.length - 1, open! + 1))}>→</button>
             <span style={{ opacity: 0.45, fontSize: 12, marginLeft: 8 }}>{open! + 1} / {shown.length}{who.get(current.i) ? ` · ★ ${who.get(current.i)!.join(", ")}` : ""}</span>
           </div>
