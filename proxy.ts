@@ -25,14 +25,26 @@ function lunchBells(req: NextRequest) {
 
 const LILYBEE_HOST = /^(www\.)?lilybee\.site$/;
 
+// Link previews (iMessage, WhatsApp, Slack…) can't log in, so they get just the title and collage, never the photos.
+const PREVIEW_BOT = /facebookexternalhit|facebot|twitterbot|slackbot|discordbot|whatsapp|telegrambot|linkedinbot|applebot|pinterest|redditbot|skypeuripreview|embedly|iframely|google-pagerenderer/i;
+const SHARE_CARDS: Record<string, { title: string; image: string }> = {
+  "/lilybee/admin/oxy": { title: "work in progress for oxy", image: "https://lilybee.site/lilybee/assets/og-oxy.jpg" },
+};
+function shareCard({ title, image }: { title: string; image: string }, href: string) {
+  const html = `<!doctype html><html><head><meta charset="utf-8"><title>${title}</title><meta property="og:title" content="${title}"><meta property="og:site_name" content="Lily Buck"><meta property="og:type" content="website"><meta property="og:url" content="${href.replace(/"/g, "")}"><meta property="og:image" content="${image}"><meta property="og:image:width" content="2400"><meta property="og:image:height" content="1260"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${image}"><link rel="apple-touch-icon" href="/lilybee/assets/apple-touch-icon.png"><link rel="icon" href="/lilybee/assets/favicon.png"></head><body></body></html>`;
+  return new NextResponse(html, { headers: { "content-type": "text/html; charset=utf-8" } });
+}
+
 // The portfolio is public; only the photo editor and its API sit behind the admin password.
 async function lilybeeAdmin(req: NextRequest) {
   const expected = await tokenFor("admin");
   if (expected && req.cookies.get(ADMIN_COOKIE)?.value === expected) return NextResponse.next();
   if (req.nextUrl.pathname.startsWith("/api/")) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  const share = SHARE_CARDS[req.nextUrl.pathname.replace(/\/$/, "")];
+  if (share && PREVIEW_BOT.test(req.headers.get("user-agent") ?? "")) return shareCard(share, req.nextUrl.href);
   const url = req.nextUrl.clone();
   url.pathname = "/lilybee/login";
-  url.search = "?admin=1";
+  url.search = `?admin=1&next=${encodeURIComponent(req.nextUrl.pathname)}`;
   return NextResponse.redirect(url);
 }
 

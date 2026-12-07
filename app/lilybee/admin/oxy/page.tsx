@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Viewer from "./Viewer";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 type Photo = { i: string; l: string; w: number; h: number };
@@ -103,10 +104,9 @@ export default function OxyWip() {
 
       {!me && (
         <form onSubmit={(e) => { e.preventDefault(); const n = draft.trim().slice(0, 32); if (!n) return; localStorage.setItem("oxy-name", n); setMe(n); }}
-          style={{ display: "flex", gap: 6, alignItems: "center", margin: "4px 0 18px" }}>
-          <span style={{ opacity: 0.6 }}>your name, so everyone can see whose stars are whose:</span>
-          <input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="lily" style={{ ...pill, borderRadius: 4, fontSize: 16, cursor: "text" }} />
-          <button style={on}>start starring</button>
+          style={{ display: "flex", gap: 6, alignItems: "center", margin: "4px 0 18px", maxWidth: 420 }}>
+          <input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="your name, to star photos" aria-label="your name" style={{ ...pill, borderRadius: 999, fontSize: 16, cursor: "text", flex: 1, minWidth: 0, padding: "7px 14px" }} />
+          <button style={{ ...on, whiteSpace: "nowrap", flexShrink: 0 }}>start</button>
         </form>
       )}
 
@@ -126,19 +126,13 @@ export default function OxyWip() {
       </div>
 
       {current && (
-        <div onClick={() => setOpen(null)} style={{ position: "fixed", inset: 0, background: "rgba(250,249,246,.97)", zIndex: 10, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 14, padding: 24 }}>
-          {/* The small copy shows instantly; the original swaps in on top once it has loaded. */}
-          <div style={{ position: "relative", maxWidth: "min(92vw, 1100px)", maxHeight: "78vh", aspectRatio: `${current.w} / ${current.h}`, height: "78vh" }} onClick={(e) => e.stopPropagation()}>
-            <img src={thumb(current.i)} alt="" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "contain" }} />
-            <img key={current.l} src={current.l} alt="" referrerPolicy="no-referrer" onError={(e) => { e.currentTarget.style.display = "none"; }} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "contain" }} />
-          </div>
-          <div style={{ display: "flex", gap: 6, alignItems: "center" }} onClick={(e) => e.stopPropagation()}>
-            <button style={pill} onClick={() => setOpen(Math.max(0, open! - 1))}>←</button>
-            {me && <button style={mine.has(current.i) ? on : pill} onClick={() => toggle(current.i)}><Star id={current.i} lit={mine.has(current.i)} size={22} /> {mine.has(current.i) ? "starred" : "star"}</button>}
-            <button style={pill} onClick={() => setOpen(Math.min(shown.length - 1, open! + 1))}>→</button>
-            <span style={{ opacity: 0.45, fontSize: 12, marginLeft: 8 }}>{open! + 1} / {shown.length}{who.get(current.i) ? ` · ★ ${who.get(current.i)!.join(", ")}` : ""}</span>
-          </div>
-        </div>
+        <Viewer photo={current} small={thumb(current.i)} onClose={() => setOpen(null)}
+          onPrev={() => setOpen(Math.max(0, open! - 1))} onNext={() => setOpen(Math.min(shown.length - 1, open! + 1))}>
+          <button style={pill} onClick={() => setOpen(Math.max(0, open! - 1))}>←</button>
+          {me && <button style={mine.has(current.i) ? on : pill} onClick={() => toggle(current.i)}><Star id={current.i} lit={mine.has(current.i)} size={22} /> {mine.has(current.i) ? "starred" : "star"}</button>}
+          <button style={pill} onClick={() => setOpen(Math.min(shown.length - 1, open! + 1))}>→</button>
+          <span style={{ opacity: 0.45, fontSize: 12, margin: "0 6px" }}>{open! + 1} / {shown.length}{who.get(current.i) ? ` · ★ ${who.get(current.i)!.join(", ")}` : ""}</span>
+        </Viewer>
       )}
     </main>
   );

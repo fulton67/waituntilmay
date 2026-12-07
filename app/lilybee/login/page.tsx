@@ -23,7 +23,8 @@ export default function LilybeeLogin() {
       return;
     }
     const onOwnDomain = /lilybee\.site$/.test(location.hostname);
-    location.href = admin ? "/lilybee/admin" : onOwnDomain ? "/" : "/lilybee";
+    const next = new URLSearchParams(location.search).get("next") ?? "";
+    location.href = admin ? (/^\/lilybee\/admin(\/[a-z-]+)?$/.test(next) ? next : "/lilybee/admin") : onOwnDomain ? "/" : "/lilybee";
   }
 
   return (
