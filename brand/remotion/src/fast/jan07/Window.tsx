@@ -12,7 +12,7 @@ import { drift, sp } from "../spring";
 import { FONT, INK, MUTED, glass } from "../kit";
 
 const SAND = "#bf8662", UMBER = "#89644f", CREAM = "#f2efed";
-type ClipSpec = { src: string; from: number; c: [number, number]; zoom: number; rate?: number };
+export type ClipSpec = { src: string; from: number; c: [number, number]; zoom: number; rate?: number };
 export type Pane =
   | ({ kind: "clip" } & ClipSpec)
   | { kind: "video"; src: string; len_f: number }
@@ -28,7 +28,7 @@ const cl = (v: number) => Math.max(0, Math.min(1, v));
 const PAD = 14, HEAD = 112;
 
 /** words that build on settle from `s`, 3 f apart */
-const Build: React.FC<{ text: string; s: number; f: number; style: React.CSSProperties }> = ({ text, s, f, style }) => (
+export const Build: React.FC<{ text: string; s: number; f: number; style: React.CSSProperties }> = ({ text, s, f, style }) => (
   <div style={style}>{text.split(" ").map((w, i) => {
     const k = sp(f, s + 3 * i, "settle");
     return <span key={i} style={{ display: "inline-block", whiteSpace: "pre", opacity: cl(k), transform: `translateY(${(1 - k) * 12}px)` }}>{w + " "}</span>;
@@ -36,7 +36,7 @@ const Build: React.FC<{ text: string; s: number; f: number; style: React.CSSProp
 );
 
 /** footage punched into a pane: the source point c (1080x1920 px) at the pane centre, `zoom` x the pane-width fit */
-const ClipPane: React.FC<{ c: ClipSpec; w: number; h: number; s: number; out: number; f: number; seed: number }> = ({ c, w, h, s, out, f, seed }) => {
+export const ClipPane: React.FC<{ c: ClipSpec; w: number; h: number; s: number; out: number; f: number; seed: number }> = ({ c, w, h, s, out, f, seed }) => {
   const k = (c.zoom * w) / 1080 * (1 + 0.025 * cl(sp(f, s, "float")) + drift(f - s, 0.006, seed, 32));
   // the punch-in centre is clamped so the source always covers the pane (no black edge past the 1080 x 1920 frame)
   const hx = w / 2 / k, hy = h / 2 / k;

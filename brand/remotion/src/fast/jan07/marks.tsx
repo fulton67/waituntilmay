@@ -18,7 +18,8 @@ export const WHITE = "#ffffff", SAND = "#bf8662";
 export type Pt = [number, number];
 export type Face = { n: number; idx: number[]; pts: (Pt[] | null)[] };
 export type Piece = { id: string; in: number; out: number; at: number; rate?: number; muted?: boolean; clip?: string };
-export type Mark = { type: "temple" | "fold" | "nose" | "contour" | "widths" | "outline"; s: number; out: number; entry?: number; tip?: number; jaw?: number; cheek?: number; chin?: number };
+export type Mark = { type: "temple" | "fold" | "nose" | "contour" | "widths" | "outline"; s: number; out: number; entry?: number; tip?: number; jaw?: number; cheek?: number; chin?: number;
+  beads?: number[]; side?: "R" }; // T2: product beads (one frame each, where the filler sits); side R = the image-left side (her right)
 
 /** the piece shown at composition frame f: its clip and the source frame (as OffthreadVideo plays it), or null between pieces */
 export const srcAt = (f: number, pieces: Piece[], clip: string, fps = 24): { clip: string; sf: number } | null => {
@@ -69,6 +70,13 @@ const EntryX: React.FC<{ c: Pt; f: number; s: number; out: number; u: number }> 
   </g>;
 };
 
+/** a product deposit: a small white bead popping on snap at its frame (Jan 08 plan: beads along the last part of the path) */
+const Bead: React.FC<{ c: Pt; f: number; at: number; out: number; u: number }> = ({ c, f, at, out, u }) => {
+  const k = sp(f, at, "snap"), e = clamp01(sp(f, out, "snap"));
+  if (k <= 0 || e >= 1) return null;
+  return <circle cx={c[0]} cy={c[1]} r={Math.max(0, 3.4 * u * k)} fill={WHITE} style={{ opacity: clamp01(k) * (1 - e) }} />;
+};
+
 /** a dimension line with perpendicular end ticks, drawn out from its middle */
 const Dim: React.FC<{ a: Pt; b: Pt; f: number; s: number; out: number; u: number }> = ({ a, b, f, s, out, u }) => {
   const k = clamp01(sp(f, s, "settle")), e = clamp01(sp(f, out, "snap"));
@@ -96,10 +104,13 @@ const Temple: React.FC<{ m: Mark; L: LM; f: number; u: number; id: string }> = (
     <g clipPath={`url(#${id})`} stroke={SAND} strokeWidth={2.2 * SW} style={{ opacity: 0.9 * k * (1 - e) }}>{hatch}</g>
     <Pen P={[...zone, zone[0]]} f={f} s={m.s} out={m.out} w={3.4} />
     {m.entry !== undefined && <EntryX c={mix(c, L(389), 0.15)} f={f} s={m.entry} out={m.out} u={u} />}
+    {m.beads && m.beads.map((b, i) => <Bead key={i} c={[mix(c, L(356), 0.32), mix(c, L(251), 0.05), mix(c, L(300), 0.3)][i % 3]} f={f} at={b} out={m.out} u={u} />)}
   </g>;
 };
 
-const Fold: React.FC<{ m: Mark; L: LM; f: number; u: number }> = ({ m, L, f, u }) => {
+const MIR: Record<number, number> = { 423: 203, 358: 129, 426: 206, 436: 216, 432: 212 };
+const Fold: React.FC<{ m: Mark; L: LM; f: number; u: number }> = ({ m, L: L0, f, u }) => {
+  const L: LM = m.side === "R" ? (k) => L0(MIR[k] ?? k) : L0;
   const fold: Pt[] = [mix(L(423), L(358), 0.35), L(426), L(436), L(432)];
   const E = add(L(432), sub(L(432), L(426)), 0.75), T = mix(L(426), L(423), 0.4);
   const d = sub(T, E), n = len(d) || 1, perp: Pt = [-d[1] / n, d[0] / n];
@@ -110,6 +121,7 @@ const Fold: React.FC<{ m: Mark; L: LM; f: number; u: number }> = ({ m, L, f, u }
       <Pen P={[E, T]} f={f} s={m.entry + 4} out={m.out} w={3} dash="10 9" />
       <Pen P={[add(T, perp, -7 * u), add(T, perp, 7 * u)]} f={f} s={m.entry + 14} out={m.out} w={3.4} />
     </>}
+    {m.beads && m.beads.map((b, i) => <Bead key={i} c={mix(m.entry !== undefined ? E : L(432), T, [0.55, 0.72, 0.88, 0.4][i % 4])} f={f} at={b} out={m.out} u={u} />)}
   </g>;
 };
 
@@ -136,6 +148,23 @@ const Widths: React.FC<{ m: Mark; L: LM; f: number; u: number }> = ({ m, L, f, u
 const Outline: React.FC<{ m: Mark; L: LM; f: number }> = ({ m, L, f }) => (
   <Pen P={[251, 389, 356, 454, 323, 361, 288, 397, 365, 379, 378, 400, 377, 152].map(L)} f={f} s={m.s} out={m.out} w={4} />
 );
+
+/** the marks for one face (live, a tracked clip or a still): T2's panels draw them on stills and on tracked asset clips too */
+export const MarksOn: React.FC<{ marks: Mark[]; L: LM; f: number; u: number; idp: string; sw?: number }> = ({ marks, L, f, u, idp, sw = 1 }) => {
+  SW = sw;
+  return <>{marks.filter((m) => f >= m.s && f <= m.out + 12).map((m, i) => {
+    switch (m.type) {
+      case "temple": return <Temple key={i} m={m} L={L} f={f} u={u} id={`${idp}${i}`} />;
+      case "fold": return <Fold key={i} m={m} L={L} f={f} u={u} />;
+      case "nose": return <Nose key={i} m={m} L={L} f={f} u={u} />;
+      case "contour": return <Contour key={i} m={m} L={L} f={f} />;
+      case "widths": return <Widths key={i} m={m} L={L} f={f} u={u} />;
+      case "outline": return <Outline key={i} m={m} L={L} f={f} />;
+    }
+    return null;
+  })}</>;
+};
+export type { LM };
 
 /** probe = one dot per anchor used (tracking measure on rendered pixels, research/ostad/fast/reels/jan07-plan/track_measure.py) */
 export const PROBE_KEYS = [389, 251, 356, 426, 432, 6, 195, 4, 454, 397, 152];
