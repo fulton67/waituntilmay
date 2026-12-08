@@ -1,9 +1,9 @@
 // FAST LANE views for the Nia-C+ rosacea reel, round 4 (2026-12-08): "tech": 8. A copy of nia3.tsx (round 3, delivered, untouched) with
 // Naim's round-4 notes: (1) no orange: every sand / umber accent (the 5 %, the molecule N, the redness bar, the oil diagram, the glass
-// cards' warm light blob, the barrier tissue clip) goes to the kit's ink / muted / white, the clip shown in greyscale; (2) the opening
+// cards' warm light blob) goes to the kit's ink / muted / white (the barrier tissue clip keeps its own colour); (2) the opening
 // sound is gone (timeline: no title sfx); (3) the cream has to visibly clear the redness: the example window now holds the red face,
-// shows the cream spreading over the red skin (A, no hands), then plays B through to the clear face and holds it, with the meter measured per frame
-// on the clip frame actually shown. research/ostad/fast/reels/nia-rosacea-t4.
+// shows the cream spreading over the red skin (A, no hands), then plays B through to the clear face and holds it. No redness meter or %: a number
+// measured on an AI example face is not a result (Naim r4b). research/ostad/fast/reels/nia-rosacea-t4.
 import React from "react";
 import { Freeze, Img, OffthreadVideo, Sequence, staticFile, useCurrentFrame } from "remotion";
 import { chase, drift, sp, type SpringName } from "./spring";
@@ -189,14 +189,13 @@ export const NJar: React.FC<Base & { from: B4; clipFrom: number; rows: { at: num
 // ================================================================== 4 the example window: red -> cream rubbed in -> clear, and held clear
 // round 4: one continuous example. A (the cream spreads over the red cheeks and nose, no hands) holds on its red first frame, plays, then B
 // (the cream sinks in, the redness clears) plays through to its clear last frame, which holds before the beat leaves. Both maps are dense
-// (one key per frame, written by build.py) so each clip plays at a steady rate. The meter reads the measured redness of the clip frame
-// on screen (cheeks minus forehead R-G, 100 = A's red first frame), through the float spring.
+// (one key per frame, written by build.py) so each clip plays at a steady rate. No meter, no percentage.
 type Stage = { at: number; caps: string; title: string; line: string };
-type Play = { src: string; n: number; map: [number, number][]; red: number[] };
+type Play = { src: string; n: number; map: [number, number][] };
 export const NFace: React.FC<Base & {
   win: B4; panel: B4; stages: Stage[]; rub: Play; clear: Play & { at: number };
-  cheek: [number, number]; loupe: { at: number; out: number }; meter: { at: number; drop: number; countAt: number };
-}> = ({ s, out, spring, win, panel, stages, rub, clear, cheek, loupe, meter }) => {
+  cheek: [number, number]; loupe: { at: number; out: number };
+}> = ({ s, out, spring, win, panel, stages, rub, clear, cheek, loupe }) => {
   const f = useCurrentFrame();
   if (f < s || f > out + 16) return null;
   const e = sp(f, s, spring), z = c01(sp(f, out, "snap"));
@@ -208,12 +207,6 @@ export const NFace: React.FC<Base & {
   const cx = win.left + 10 + (OX + (cheek[0] - OX) * push) * IW, cy = wy + 10 + (OY + (cheek[1] - OY) * push) * IH;
   const lo = c01(sp(f, loupe.at, "heavy")) * (1 - c01(sp(f, loupe.out, "snap")));
   const LR = 128, LX = panel.left + panel.w - LR - 26, LY = py + 26 + LR;
-  const mk = c01(sp(f, meter.at, "settle"));
-  const frameOf = (p: Play, i: number) => Math.round(Math.max(0, Math.min(p.n - 1, chase(i, p.map, "float"))));
-  const redAt = (i: number) => { const k = kB(i); return (1 - k) * rub.red[frameOf(rub, i)] + k * clear.red[frameOf(clear, i)]; };
-  const keys: [number, number][] = [[-1e9, redAt(f - 49)]];
-  for (let i = f - 48; i <= f; i++) keys.push([i, redAt(i)]);
-  const bar = chase(f, keys, "float");
   return (
     <div style={{ position: "absolute", inset: 0, opacity: c01(e * 1.5) * (1 - z) }}>
       <div style={{ ...glass(f, 61, 30), left: win.left, top: wy, width: win.w, height: win.h }}>
@@ -238,16 +231,6 @@ export const NFace: React.FC<Base & {
             </div>
           );
         })}
-        <div style={{ position: "absolute", left: 30, right: 30, bottom: 34, opacity: mk }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
-            <span style={CAPS}>Cheek redness</span>
-            <span style={{ font: `600 46px/1 ${FONT}`, color: INK, opacity: c01(sp(f, meter.countAt, "settle") * 1.5) }}><Count from={0} to={-meter.drop} at={meter.countAt} suffix=" %" /></span>
-          </div>
-          <div style={{ marginTop: 14, height: 14, borderRadius: 7, background: "rgba(0,0,0,.07)", overflow: "hidden" }}>
-            <div style={{ width: `${c01(bar / 100) * 100}%`, height: "100%", borderRadius: 7, background: INK }} />
-          </div>
-          <div style={{ ...CAPS, fontSize: 14, marginTop: 10 }}>measured on this example clip</div>
-        </div>
       </div>
       {lo > 0.01 && (
         <div style={{ position: "absolute", left: LX - LR, top: LY - LR, width: 2 * LR, height: 2 * LR, borderRadius: "50%", overflow: "hidden", opacity: c01(lo * 1.5),
@@ -309,7 +292,7 @@ export const NBarrier: React.FC<Base & {
       </div>
       <div style={{ ...glass(f, 79, 30), left: WXd, top: WY, width: SZ + 20, height: SZ + 20, opacity: c01(g * 1.4) }}>
         <div style={{ position: "absolute", left: 10, top: 10, width: SZ, height: SZ, borderRadius: 22, overflow: "hidden" }}>
-          <Img src={staticFile(`${D}n1/${String(k + 1).padStart(3, "0")}.jpg`)} style={{ width: SZ, height: SZ, transform: `scale(${push})`, filter: "grayscale(1) contrast(1.04) brightness(1.04)" }} />
+          <Img src={staticFile(`${D}n1/${String(k + 1).padStart(3, "0")}.jpg`)} style={{ width: SZ, height: SZ, transform: `scale(${push})` }} />
         </div>
       </div>
       <Svg>
