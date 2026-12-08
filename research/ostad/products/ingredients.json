@@ -1,0 +1,88 @@
+{
+  "_meta": {
+    "checked": "2026-12-08",
+    "sources_checked": [
+      "https://drarielostadskincare.com/products.json (Shopify catalog, all 62 listings)",
+      "https://drarielostadskincare.com/products/<handle> (each product page, all tabs incl. 'Directions + Active Ingredients')",
+      "https://drarielostadskincare.com/search?q=hydramilk (0 results)",
+      "https://drarielostad.com/cosmetic/skincare/",
+      "https://shop.drarielostad.com/featured-product.php",
+      "web search for retailer / INCIDecoder / Skinsort listings (none found for this brand)"
+    ],
+    "summary": "No page publishes a full INCI list for any of these products. The 'Directions + Active Ingredients' tab gives only a short ingredient line; no percentages are published (not even for the SPF actives). Hydramilk is not listed on any site checked."
+  },
+  "Retinoid Brightening Body Serum": {
+    "url": ["https://drarielostadskincare.com/products/retinoid-brightening-body-serum"],
+    "tagline": "Elevate your body care routine with a targeted, results-driven treatment designed to smooth, firm, and visibly brighten uneven skin tone.",
+    "key_ingredients": [
+      {"name": "Gentle Retinol", "benefit": "Encourages cell turnover and supports collagen production to improve skin texture and firmness"},
+      {"name": "Arbutase", "benefit": "A targeted brightening agent that helps reduce the appearance of dark spots and uneven pigmentation"}
+    ],
+    "full_inci": null,
+    "notes": "Only two key ingredients named on the page. Page bullets: 'Dual-Action Renewal + Brightening', 'Crepey Skin Corrector', 'Targeted for Stubborn Areas' (elbows, knees, arms; description also names decolletage), 'Medical-Grade Yet Tolerable', 'Lightweight, Fast-Absorbing Formula'. The packaging phrase 'Triple Action Brightening' does not appear on the page. Directions: nightly or every other night, start 2-3x/week, SPF on treated sun-exposed areas. Price $195."
+  },
+  "CEG + Ferulic Complex": {
+    "url": ["https://drarielostadskincare.com/products/ceg-ferulic-complex"],
+    "tagline": "The CEG +Ferulic Complex is one of the most important products to be used daily. This Serum contains a form of Vitamin C which is clinically demonstrated to improve skin appearance and brightness.",
+    "key_ingredients": [
+      {"name": "Vitamin C (a clinically proven form; exact form not named)", "benefit": "Illuminate the complexion, refine texture, and restore youthful vibrancy"},
+      {"name": "Vitamin E", "benefit": ""},
+      {"name": "Ferulic Acid", "benefit": ""},
+      {"name": "Polyphenol Green Tea", "benefit": ""}
+    ],
+    "full_inci": null,
+    "notes": "Active Ingredients tab: 'Contains a form of Vitamin C, Vitamin E, Ferulic acid, and Polyphenol Green Tea.' No per-ingredient benefits; shared claim for E + Ferulic + Green Tea: 'work synergistically to shield the skin from environmental aggressors, stimulate collagen synthesis, and promote cellular renewal.' Fragrance-free, all skin types. Directions: 4-5 drops to face and neck, morning and night; alternate at night with retinols. Price $175."
+  },
+  "Sun Shade Tint": {
+    "url": ["https://drarielostadskincare.com/products/sun-shade-tint"],
+    "tagline": "Sun Shade Tint SPF 40 is a high-performance, tinted sunscreen designed for fair to medium skin tones. Formulated with zinc oxide, it delivers broad-spectrum UVA/UVB protection while blending seamlessly into the skin.",
+    "key_ingredients": [
+      {"name": "Zinc Oxide", "benefit": "Broad-spectrum UVA/UVB protection"},
+      {"name": "Vitamin C", "benefit": "Protects the skin against environmental stressors that contribute to premature aging and sun induced damage (shared claim for C, E, Ferulic)"},
+      {"name": "Vitamin E", "benefit": "As above (shared claim)"},
+      {"name": "Ferulic Acid", "benefit": "As above (shared claim)"}
+    ],
+    "full_inci": null,
+    "notes": "Active Ingredients tab lists only 'Zinc Oxide, Vitamin C, Vitamin E, Ferulic Acid.' Zinc oxide percentage NOT published anywhere found (read it from the carton Drug Facts panel if needed). Page: 'Created for Fitzpatrick skin types I-III, the matte finish provides coverage to enhance the skin's natural tone.' Can be used under makeup. Price $95."
+  },
+  "Hydramilk": {
+    "url": [],
+    "tagline": "",
+    "key_ingredients": [],
+    "full_inci": null,
+    "notes": "NOT FOUND. No 'Hydramilk' listing in the drarielostadskincare.com catalog (products.json, 62 listings) and shop search returns '0 results found for \"hydramilk\"'. Not on drarielostad.com or shop.drarielostad.com, and web search found no retailer page. Likely new or not yet online: use the packaging."
+  },
+  "Hyla Complex": {
+    "url": ["https://drarielostadskincare.com/products/hyla-complex"],
+    "tagline": "The Hyla Complex is a gentle, lightweight moisturizer that locks in moisture while simultaneously enhancing the skin's natural barrier to help it function at optimal levels. Ideal to combat dry, crepey skin.",
+    "key_ingredients": [
+      {"name": "Hyaluronic Acid (multi-molecular blend)", "benefit": "Formulated to penetrate the skin at various depths for an unparalleled moisture boost; can hold 1,000 times its weight in water"},
+      {"name": "Bioactive peptides", "benefit": "Stimulate collagen synthesis and fortify the skin's natural barrier; support firmness and resilience"},
+      {"name": "Barrier replenishing lipids", "benefit": ""}
+    ],
+    "full_inci": null,
+    "notes": "Active Ingredients tab: 'Contains a barrier replenishing lipids combined with the intense hydration of Hyaluronic acid, which can hold 1,000 times its weight in water.' Oil-free, cruelty-free; a review calls it fragrance free (the brand does not say so). Directions: one pump, AM and PM, final step, SPF after in the morning. Price $120."
+  },
+  "Lip Rejuvenate PM": {
+    "url": ["https://drarielostadskincare.com/products/lip-rejuvenate-pm"],
+    "tagline": "Lip Rejuvenate PM is an intensive nighttime treatment formulated to visibly repair, smooth, and restore aging lips and the surrounding area while you sleep.",
+    "key_ingredients": [
+      {"name": "Retinoids", "benefit": ""},
+      {"name": "Peptides", "benefit": ""},
+      {"name": "Barrier-strengthening complex", "benefit": ""}
+    ],
+    "full_inci": null,
+    "notes": "Active Ingredients tab: 'Active Ingredients include retinoids, peptides, barrier-strengthening complex.' No specific retinoid or peptide named, no per-ingredient benefits. Product benefits listed: reduces the appearance of fine lines and wrinkles around the lips; supports collagen production and lip firmness; enhances the look of natural lip volume; strengthens the delicate lip barrier overnight; leaves lips smoother, softer, more refined by morning. 'Only use PM at night as it contains retinol.' Price $58."
+  },
+  "Lip Rescue AM": {
+    "url": ["https://drarielostadskincare.com/products/lip-rescue-am"],
+    "tagline": "Designed for the most delicate skin, Lip Rescue AM is a high-performance daytime treatment that protects, smooths, and perfects the lips and surrounding area.",
+    "key_ingredients": [
+      {"name": "Broad-spectrum SPF 30", "benefit": "Protects lips and perioral skin from UVA/UVB damage"},
+      {"name": "Vitamin C", "benefit": ""},
+      {"name": "Ferulic Acid", "benefit": ""}
+    ],
+    "full_inci": null,
+    "notes": "Active Ingredients tab: 'Active Ingredients include broad-spectrum SPF 30, Vitamin C, and Ferulic Acid.' The sunscreen filter(s) and percentages are NOT named anywhere found (read the Drug Facts panel on the tube). Shared claim: SPF 30, Vitamin C and Ferulic Acid 'help prevent fine lines, maintain collagen integrity, and visibly smooth lip texture.' Layers under lip colour; reapply as needed. Price $58."
+  }
+}
