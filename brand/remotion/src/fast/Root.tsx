@@ -19,5 +19,8 @@ export const FastRoot: React.FC = () => (
     {/* Nia-C+ rosacea, round 3 (2026-12-06): ink arrows, the Jan 7 title (research/ostad/fast/reels/nia-rosacea-t3) */}
     <Composition id="NiaRosaceaT3" component={FastReel} width={1080} height={1920} fps={24} durationInFrames={240} defaultProps={{ reel: "nia-rosacea-t3" } as FastProps}
       calculateMetadata={meta} />
+    {/* Nia-C+ rosacea, round 4 (2026-12-08): no orange, no opening sound, the cream visibly clears the example (research/ostad/fast/reels/nia-rosacea-t4) */}
+    <Composition id="NiaRosaceaT4" component={FastReel} width={1080} height={1920} fps={24} durationInFrames={240} defaultProps={{ reel: "nia-rosacea-t4" } as FastProps}
+      calculateMetadata={meta} />
   </>
 );
