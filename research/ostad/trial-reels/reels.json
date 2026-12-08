@@ -1,0 +1,114 @@
+{
+ "aging": {
+  "day": 1,
+  "file": "Desktop/Ostad reels/Ostad - Filler fatigue v4b.mp4",
+  "views": "32.9K",
+  "src": "trial/aging.mp4",
+  "fps": 24,
+  "srcDur": 89.8,
+  "hook": {
+   "in": 85.3,
+   "out": 87.4,
+   "title": "Is filler fatigue real?",
+   "top": 70,
+   "size": 76
+  },
+  "main": {
+   "in": 0
+  }
+ },
+ "exomind": {
+  "day": 2,
+  "file": "Downloads/Ostad - Exomind (v3b, clean captions, original audio).mp4",
+  "views": "24.1K",
+  "src": "trial/exomind.mp4",
+  "fps": 24,
+  "srcDur": 52.928,
+  "hook": {
+   "in": 16.2,
+   "out": 19.3,
+   "caps": "Exomind",
+   "title": "“I tried it\nmyself.”",
+   "top": 1330,
+   "size": 100
+  },
+  "main": {
+   "in": 0
+  }
+ },
+ "serum": {
+  "day": 3,
+  "file": "brand/edits/serum-nurse/Ostad - Serum nurse v5.mp4",
+  "views": "22.8K",
+  "src": "trial/serum.mp4",
+  "fps": 24,
+  "srcDur": 36.6,
+  "hook": {
+   "in": 24.8,
+   "out": 28.7,
+   "caps": "Hyaluronic Peptide Serum",
+   "title": "Dry skin after\na laser?",
+   "top": 1000
+  },
+  "main": {
+   "in": 0
+  }
+ },
+ "aviclear": {
+  "day": 4,
+  "file": "Downloads/Ostad BA redesign/story_aviclear_P0010.mp4",
+  "views": "20K",
+  "src": "trial/aviclear.mp4",
+  "fps": 30,
+  "srcDur": 14.1,
+  "hook": {
+   "in": 6.0,
+   "out": 9.0,
+   "caps": "AviClear · acne",
+   "title": "The after first.",
+   "top": 1640,
+   "size": 72,
+   "tone": "ink"
+  },
+  "main": {
+   "in": 0
+  }
+ },
+ "rosacea": {
+  "day": 5,
+  "file": "Downloads/Ostad - Rosacea laser (v5, clean captions).mp4",
+  "views": "17.5K",
+  "src": "trial/rosacea.mp4",
+  "fps": 24,
+  "srcDur": 119.125,
+  "hook": {
+   "in": 28.5,
+   "out": 35.2,
+   "caps": "Rosacea",
+   "title": "Antibiotics\nagain?",
+   "top": 110,
+   "size": 104
+  },
+  "main": {
+   "in": 0
+  }
+ },
+ "frown": {
+  "day": 6,
+  "file": "Downloads/Ostad - Oct 14 injections v3.mp4",
+  "views": "9,330",
+  "src": "trial/frown.mp4",
+  "fps": 24,
+  "srcDur": 96.2,
+  "hook": {
+   "in": 85.4,
+   "out": 91.2,
+   "title": "15 minutes in the chair.",
+   "top": 120,
+   "size": 72
+  },
+  "main": {
+   "in": 0
+  }
+ }
+}
