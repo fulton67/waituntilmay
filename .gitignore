@@ -263,3 +263,7 @@ brand/intake/ba_drafts/
 
 # rendered Ostad edits served locally on /brand/ostad (BTL, practice and patient footage): public deploy waits on client approval
 /public/brand/ostad/edits/
+
+# trial reels v2: Flora renders + hook frames (media, not code)
+brand/edits/trial-reels-v2/
+brand/remotion/public/trial2/

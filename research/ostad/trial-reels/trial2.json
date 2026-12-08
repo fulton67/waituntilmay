@@ -1,0 +1,559 @@
+{
+ "_out_dir": "C:/Users/naimj/Downloads/Trial Reels v2",
+ "_work_dir": "C:/Users/naimj/orca/workspaces/waituntilmay/OSTAD-CONTENT-INTEL/brand/edits/trial-reels-v2/build",
+ "_note": "times are source seconds of the POSTED file; every cut is snapped by assemble.py to the quietest point of the pause around it and to a frame. words/<name>.json = words.py on the posted file.",
+ "aging": {
+  "out": "Day 1 - Filler fatigue (trial reel v2).mp4",
+  "src": "C:/Users/naimj/Desktop/Ostad reels/Ostad - Filler fatigue v4b.mp4",
+  "fps": 24,
+  "overlap": 8,
+  "hook": {
+   "audio": [
+    34.7,
+    37.68
+   ],
+   "tail": 4,
+   "clip": {
+    "path": "brand/edits/trial-reels-v2/flora/AG_720.mp4",
+    "hold": 6,
+    "key_t": 37.08
+   },
+   "props": {
+    "dir": "trial2/aging",
+    "plate": {
+     "w": 720,
+     "h": 1280,
+     "x": 540,
+     "y": 120,
+     "dw": 1080,
+     "fadeTop": 240
+    },
+    "capY": 252,
+    "words": [
+     {
+      "w": "And",
+      "t": 34.78
+     },
+     {
+      "w": "when",
+      "t": 34.88
+     },
+     {
+      "w": "you",
+      "t": 35.06
+     },
+     {
+      "w": "lose",
+      "t": 35.2
+     },
+     {
+      "w": "that",
+      "t": 35.48
+     },
+     {
+      "w": "support",
+      "t": 35.68,
+      "key": "good"
+     },
+     {
+      "w": "structure,",
+      "t": 36.04,
+      "key": "good"
+     },
+     {
+      "w": "the",
+      "t": 36.64
+     },
+     {
+      "w": "skin",
+      "t": 36.74
+     },
+     {
+      "w": "sags.",
+      "t": 37.08,
+      "key": "bad"
+     }
+    ]
+   }
+  },
+  "pieces": [
+   [
+    0,
+    null
+   ]
+  ]
+ },
+ "exomind": {
+  "out": "Day 2 - Exomind (trial reel v2).mp4",
+  "src": "C:/Users/naimj/Downloads/Ostad - Exomind (v3b, clean captions, original audio).mp4",
+  "fps": 24,
+  "overlap": 8,
+  "hook": {
+   "audio": [
+    11.12,
+    13.33
+   ],
+   "tail": 4,
+   "clip": {
+    "path": "brand/edits/trial-reels-v2/flora/EX_up.mp4",
+    "hold": 6,
+    "key_t": 12.06
+   },
+   "props": {
+    "dir": "trial2/exomind",
+    "plate": {
+     "w": 1080,
+     "h": 1924,
+     "x": 540,
+     "y": 120,
+     "dw": 1080,
+     "fadeTop": 240
+    },
+    "capY": 252,
+    "words": [
+     {
+      "w": "This",
+      "t": 11.14
+     },
+     {
+      "w": "treatment",
+      "t": 11.26
+     },
+     {
+      "w": "helps",
+      "t": 11.6
+     },
+     {
+      "w": "with",
+      "t": 11.82
+     },
+     {
+      "w": "neuroplasticity.",
+      "t": 12.06,
+      "key": "good"
+     }
+    ]
+   },
+   "search": 0.1,
+   "_why": "hook = 'This treatment helps with neuroplasticity.' (measured 11.50-13.26 s); 'It quiets my brain,' would push the hook past 4 s."
+  },
+  "pieces": [
+   [
+    0,
+    null
+   ]
+  ]
+ },
+ "serum": {
+  "out": "Day 3 - Hyaluronic Peptide Serum (trial reel v2).mp4",
+  "src": "C:/Users/naimj/orca/workspaces/waituntilmay/OSTAD-CONTENT-INTEL/brand/edits/serum-nurse/Ostad - Serum nurse v5.mp4",
+  "fps": 24,
+  "overlap": 0,
+  "lcut": true,
+  "_cut": "Naim: open on 'Hydrating peptides ...' (15.92) through '... a little bit dry.' (24.50), then cut to 'the all' = read as 'The one that I love' (8.82, the only line that names the product) up to 'Serum.' (15.72), then the rest from 'So this product ...' (24.76) to the end; nothing is repeated. The hook's render plays under 'Hydrating peptides are excellent all', then the picture cuts to her on 'times' while her line runs on unbroken (L-cut). Cut points measured on the audio (10 ms RMS), not from whisper, which runs 0.1-0.4 s early on this file: after 'dry.' 24.90-25.06 s, before 'The one' 8.86-9.06 s, before 'Hydrating' 15.96-16.06 s.",
+  "hook": {
+   "audio": [
+    16.01,
+    18.56
+   ],
+   "tail": 0,
+   "clip": {
+    "path": "brand/edits/trial-reels-v2/flora/SE_up.mp4",
+    "hold": 6,
+    "key_t": 17.22
+   },
+   "props": {
+    "dir": "trial2/serum",
+    "bg": "linear-gradient(180deg, #f8f4ea 0%, #f3e9e1 100%)",
+    "plate": {
+     "w": 1080,
+     "h": 1452,
+     "x": 540,
+     "y": 330,
+     "dw": 1240,
+     "mask": "soft"
+    },
+    "capY": 252,
+    "words": [
+     {
+      "w": "Hydrating",
+      "t": 15.92,
+      "key": "good"
+     },
+     {
+      "w": "peptides",
+      "t": 16.28,
+      "key": "good"
+     },
+     {
+      "w": "are",
+      "t": 16.98
+     },
+     {
+      "w": "excellent",
+      "t": 17.22
+     }
+    ]
+   }
+  },
+  "pieces": [
+   {
+    "f": [
+     445,
+     598
+    ],
+    "why": "L-cut from the hook; audio out at 24.917 s, after 'dry.' (ends 24.86) in the pause"
+   },
+   {
+    "f": [
+     217,
+     384
+    ],
+    "why": "'The one that I love ... Serum.': audio in 9.042 s (pause 8.84-9.08, 'The' at 9.08); out 16.0 s (pause 15.96-16.07)"
+   },
+   {
+    "f": [
+     600,
+     null
+    ],
+    "why": "'So this product ...' to the end: audio in 25.0 s (pause 24.89-25.07)"
+   }
+  ],
+  "leads": [
+   4,
+   2
+  ],
+  "_leads": "The reel's burnt-in captions run ahead of the voice: 'So' is on at src f594 while 'dry.' sounds until f596.6; 'The' is on at f212 (voice f218); 'Hydrating ...' at f382 (voice f385.7). So the picture cuts 4 / 2 frames before the sound (split edit, sync kept) and no frame shows a caption from outside the cut."
+ },
+ "aviclear": {
+  "out": "Day 4 - AviClear (trial reel v2).mp4",
+  "src": "C:/Users/naimj/Downloads/Ostad BA redesign/story_aviclear_P0010.mp4",
+  "fps": 30,
+  "overlap": 9,
+  "audio": false,
+  "src_range": "tv",
+  "hook": {
+   "n": 84,
+   "clip": {
+    "path": "brand/edits/trial-reels-v2/flora/AV_up.mp4",
+    "hold": 8,
+    "end_f": 52
+   },
+   "props": {
+    "dir": "trial2/aviclear",
+    "plate": {
+     "w": 1080,
+     "h": 1080,
+     "x": 540,
+     "y": 560,
+     "dw": 1000,
+     "blend": "multiply",
+     "mask": "circle"
+    },
+    "capY": 300,
+    "words": [
+     {
+      "w": "AviClear",
+      "t": 0.0
+     },
+     {
+      "w": "treats",
+      "t": 0.17
+     },
+     {
+      "w": "acne",
+      "t": 0.34
+     },
+     {
+      "w": "at",
+      "t": 0.51
+     },
+     {
+      "w": "the",
+      "t": 0.68
+     },
+     {
+      "w": "oil",
+      "t": 0.85,
+      "key": "good"
+     },
+     {
+      "w": "gland.",
+      "t": 1.02,
+      "key": "good"
+     }
+    ]
+   }
+  },
+  "pieces": [
+   [
+    0,
+    null
+   ]
+  ]
+ },
+ "rosacea": {
+  "out": "Day 5 - Rosacea (trial reel v2).mp4",
+  "src": "C:/Users/naimj/Downloads/Ostad - Rosacea laser (v5, clean captions).mp4",
+  "fps": 24,
+  "overlap": 8,
+  "_why": "round 1 opened mid-sentence on 'Repeated' (clipped) with a hard jump. v2: one whole sentence, 'It's really about treating the vascular component, which leads to redness.' (measured 74.06-77.44 s; out-point in the 240 ms pause before 'It doesn't'), over the paid R1 render (red -> clear face), then a 8-frame crossfade into the reel's own first frame.",
+  "hook": {
+   "audio": [
+    74.04,
+    77.57
+   ],
+   "search": [
+    0.03,
+    0.2
+   ],
+   "tail": 4,
+   "clip": {
+    "path": "brand/edits/flora-anatomy/rosacea/clips/R1_cephra_1080_10s_t1.mp4",
+    "hold": 6,
+    "key_t": 75.16,
+    "src": [
+     56,
+     172
+    ]
+   },
+   "props": {
+    "dir": "trial2/rosacea",
+    "plate": {
+     "w": 1080,
+     "h": 1920,
+     "x": 540,
+     "y": 330,
+     "dw": 1080,
+     "fadeTop": 240
+    },
+    "capY": 252,
+    "words": [
+     {
+      "w": "It's",
+      "t": 74.04
+     },
+     {
+      "w": "really",
+      "t": 74.26
+     },
+     {
+      "w": "about",
+      "t": 74.38
+     },
+     {
+      "w": "treating",
+      "t": 74.58
+     },
+     {
+      "w": "the",
+      "t": 74.94
+     },
+     {
+      "w": "vascular",
+      "t": 75.16,
+      "key": "good"
+     },
+     {
+      "w": "component,",
+      "t": 75.6,
+      "key": "good"
+     },
+     {
+      "w": "which",
+      "t": 76.08
+     },
+     {
+      "w": "leads",
+      "t": 76.48
+     },
+     {
+      "w": "to",
+      "t": 76.66
+     },
+     {
+      "w": "redness.",
+      "t": 76.92,
+      "key": "bad"
+     }
+    ],
+    "capSize": 58
+   },
+   "audio_exact": [
+    74.048,
+    77.57
+   ]
+  },
+  "pieces": [
+   [
+    0,
+    null
+   ]
+  ]
+ },
+ "frown": {
+  "fps": 24,
+  "overlap": 8,
+  "words": "frown",
+  "hook": {
+   "audio": [
+    11.6,
+    14.78
+   ],
+   "search": [
+    0.3,
+    0.2
+   ],
+   "tail": 4,
+   "clip": {
+    "path": "brand/edits/trial-reels-v2/flora/FR_720.mp4",
+    "hold": 6,
+    "key_t": 13.68
+   },
+   "props": {
+    "dir": "trial2/frown",
+    "plate": {
+     "w": 720,
+     "h": 1280,
+     "x": 540,
+     "y": 430,
+     "dw": 860,
+     "card": {
+      "h": 1180,
+      "offsetY": -30
+     }
+    },
+    "capY": 252,
+    "words": [
+     {
+      "w": "And",
+      "t": 11.58
+     },
+     {
+      "w": "those",
+      "t": 11.9
+     },
+     {
+      "w": "are",
+      "t": 12.08
+     },
+     {
+      "w": "typically",
+      "t": 12.2
+     },
+     {
+      "w": "treated",
+      "t": 12.48
+     },
+     {
+      "w": "with",
+      "t": 12.92
+     },
+     {
+      "w": "a",
+      "t": 13.56
+     },
+     {
+      "w": "neuromodulator.",
+      "t": 13.68,
+      "key": "good"
+     }
+    ],
+    "capSize": 60
+   },
+   "_layout": "The 720p Seedance take came back as a close-up (it punched in on the face), so it sits in a cephra inset window (rounded, white rim) below the caption: no type over the face."
+  },
+  "pieces": [
+   [
+    0,
+    null
+   ]
+  ],
+  "out": "Day 6 - Treat the source (trial reel v2, HDR).mp4",
+  "src": "C:/Users/naimj/orca/workspaces/waituntilmay/OSTAD-CONTENT-INTEL/brand/edits/oct14-injection/Ostad - Oct 14 injections v6c HDR.mp4",
+  "hdr": true,
+  "_why": "Most recent Oct 14 'Treat the source' render: v6c HDR (Nov 19 19:31, 10-bit HEVC HLG), named the good HDR master in research/ostad/REFERENCE_STANDARDS.md (v6b + official Evolus syringes/gel clips). Round 1 used Downloads/.../v3 (Nov 17). Dropbox 'videos by naim' holds the v6c SDR export, read as 'the one in drive'. Footage pixels untouched (HLG in, HLG out); only the hook goes sRGB -> HLG at 75 % reference white."
+ },
+ "frown_sdr": {
+  "fps": 24,
+  "overlap": 8,
+  "words": "frown",
+  "hook": {
+   "audio": [
+    11.6,
+    14.78
+   ],
+   "search": [
+    0.3,
+    0.2
+   ],
+   "tail": 4,
+   "clip": {
+    "path": "brand/edits/trial-reels-v2/flora/FR_720.mp4",
+    "hold": 6,
+    "key_t": 13.68
+   },
+   "props": {
+    "dir": "trial2/frown_sdr",
+    "plate": {
+     "w": 720,
+     "h": 1280,
+     "x": 540,
+     "y": 430,
+     "dw": 860,
+     "card": {
+      "h": 1180,
+      "offsetY": -30
+     }
+    },
+    "capY": 252,
+    "words": [
+     {
+      "w": "And",
+      "t": 11.58
+     },
+     {
+      "w": "those",
+      "t": 11.9
+     },
+     {
+      "w": "are",
+      "t": 12.08
+     },
+     {
+      "w": "typically",
+      "t": 12.2
+     },
+     {
+      "w": "treated",
+      "t": 12.48
+     },
+     {
+      "w": "with",
+      "t": 12.92
+     },
+     {
+      "w": "a",
+      "t": 13.56
+     },
+     {
+      "w": "neuromodulator.",
+      "t": 13.68,
+      "key": "good"
+     }
+    ],
+    "capSize": 60
+   },
+   "_layout": "The 720p Seedance take came back as a close-up (it punched in on the face), so it sits in a cephra inset window (rounded, white rim) below the caption: no type over the face."
+  },
+  "pieces": [
+   [
+    0,
+    null
+   ]
+  ],
+  "out": "Day 6 - Treat the source (trial reel v2, SDR).mp4",
+  "src": "C:/Users/naimj/orca/workspaces/waituntilmay/OSTAD-CONTENT-INTEL/brand/edits/oct14-injection/Ostad - Oct 14 injections v6c.mp4",
+  "_why": "Same v6c edit, SDR export (= the Dropbox copy). Delivered alongside the HDR master in case the posted one was SDR."
+ }
+}
