@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Before and After Swipe</title>
+<meta name="claude:search" content="A before-and-after video maker: upload a before photo and an after photo, line them up, optionally circle the blemishes, and export a short vertical video where outlines draw on and a slider line swipes from before to after. Works like a branded split-slider template for clinic social posts, in Story (9:16) or feed (4:5) format.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE  quiet clinic studio: calm, exact, nothing loud
+   IDEA   a light table: the post itself sits on the right, the controls are the margin notes
+   PICTURE the live 9:16 / 4:5 frame, drawn exactly as the exported video
+   COLOUR ivory #f5f2eb ground, navy #152235 ink, white glass
+   TYPE   Cormorant Garamond for names, Inter for working text
+   LAYOUT controls column left, frame right; stacks under 860px */
+:root{color-scheme:light;--bg:#f5f2eb;--ink:#152235;--mute:#5b6577;--line:#d9d3c7;--card:#fbfaf6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,Helvetica,Arial,sans-serif;overflow-x:clip}
+h1{font:500 34px/1.05 "Cormorant Garamond",Georgia,serif;margin:0 0 4px;text-wrap:balance}
+h2{font:600 13px/1.2 Inter,sans-serif;margin:0 0 10px;color:var(--ink)}
+.wrap{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:28px;padding:24px max(3vw,16px);max-width:1280px;margin:0 auto}
+.side{display:flex;flex-direction:column;gap:14px}
+.lead{color:var(--mute);margin:0}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.drops{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.drop{position:relative;aspect-ratio:3/4;border:1.5px dashed #b9b2a4;border-radius:12px;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--mute);cursor:pointer;overflow:hidden;background:#fff8}
+.drop.on{border-style:solid;border-color:var(--ink)}
+.drop img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.drop span{position:relative;padding:6px 10px;border-radius:99px;background:#fffd;font-weight:500;color:var(--ink)}
+.drop input{display:none}
+label.f{display:block;font-size:13px;color:var(--mute);margin:8px 0 4px}
+input[type=text]{width:100%;font:16px Inter,sans-serif;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--ink)}
+button{font:500 14px Inter,sans-serif;min-height:40px;padding:8px 14px;border-radius:99px;border:1px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer}
+button.p{background:var(--ink);color:#fff}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible,.drop:focus-visible{outline:2px solid #3a6fd8;outline-offset:2px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sw{display:flex;align-items:center;gap:10px;cursor:pointer;font-weight:500}
+.sw input{width:20px;height:20px;accent-color:var(--ink)}
+.area{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:8px;align-items:center;margin-bottom:6px}
+.area .dot{width:16px;height:16px;border-radius:50%;border:2px solid var(--ink);background:#fff;padding:0;min-height:0}
+.area.cur .dot{background:var(--ink)}
+.area .n{font-size:13px;color:var(--mute);white-space:nowrap}
+.area .x{min-height:32px;padding:2px 10px;border-color:var(--line)}
+.hint{font-size:13px;color:var(--mute);margin:6px 0 0}
+.stage{display:flex;flex-direction:column;align-items:center;gap:10px;position:sticky;top:12px;align-self:start}
+.tools{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+#cv{height:min(78vh,900px);width:auto;max-width:100%;border-radius:10px;box-shadow:0 10px 40px -12px #15223555;touch-action:none;background:#fff}
+#cv.fmt-feed{height:min(70vh,720px)}
+.out{display:none}.out.on{display:block}
+.out video{width:100%;border-radius:10px;margin:8px 0;background:#000}
+.bar{height:6px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;width:0;background:var(--ink)}
+.small{font-size:13px;color:var(--mute)}
+@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}.stage{position:static;order:-1}#cv,#cv.fmt-feed{height:auto;width:100%;max-width:440px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="side">
+  <div>
+    <h1>Before and after swipe</h1>
+    <p class="lead">Upload two photos, line them up, circle the blemishes if the treatment calls for it, then export the video. Photos stay on this device and are never uploaded.</p>
+  </div>
+
+  <div class="box">
+    <h2>1. Photos</h2>
+    <div class="drops">
+      <label class="drop" id="d-before" tabindex="0"><input type="file" accept="image/*" data-k="before"><span>Before photo</span></label>
+      <label class="drop" id="d-after" tabindex="0"><input type="file" accept="image/*" data-k="after"><span>After photo</span></label>
+    </div>
+    <p class="hint">JPG or PNG, same angle and distance if possible. Drop a file or tap to choose.</p>
+  </div>
+
+  <div class="box">
+    <h2>2. Line them up</h2>
+    <div class="seg" id="which"><button data-t="before" aria-pressed="true">Before</button><button data-t="after" aria-pressed="false">After</button></div>
+    <p class="hint">Drag the photo in the frame to move it. Line up the eyes and nose of the two photos.</p>
+    <label class="f" for="zoom">Zoom</label><input type="range" id="zoom" min="1" max="3" step="0.01" value="1">
+    <label class="f" for="rot">Straighten</label><input type="range" id="rot" min="-15" max="15" step="0.1" value="0">
+    <label class="f" for="see">See-through (after over before)</label><input type="range" id="see" min="0" max="1" step="0.01" value="0.5">
+    <div class="row" style="margin-top:10px"><button id="fit">Reset this photo</button></div>
+  </div>
+
+  <div class="box">
+    <h2>3. Blemishes</h2>
+    <label class="sw"><input type="checkbox" id="marks"> Circle blemishes (acne, spots, redness)</label>
+    <p class="hint" id="plainhint">Off: the video stays plain and just swipes from before to after.</p>
+    <div id="markui" hidden>
+      <p class="hint">Draw a loop around each spot on the before photo. Areas play one after another, then all of them replay on the after.</p>
+      <div id="areas" style="margin-top:10px"></div>
+      <div class="row"><button id="addarea">Add area</button><button id="undo">Undo last circle</button></div>
+    </div>
+  </div>
+
+  <div class="box">
+    <h2>4. Words</h2>
+    <label class="f" for="w-treat">Treatment</label><input type="text" id="w-treat" placeholder="AviClear">
+    <label class="f" for="w-end">End card</label><input type="text" id="w-end" placeholder="Book your AviClear treatment today">
+    <label class="f" for="w-cap">Small line under the treatment (optional)</label><input type="text" id="w-cap" placeholder="3 sessions · 8 weeks">
+    <label class="f" for="w-cred">Credit</label><input type="text" id="w-cred" value="Patient of Dr. Ostad. Individual results vary.">
+  </div>
+
+  <div class="box">
+    <h2>5. Format and export</h2>
+    <div class="seg" id="fmt"><button data-f="story" aria-pressed="true">Story 9:16</button><button data-f="feed" aria-pressed="false">Feed 4:5</button></div>
+    <p class="hint" id="len"></p>
+    <div class="row" style="margin-top:8px"><button class="p" id="export">Export video</button></div>
+    <div class="bar" id="bar" hidden><i></i></div>
+    <p class="small" id="status"></p>
+    <div class="out" id="out"><video id="vid" controls playsinline loop></video><div class="row"><button class="p" id="save">Save video</button></div><p class="small" id="savemsg"></p></div>
+  </div>
+</div>
+
+<div class="stage">
+  <div class="tools" id="tools"><button data-m="edit" aria-pressed="true">Edit</button><button data-m="play" aria-pressed="false">Play preview</button></div>
+  <canvas id="cv" width="1080" height="1920"></canvas>
+  <p class="small">Story: leave the space under the photo clear for the Instagram link sticker.</p>
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.min.js"></script>
+<script>
+{
+const $ = (s) => document.querySelector(s);
+const NAVY = "#152235", IVORY = "#f5f2eb", FPS = 30;
+const SERIF = '"Cormorant Garamond", Georgia, serif', SANS = 'Inter, Helvetica, Arial, sans-serif';
+// same layout numbers as the Remotion AviClear slider (brand/remotion/src/bastory/Story.tsx)
+const LAY = {
+  story: { w: 1080, h: 1920, k: 0.85, Y0: 376, head: 254, nm: 48, r1: 14, r2: 12, proc: 1276, cap: 1338, credit: 1554, story: true },
+  feed: { w: 1080, h: 1350, k: 0.92, Y0: 180, head: 46, nm: 44, r1: 18, r2: 16, proc: 1152, cap: 1216, credit: 1296, story: false },
+};
+const WIN = [940, 1010];
+const MARK = { draw: 0.5, hold: 0.6, out: 0.4, stagger: 0.15, gap: 0.1 }, MARK_A = { draw: 0.35, hold: 0.35, out: 0.3, stagger: 0.1, gap: 0.05 };
+const S = { fmt: "story", ph: { before: null, after: null }, which: "before", see: 0.5, marks: false,
+  areas: [{ name: "Forehead", lines: [] }], cur: 0, pen: null, mode: "edit", t0: 0 };
+
+const clamp = (x) => Math.min(1, Math.max(0, x));
+const easeOut = (q) => 1 - (1 - q) ** 3;
+const inOut = (q) => (q < 0.5 ? 4 * q ** 3 : 1 - (-2 * q + 2) ** 3 / 2);
+const seg = (t, [a, b]) => inOut(clamp((t - a) / (b - a)));
+const geo = () => { const L = LAY[S.fmt], W = WIN[0] * L.k, H = WIN[1] * L.k; return { L, W, H, X0: (1080 - W) / 2, Y0: L.Y0, k: L.k }; };
+const used = () => (S.marks ? S.areas.filter((a) => a.lines.length) : []);
+const gl = (n, G) => (n - 1) * G.stagger + G.draw + G.hold + G.out + G.gap;
+
+function TL() {
+  const A = used(), starts = [];
+  if (!A.length) {
+    const sweep = [1.2, 3.4], a0 = 3.4, back = [4.4, 5.2], ret = [5.35, 6.15], end = 6.75;
+    return { A, starts, sweep, a0, back, ret, end, panel: [end + 0.32, end + 0.82], dur: Math.round((end + 2.3) * FPS) / FPS, plain: true };
+  }
+  let t = 0.2;
+  for (const a of A) { starts.push(t); t += gl(a.lines.length, MARK); }
+  const sweep = [t, t + 2.2], a0 = sweep[1] + 0.1, total = A.reduce((s, a) => s + a.lines.length, 0);
+  const back = [a0 + gl(total, MARK_A), a0 + gl(total, MARK_A) + 0.8], ret = [back[1] + 0.15, back[1] + 0.95], end = ret[1] + 0.25;
+  return { A, starts, sweep, a0, back, ret, end, panel: [end + 0.32, end + 0.82], dur: Math.round((end + 2.3) * FPS) / FPS };
+}
+
+// ---------- drawing helpers ----------
+function rr(c, x, y, w, h, r) { r = Math.min(r, w / 2, h / 2); c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+const bc = document.createElement("canvas"), bx = bc.getContext("2d"), HASF = "filter" in bx;
+function backdrop(c, x, y, w, h, blur) {
+  const p = blur * 2, sx = Math.max(0, Math.floor(x - p)), sy = Math.max(0, Math.floor(y - p));
+  const ex = Math.min(c.canvas.width, Math.ceil(x + w + p)), ey = Math.min(c.canvas.height, Math.ceil(y + h + p));
+  bc.width = Math.max(1, ex - sx); bc.height = Math.max(1, ey - sy);
+  if (HASF) bx.filter = `blur(${blur}px)`;
+  bx.drawImage(c.canvas, sx, sy, ex - sx, ey - sy, 0, 0, ex - sx, ey - sy);
+  bx.filter = "none";
+  return [sx, sy];
+}
+// small glass (pills, handle): devices/Markup.tsx glass()
+function glassSmall(c, x, y, w, h, r, op) {
+  if (op <= 0.005) return;
+  const [sx, sy] = backdrop(c, x, y, w, h, 9);
+  c.save(); c.globalAlpha = op;
+  c.save(); c.shadowColor = "rgba(0,0,0,.16)"; c.shadowBlur = 18; c.shadowOffsetY = 6; rr(c, x, y, w, h, r); c.fillStyle = "rgba(0,0,0,.25)"; c.fill(); c.restore();
+  c.save(); rr(c, x, y, w, h, r); c.clip(); c.drawImage(bc, sx, sy);
+  c.fillStyle = HASF ? "rgba(32,37,50,.28)" : "rgba(32,37,50,.45)"; c.fillRect(x, y, w, h);
+  const g = c.createLinearGradient(x, y, x + w * 0.35, y + h); g.addColorStop(0, "rgba(255,255,255,.26)"); g.addColorStop(0.58, "rgba(255,255,255,.06)"); g.addColorStop(1, "rgba(255,255,255,.14)");
+  c.fillStyle = g; c.fillRect(x, y, w, h); c.restore();
+  c.lineWidth = 1.5; c.strokeStyle = "rgba(255,255,255,.6)"; rr(c, x + 0.75, y + 0.75, w - 1.5, h - 1.5, r); c.stroke();
+  c.restore();
+}
+// paper glass (frame rim, end card): stills.css .glass
+function paperGlass(c, x, y, w, h, r, veil, op, blurBehind) {
+  if (op <= 0.005) return;
+  let s = null; if (blurBehind) s = backdrop(c, x, y, w, h, 28);
+  c.save(); c.globalAlpha = op;
+  c.save(); c.shadowColor = "rgba(25,22,18,.34)"; c.shadowBlur = 30; c.shadowOffsetX = -10; c.shadowOffsetY = 16; rr(c, x, y, w, h, r); c.fillStyle = IVORY; c.fill(); c.restore();
+  c.save(); rr(c, x, y, w, h, r); c.clip();
+  if (s) c.drawImage(bc, s[0], s[1]); else { c.fillStyle = IVORY; c.fillRect(x, y, w, h); }
+  c.fillStyle = `rgba(255,255,255,${HASF || !s ? veil : Math.min(0.9, veil + 0.2)})`; c.fillRect(x, y, w, h);
+  const g = c.createLinearGradient(x + w, y, x + w * 0.55, y + h * 0.6); g.addColorStop(0, "rgba(255,255,255,.26)"); g.addColorStop(0.26, "rgba(255,255,255,0)");
+  c.fillStyle = g; c.fillRect(x, y, w, h);
+  c.lineWidth = 1; c.strokeStyle = "rgba(255,255,255,.34)"; rr(c, x + 0.5, y + 0.5, w - 1, h - 1, r); c.stroke();
+  c.lineWidth = 1.5; c.strokeStyle = "rgba(255,255,255,.92)"; c.beginPath(); c.moveTo(x + r, y + 0.75); c.lineTo(x + w - r, y + 0.75); c.stroke();
+  c.restore(); c.restore();
+}
+function spaced(c, px, em) { if ("letterSpacing" in c) c.letterSpacing = `${px * em}px`; return "letterSpacing" in c ? px * em : 0; }
+function text(c, str, x, y, font, px, em = 0, color = NAVY, op = 1, align = "center") {
+  if (!str) return;
+  c.save(); c.globalAlpha *= op; c.font = font; c.fillStyle = color; c.textBaseline = "top"; c.textAlign = align;
+  const ls = spaced(c, px, em); c.fillText(str, x + (align === "center" ? ls / 2 : 0), y); c.restore();
+}
+function drawPhoto(c, p, g) {
+  if (!p) return;
+  c.save(); c.translate(g.X0 + p.cx * g.W, g.Y0 + p.cy * g.H); c.rotate((p.rot * Math.PI) / 180);
+  const w = p.s * g.W, h = (w * p.img.height) / p.img.width; c.drawImage(p.img, -w / 2, -h / 2, w, h); c.restore();
+}
+function partial(c, pts, a, b) { // closed polyline from fraction a to b of its length
+  const n = pts.length, P = [...pts, pts[0]], len = [0];
+  for (let i = 1; i < P.length; i++) len.push(len[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
+  const L = len[len.length - 1], A = a * L, B = b * L; if (B - A < 0.5) return;
+  const at = (d) => { let i = 1; while (i < len.length - 1 && len[i] < d) i++; const q = (d - len[i - 1]) / Math.max(1e-6, len[i] - len[i - 1]); return [P[i - 1][0] + (P[i][0] - P[i - 1][0]) * q, P[i - 1][1] + (P[i][1] - P[i - 1][1]) * q, i]; };
+  const s = at(A), e = at(B); c.beginPath(); c.moveTo(s[0], s[1]);
+  for (let i = s[2]; i < e[2]; i++) c.lineTo(P[i][0], P[i][1]);
+  c.lineTo(e[0], e[1]); c.stroke(); void n;
+}
+function wrap(c, str, maxW) {
+  const out = []; let line = "";
+  for (const w of str.split(/\s+/)) { const t = line ? line + " " + w : w; if (c.measureText(t).width > maxW && line) { out.push(line); line = w; } else line = t; }
+  if (line) out.push(line); return out;
+}
+
+// ---------- one frame ----------
+function frame(c, t, edit) {
+  const g = geo(), { L, W, H, X0, Y0, k } = g, T = TL();
+  c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.fillStyle = IVORY; c.fillRect(0, 0, L.w, L.h);
+  // header
+  text(c, "DR. ARIEL OSTAD", 540, L.head, `500 ${L.nm}px ${SERIF}`, L.nm, 0.06);
+  const ry = L.head + L.nm + L.r1; c.fillStyle = "rgba(21,34,53,.35)"; c.fillRect(540 - 42, ry, 84, 1);
+  text(c, "TOTAL SKIN HEALTH", 540, ry + 1 + L.r2, `500 19px ${SANS}`, 19, 0.28, NAVY, 0.75);
+  paperGlass(c, X0 - 12, Y0 - 12, W + 24, H + 24, 42, 0.3, 1, false);
+
+  const treat = $("#w-treat").value.trim(), cap0 = $("#w-cap").value.trim();
+  const backX = T.plain ? 0.4 * W : Math.max(0, Math.min(...T.A.flatMap((a) => a.lines.map((l) => Math.min(...l.map((p) => p[0]))))) * W - 24 * k);
+  let x = 0;
+  if (!edit) { if (t < T.back[0]) x = W * seg(t, T.sweep); else if (t < T.ret[0]) x = W - (W - backX) * seg(t, T.back); else x = backX + (W - backX) * seg(t, T.ret); }
+  const endFade = edit ? 0 : 1 - clamp((t - T.end) / 0.3);
+
+  // photo window
+  c.save(); rr(c, X0, Y0, W, H, 30); c.clip(); c.fillStyle = "#cfc9be"; c.fillRect(X0, Y0, W, H);
+  if (!S.ph.before && !S.ph.after) text(c, "Add the before and after photos", 540, Y0 + H / 2 - 14, `500 28px ${SANS}`, 28, 0, "#fff");
+  drawPhoto(c, S.ph.before, g);
+  if (edit) { if (S.which === "after" && S.mode === "edit" && !S.drawing) { c.globalAlpha = S.see; drawPhoto(c, S.ph.after, g); c.globalAlpha = 1; } }
+  else if (x > 0.5) { c.save(); c.beginPath(); c.rect(X0, Y0, x, H); c.clip(); drawPhoto(c, S.ph.after, g); c.restore(); }
+  c.restore();
+
+  // outlines
+  c.save(); c.strokeStyle = "#fff"; c.lineCap = "round"; c.lineJoin = "round"; c.lineWidth = 2.2;
+  c.shadowColor = "rgba(29,26,22,.26)"; c.shadowBlur = 3.2; c.shadowOffsetX = -1; c.shadowOffsetY = 1.5;
+  const px = (l) => l.map(([a, b]) => [X0 + a * W, Y0 + b * H]);
+  if (edit) {
+    if (S.marks) S.areas.forEach((a, i) => a.lines.forEach((l) => { c.globalAlpha = i === S.cur ? 1 : 0.45; partial(c, px(l), 0, 1); }));
+    if (S.pen && S.pen.length > 1) { c.globalAlpha = 1; c.beginPath(); px(S.pen).forEach(([a, b], i) => (i ? c.lineTo(a, b) : c.moveTo(a, b))); c.stroke(); }
+  } else {
+    let ai = 0;
+    T.A.forEach((a, gi) => a.lines.forEach((l, li) => {
+      for (const [s0, G] of [[T.starts[gi] + li * MARK.stagger, MARK], [T.a0 + ai * MARK_A.stagger, MARK_A]]) {
+        const q = easeOut(clamp((t - s0) / G.draw)), out = clamp((t - s0 - G.draw - G.hold) / G.out) ** 3;
+        if (q - out > 0.001) partial(c, px(l), out, q);
+      }
+      ai++;
+    }));
+  }
+  c.globalAlpha = endFade;
+  if (endFade > 0.01) { c.lineWidth = 2; c.beginPath(); c.moveTo(X0 + x, Y0); c.lineTo(X0 + x, Y0 + H); c.stroke(); }
+  c.restore();
+
+  // handle + pills
+  const HS = 56, HY = Y0 + H * 0.3;
+  if (endFade > 0.01) {
+    glassSmall(c, X0 + x - HS / 2, HY - HS / 2, HS, HS, HS / 2, endFade);
+    c.save(); c.globalAlpha = endFade; c.strokeStyle = "#fff"; c.lineWidth = 2.4; c.lineCap = "round"; c.lineJoin = "round"; c.translate(X0 + x - HS / 2, HY - HS / 2);
+    c.beginPath(); c.moveTo(23, 20); c.lineTo(15, 28); c.lineTo(23, 36); c.moveTo(33, 20); c.lineTo(41, 28); c.lineTo(33, 36); c.stroke(); c.restore();
+  }
+  const PW = 150, PH = 44, PM = 24, pillY = Y0 + H - PM - PH;
+  let aOp = clamp((x - (PM + PW + 16)) / 60), bOp = clamp((W - (PM + PW + 16) - x) / 60);
+  if (edit) { aOp = S.which === "after" && !S.marks ? 1 : 0; bOp = aOp ? 0 : 1; }
+  const pill = (s, left, o) => { if (o <= 0.01) return; glassSmall(c, left, pillY, PW, PH, 22, o);
+    c.save(); c.shadowColor = "rgba(0,0,0,.25)"; c.shadowBlur = 3; c.shadowOffsetY = 1; text(c, s, left + PW / 2, pillY + 13, `500 19px ${SANS}`, 19, 0.2, "#fff", o); c.restore(); };
+  pill("AFTER", X0 + PM, aOp); pill("BEFORE", X0 + W - PM - PW, bOp);
+
+  // end card
+  const panelQ = edit ? 0 : easeOut(clamp((t - T.panel[0]) / (T.panel[1] - T.panel[0])));
+  if (panelQ > 0) {
+    const pw = W - 100 * k, ph = (L.story ? 290 : 330) * k, px0 = X0 + 50 * k, py0 = Y0 + (L.story ? 600 : 560) * k - 30 * (1 - panelQ);
+    paperGlass(c, px0, py0, pw, ph, 34, 0.62, panelQ, true);
+    const fs = Math.round(66 * k), end = $("#w-end").value.trim() || (treat ? `Book your ${treat} treatment today` : "Book your treatment today");
+    c.save(); c.font = `500 ${fs}px ${SERIF}`; const lines = wrap(c, end, pw - 70).slice(0, 3); c.restore();
+    const lh = fs * 1.08, extra = L.story ? 26 * k + 18 : 30 * k + 48, top = py0 + (ph - (lines.length * lh + extra)) / 2;
+    lines.forEach((ln, i) => text(c, ln, px0 + pw / 2, top + i * lh, `500 ${fs}px ${SERIF}`, fs, 0.005, NAVY, panelQ));
+    const by = top + lines.length * lh + (L.story ? 26 * k : 30 * k);
+    if (L.story) text(c, "TAP THE LINK BELOW", px0 + pw / 2, by, `500 18px ${SANS}`, 18, 0.2, NAVY, 0.72 * panelQ);
+    else {
+      c.save(); c.font = `500 20px ${SANS}`; const ls = spaced(c, 20, 0.22), bw = c.measureText("BOOK NOW").width + 68 - ls; c.restore();
+      c.save(); c.globalAlpha = panelQ; rr(c, px0 + pw / 2 - bw / 2, by, bw, 49, 24.5); c.fillStyle = "rgba(21,34,53,.88)"; c.fill(); c.restore();
+      text(c, "BOOK NOW", px0 + pw / 2, by + 15, `500 20px ${SANS}`, 20, 0.22, "#fff", panelQ);
+    }
+  }
+  // words under the window
+  text(c, treat.toUpperCase(), 540, L.proc, `500 48px ${SERIF}`, 48, 0.32);
+  let cap = cap0;
+  if (edit && S.marks) cap = (S.areas[S.cur] && S.areas[S.cur].name) || cap0;
+  else if (!edit && T.A.length && t < T.sweep[0]) { const gi = Math.max(0, T.starts.filter((s0) => t >= s0).length - 1); cap = T.A[gi].name || cap0; }
+  text(c, cap.toUpperCase(), 540, L.cap, `500 20px ${SANS}`, 20, 0.2, NAVY, 0.72);
+  text(c, $("#w-cred").value.trim(), 540, L.credit, `400 19px ${SANS}`, 19, 0.02, NAVY, 0.6);
+}
+
+// ---------- canvas, preview loop ----------
+const cv = $("#cv"), cx = cv.getContext("2d");
+function size() { const L = LAY[S.fmt]; if (cv.height !== L.h) cv.height = L.h; cv.className = "fmt-" + S.fmt; }
+function redraw() { if (S.mode === "edit") frame(cx, 0, true); $("#len").textContent = `Length ${TL().dur.toFixed(1)} s · ${S.marks && used().length ? used().length + " area" + (used().length > 1 ? "s" : "") + " circled" : "plain swipe"}`; }
+function loop(now) { if (S.mode !== "play") return; const d = TL().dur, t = ((now - S.t0) / 1000) % d; frame(cx, t, false); requestAnimationFrame(loop); }
+function setMode(m) { S.mode = m; document.querySelectorAll("#tools button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.m === m)); if (m === "play") { S.t0 = performance.now(); requestAnimationFrame(loop); } else redraw(); }
+$("#tools").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) setMode(b.dataset.m); });
+
+// ---------- photos ----------
+function load(file, key) {
+  if (!file || !file.type.startsWith("image/")) { $("#status").textContent = "That file is not an image the browser can open. Use JPG or PNG."; return; }
+  const url = URL.createObjectURL(file), im = new Image();
+  im.onload = () => {
+    const m = 2400 / Math.max(im.width, im.height), c = document.createElement("canvas");
+    c.width = Math.round(im.width * Math.min(1, m)); c.height = Math.round(im.height * Math.min(1, m)); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+    S.ph[key] = { img: c, cx: 0.5, cy: 0.5, s: 1, rot: 0 }; fit(key);
+    const d = $("#d-" + key); d.classList.add("on"); d.querySelector("img")?.remove(); const th = document.createElement("img"); th.src = url; th.alt = ""; d.prepend(th);
+    S.which = key; syncWhich(); setMode("edit");
+  };
+  im.onerror = () => { $("#status").textContent = "This browser could not open that photo (iPhone HEIC?). Export it as JPG and try again."; };
+  im.src = url;
+}
+function fit(key) { const p = S.ph[key]; if (!p) return; const { W, H } = geo(); p.s = Math.max(1, (H * p.img.width) / (W * p.img.height)); p.cx = 0.5; p.cy = 0.5; p.rot = 0; p.s0 = p.s; syncWhich(); redraw(); }
+document.querySelectorAll(".drop input").forEach((inp) => inp.addEventListener("change", () => load(inp.files[0], inp.dataset.k)));
+document.querySelectorAll(".drop").forEach((d) => {
+  d.addEventListener("dragover", (e) => e.preventDefault());
+  d.addEventListener("drop", (e) => { e.preventDefault(); load(e.dataTransfer.files[0], d.id.slice(2)); });
+  d.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); d.querySelector("input").click(); } });
+});
+function syncWhich() {
+  document.querySelectorAll("#which button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.t === S.which));
+  const p = S.ph[S.which]; $("#zoom").value = p ? p.s / (p.s0 || p.s) : 1; $("#rot").value = p ? p.rot : 0;
+}
+$("#which").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; S.which = b.dataset.t; S.drawing = false; syncWhich(); setMode("edit"); });
+$("#zoom").addEventListener("input", (e) => { const p = S.ph[S.which]; if (p) { p.s = (p.s0 || p.s) * +e.target.value; redraw(); } });
+$("#rot").addEventListener("input", (e) => { const p = S.ph[S.which]; if (p) { p.rot = +e.target.value; redraw(); } });
+$("#see").addEventListener("input", (e) => { S.see = +e.target.value; S.which = "after"; syncWhich(); redraw(); });
+$("#fit").addEventListener("click", () => fit(S.which));
+
+// ---------- pointer: move a photo, or draw a circle ----------
+let drag = null;
+const toWin = (e) => { const r = cv.getBoundingClientRect(), g = geo(); const X = ((e.clientX - r.left) * cv.width) / r.width, Y = ((e.clientY - r.top) * cv.height) / r.height; return [(X - g.X0) / g.W, (Y - g.Y0) / g.H]; };
+cv.addEventListener("pointerdown", (e) => {
+  if (S.mode !== "edit") setMode("edit");
+  cv.setPointerCapture(e.pointerId); const p = toWin(e);
+  if (S.marks && S.drawing) { S.pen = [p]; }
+  else if (S.ph[S.which]) drag = { p, cx: S.ph[S.which].cx, cy: S.ph[S.which].cy };
+});
+cv.addEventListener("pointermove", (e) => {
+  const p = toWin(e);
+  if (S.pen) { const l = S.pen[S.pen.length - 1]; if (Math.hypot(p[0] - l[0], p[1] - l[1]) > 0.003) { S.pen.push(p); redraw(); } }
+  else if (drag) { const ph = S.ph[S.which]; ph.cx = drag.cx + p[0] - drag.p[0]; ph.cy = drag.cy + p[1] - drag.p[1]; redraw(); }
+});
+const up = () => { if (S.pen) { if (S.pen.length > 6) S.areas[S.cur].lines.push(smooth(S.pen)); S.pen = null; renderAreas(); redraw(); } drag = null; };
+cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+cv.addEventListener("wheel", (e) => { const p = S.ph[S.which]; if (!p || S.drawing) return; e.preventDefault(); p.s = Math.max(0.3, p.s * Math.exp(-e.deltaY * 0.0012)); syncWhich(); redraw(); }, { passive: false });
+// resample a loop evenly to 96 points, then soften it twice (Chaikin), kept closed
+function smooth(pts) {
+  const P = [...pts, pts[0]], len = [0]; for (let i = 1; i < P.length; i++) len.push(len[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
+  const L = len[len.length - 1], out = []; let j = 1;
+  for (let i = 0; i < 96; i++) { const d = (L * i) / 96; while (j < len.length - 1 && len[j] < d) j++; const q = (d - len[j - 1]) / Math.max(1e-9, len[j] - len[j - 1]); out.push([P[j - 1][0] + (P[j][0] - P[j - 1][0]) * q, P[j - 1][1] + (P[j][1] - P[j - 1][1]) * q]); }
+  let r = out; for (let k = 0; k < 2; k++) { const n = []; for (let i = 0; i < r.length; i++) { const a = r[i], b = r[(i + 1) % r.length]; n.push([0.75 * a[0] + 0.25 * b[0], 0.75 * a[1] + 0.25 * b[1]], [0.25 * a[0] + 0.75 * b[0], 0.25 * a[1] + 0.75 * b[1]]); } r = n; }
+  return r.filter((_, i) => i % 2 === 0);
+}
+
+// ---------- blemish areas ----------
+function renderAreas() {
+  const box = $("#areas"); box.textContent = "";
+  S.areas.forEach((a, i) => {
+    const row = document.createElement("div"); row.className = "area" + (i === S.cur ? " cur" : "");
+    const dot = document.createElement("button"); dot.className = "dot"; dot.setAttribute("aria-label", "Draw in this area"); dot.onclick = () => { S.cur = i; S.drawing = true; renderAreas(); setMode("edit"); };
+    const nm = document.createElement("input"); nm.type = "text"; nm.value = a.name; nm.placeholder = "Area name"; nm.setAttribute("aria-label", "Area name");
+    nm.oninput = () => { a.name = nm.value; redraw(); }; nm.onfocus = () => { if (S.cur !== i) { S.cur = i; S.drawing = true; [...box.children].forEach((r, k) => r.classList.toggle("cur", k === i)); redraw(); } };
+    const n = document.createElement("span"); n.className = "n"; n.textContent = `${a.lines.length} circled`;
+    const x = document.createElement("button"); x.className = "x"; x.textContent = "Remove"; x.disabled = S.areas.length < 2;
+    x.onclick = () => { S.areas.splice(i, 1); S.cur = Math.min(S.cur, S.areas.length - 1); renderAreas(); redraw(); };
+    row.append(dot, nm, n, x); box.append(row);
+  });
+}
+$("#marks").addEventListener("change", (e) => { S.marks = e.target.checked; S.drawing = S.marks; $("#markui").hidden = !S.marks; $("#plainhint").hidden = S.marks; renderAreas(); setMode("edit"); });
+$("#addarea").addEventListener("click", () => { const names = ["Forehead", "Nose and cheeks", "Chin", "Jawline", "Temples"]; S.areas.push({ name: names[S.areas.length] || "", lines: [] }); S.cur = S.areas.length - 1; S.drawing = true; renderAreas(); redraw(); });
+$("#undo").addEventListener("click", () => { const a = S.areas[S.cur]; if (a.lines.length) a.lines.pop(); else { const o = [...S.areas].reverse().find((z) => z.lines.length); if (o) o.lines.pop(); } renderAreas(); redraw(); });
+document.querySelectorAll("#which button").forEach((b) => b.addEventListener("click", () => { S.drawing = false; }));
+
+// ---------- words (remembered on this device) ----------
+const WK = "ba-swipe-words";
+try { const w = JSON.parse(localStorage.getItem(WK) || "{}"); for (const id of ["w-treat", "w-end", "w-cap", "w-cred"]) if (typeof w[id] === "string") $("#" + id).value = w[id]; } catch (e) {}
+document.querySelectorAll(".box input[type=text]").forEach((i) => i.addEventListener("input", () => {
+  if (i.id.startsWith("w-")) { try { const w = {}; for (const id of ["w-treat", "w-end", "w-cap", "w-cred"]) w[id] = $("#" + id).value; localStorage.setItem(WK, JSON.stringify(w)); } catch (e) {} }
+  redraw();
+}));
+$("#fmt").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; S.fmt = b.dataset.f; document.querySelectorAll("#fmt button").forEach((x) => x.setAttribute("aria-pressed", x === b)); size(); if (S.mode === "edit") redraw(); });
+
+// ---------- export ----------
+let lastBlob = null, lastName = "";
+async function encodeMp4(c, ctx, N, prog) {
+  if (!window.VideoEncoder || !window.Mp4Muxer) return null;
+  let cfg = null;
+  for (const codec of ["avc1.640034", "avc1.640033", "avc1.4d0034", "avc1.42003e"]) {
+    const c0 = { codec, width: c.width, height: c.height, bitrate: 24e6, bitrateMode: "constant", latencyMode: "quality", framerate: FPS };
+    try { if ((await VideoEncoder.isConfigSupported(c0)).supported) { cfg = c0; break; } } catch (e) {}
+  }
+  if (!cfg) return null;
+  const mux = new Mp4Muxer.Muxer({ target: new Mp4Muxer.ArrayBufferTarget(), video: { codec: "avc", width: c.width, height: c.height, frameRate: FPS }, fastStart: "in-memory" });
+  let err = null; const enc = new VideoEncoder({ output: (ch, meta) => mux.addVideoChunk(ch, meta), error: (e) => (err = e) });
+  enc.configure(cfg);
+  for (let i = 0; i < N; i++) {
+    if (err) throw err;
+    frame(ctx, i / FPS, false);
+    const vf = new VideoFrame(c, { timestamp: Math.round((i * 1e6) / FPS), duration: Math.round(1e6 / FPS) });
+    enc.encode(vf, { keyFrame: i % 60 === 0 }); vf.close();
+    while (enc.encodeQueueSize > 6) await new Promise((r) => setTimeout(r, 4));
+    if (i % 4 === 0) { prog(i / N); await new Promise((r) => setTimeout(r, 0)); }
+  }
+  await enc.flush(); if (err) throw err; mux.finalize();
+  return { blob: new Blob([mux.target.buffer], { type: "video/mp4" }), ext: "mp4" };
+}
+async function recordLive(c, ctx, dur, prog) { // fallback: play it once in real time and record it
+  const types = ["video/mp4;codecs=avc1", "video/mp4", "video/webm;codecs=vp9", "video/webm"], type = types.find((t) => window.MediaRecorder && MediaRecorder.isTypeSupported(t));
+  if (!type) throw new Error("This browser cannot make videos. Try Chrome or Safari on a computer.");
+  const rec = new MediaRecorder(c.captureStream(FPS), { mimeType: type, videoBitsPerSecond: 16e6 }), parts = [];
+  rec.ondataavailable = (e) => e.data.size && parts.push(e.data);
+  const done = new Promise((r) => (rec.onstop = r)); rec.start();
+  const t0 = performance.now();
+  await new Promise((res) => { const step = (now) => { const t = (now - t0) / 1000; frame(ctx, Math.min(t, dur), false); prog(t / dur); if (t < dur + 0.1) requestAnimationFrame(step); else res(); }; requestAnimationFrame(step); });
+  rec.stop(); await done;
+  return { blob: new Blob(parts, { type: type.split(";")[0] }), ext: type.includes("mp4") ? "mp4" : "webm" };
+}
+$("#export").addEventListener("click", async () => {
+  if (!S.ph.before || !S.ph.after) { $("#status").textContent = "Add both photos first."; return; }
+  const btn = $("#export"); btn.disabled = true; $("#bar").hidden = false; $("#out").classList.remove("on");
+  const prog = (q) => ($("#bar i").style.width = `${Math.round(clamp(q) * 100)}%`);
+  const L = LAY[S.fmt], T = TL(), N = Math.round(T.dur * FPS), c = document.createElement("canvas"); c.width = L.w; c.height = L.h; const ctx = c.getContext("2d");
+  try {
+    $("#status").textContent = "Making the video…";
+    let r = await encodeMp4(c, ctx, N, prog);
+    if (!r) { $("#status").textContent = "Recording the video in real time (about " + Math.ceil(T.dur) + " s)…"; r = await recordLive(c, ctx, T.dur, prog); }
+    prog(1); lastBlob = r.blob;
+    const treat = $("#w-treat").value.trim() || "treatment";
+    lastName = `Before-after ${treat} ${S.fmt === "story" ? "story 9x16" : "feed 4x5"}.${r.ext}`;
+    const v = $("#vid"); if (v.src) URL.revokeObjectURL(v.src); v.src = URL.createObjectURL(r.blob); $("#out").classList.add("on");
+    $("#status").textContent = `Done: ${(r.blob.size / 1048576).toFixed(1)} MB, ${T.dur.toFixed(1)} s, ${L.w}×${L.h}.`;
+    $("#savemsg").textContent = "";
+  } catch (e) { $("#status").textContent = "Export failed: " + (e && e.message ? e.message : e); }
+  btn.disabled = false;
+});
+let dl = null;
+$("#save").addEventListener("click", async () => {
+  if (!lastBlob) return;
+  if (!dl) { $("#savemsg").textContent = "Saving is not available here: right-click the video above and choose Save video as."; return; }
+  try { await dl.save({ filename: lastName, data: lastBlob }); $("#savemsg").textContent = "Saved."; }
+  catch (e) { $("#savemsg").textContent = e && e.code === "declined" ? "Not saved." : "Could not save here: right-click the video above and choose Save video as."; }
+});
+if (window.claude && typeof window.claude.use === "function") window.claude.use("downloads").then((d) => { dl = d; }).catch(() => {});
+
+// start
+size(); renderAreas(); syncWhich();
+Promise.all([`500 48px "Cormorant Garamond"`, `500 20px Inter`, `400 19px Inter`].map((f) => document.fonts.load(f).catch(() => null))).then(redraw);
+redraw();
+}
+</script>
+</body>
+</html>

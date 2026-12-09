@@ -13,6 +13,7 @@ import { Storyboard, type SBProps } from "./storyboard/Storyboard";
 import { MARKUP_DEMO_SECONDS, MarkupDemo, type FaceTrack } from "./compositions/MarkupDemo";
 import { ArrowTypeLab, type LabProps } from "./devices/ArrowTypeLab";
 import { IngredientOrbit } from "./products/IngredientOrbit";
+import { IngredientArc } from "./products/IngredientArc";
 import { H, W } from "./brand";
 import type { ReelProps, WideProps } from "./types";
 
@@ -21,6 +22,8 @@ import type { ReelProps, WideProps } from "./types";
 export const RemotionRoot: React.FC = () => (
   <>
   {/* IngredientOrbit: product post, key ingredients orbiting through the product (src/products/IngredientOrbit.tsx); --props='{"product":"ceg-ferulic"}' */}
+  {/* IngredientArc: round 2 product posts, Black Friday layout + upright ingredient labels gliding on an arc (src/products/IngredientArc.tsx) */}
+  <Composition id="IngredientArc" component={IngredientArc} width={1080} height={1350} fps={30} durationInFrames={360} defaultProps={{ product: "ceg-ferulic" }} />
   <Composition id="IngredientOrbit" component={IngredientOrbit} width={1080} height={1350} fps={30} durationInFrames={360} defaultProps={{ product: "ceg-ferulic" }} />
   {/* Exo6Lab: one exo6 (YouTube v6) component alone for its proof still/clip (research/ostad/style/exomind/lab/); --props='{"item":"section-card"}' */}
   <Composition id="Exo6Lab" component={Exo6Lab} width={1920} height={1080} fps={24} durationInFrames={24} defaultProps={{ item: "section-card" } as Exo6LabProps}
