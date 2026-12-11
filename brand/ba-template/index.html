@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Before and After Swipe</title>
-<meta name="claude:search" content="A before-and-after video maker: upload a before photo and an after photo, line them up, optionally circle the blemishes, and export a short vertical video where outlines draw on and a slider line swipes from before to after. Works like a branded split-slider template for clinic social posts, in Story (9:16) or feed (4:5) format.">
+<meta name="claude:search" content="A before-and-after video maker: upload a before photo and an after photo, line them up, choose a plain swipe or loosely circle the blemishes (the page redraws clean outlines around each spot), and export a short vertical video where outlines draw on and a slider line swipes from before to after. Works like a branded split-slider template for clinic social posts, in Story (9:16) or feed (4:5) format.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -89,10 +89,12 @@ button:focus-visible,input:focus-visible,.drop:focus-visible{outline:2px solid #
 
   <div class="box">
     <h2>3. Blemishes</h2>
-    <label class="sw"><input type="checkbox" id="marks"> Circle blemishes (acne, spots, redness)</label>
-    <p class="hint" id="plainhint">Off: the video stays plain and just swipes from before to after.</p>
+    <div class="seg" id="mk"><button data-v="0" aria-pressed="true">Swipe only</button><button data-v="1" aria-pressed="false">Circle blemishes</button></div>
+    <p class="hint" id="plainhint">No circles: the video just swipes from before to after. Use this for treatments where there is nothing to point at.</p>
     <div id="markui" hidden>
-      <p class="hint">Draw a loop around each spot on the before photo. Areas play one after another, then all of them replay on the after.</p>
+      <p class="hint">On the before photo, loosely circle each spot, or just tap it. The page finds the red or dark spot inside and redraws a clean outline around it, like the AviClear video. A big loop (a whole cheek) keeps its shape, smoothed. Areas play one after another, then all replay on the after.</p>
+      <label class="sw" style="margin-top:8px"><input type="checkbox" id="snap" checked> Redraw my circles around the spot</label>
+      <p class="hint">Off: your own loops are used, just smoothed. A dashed line shows what you drew.</p>
       <div id="areas" style="margin-top:10px"></div>
       <div class="row"><button id="addarea">Add area</button><button id="undo">Undo last circle</button></div>
     </div>
@@ -138,7 +140,7 @@ const LAY = {
 const WIN = [940, 1010];
 const MARK = { draw: 0.5, hold: 0.6, out: 0.4, stagger: 0.15, gap: 0.1 }, MARK_A = { draw: 0.35, hold: 0.35, out: 0.3, stagger: 0.1, gap: 0.05 };
 const S = { fmt: "story", ph: { before: null, after: null }, which: "before", see: 0.5, marks: false,
-  areas: [{ name: "Forehead", lines: [] }], cur: 0, pen: null, mode: "edit", t0: 0 };
+  areas: [{ name: "Forehead", lines: [], raw: [], src: [] }], cur: 0, snap: true, pen: null, mode: "edit", t0: 0 };
 
 const clamp = (x) => Math.min(1, Math.max(0, x));
 const easeOut = (q) => 1 - (1 - q) ** 3;
@@ -256,7 +258,10 @@ function frame(c, t, edit) {
   c.shadowColor = "rgba(29,26,22,.26)"; c.shadowBlur = 3.2; c.shadowOffsetX = -1; c.shadowOffsetY = 1.5;
   const px = (l) => l.map(([a, b]) => [X0 + a * W, Y0 + b * H]);
   if (edit) {
-    if (S.marks) S.areas.forEach((a, i) => a.lines.forEach((l) => { c.globalAlpha = i === S.cur ? 1 : 0.45; partial(c, px(l), 0, 1); }));
+    if (S.marks) S.areas.forEach((a, i) => a.lines.forEach((l, j) => {
+      c.globalAlpha = i === S.cur ? 1 : 0.45; partial(c, px(l), 0, 1);
+      if (i === S.cur && S.snap) { c.save(); c.globalAlpha = 0.5; c.lineWidth = 1.2; c.setLineDash([5, 6]); partial(c, px(a.raw[j]), 0, 1); c.restore(); }
+    }));
     if (S.pen && S.pen.length > 1) { c.globalAlpha = 1; c.beginPath(); px(S.pen).forEach(([a, b], i) => (i ? c.lineTo(a, b) : c.moveTo(a, b))); c.stroke(); }
   } else {
     let ai = 0;
@@ -348,24 +353,38 @@ function syncWhich() {
 $("#which").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; S.which = b.dataset.t; S.drawing = false; syncWhich(); setMode("edit"); });
 $("#zoom").addEventListener("input", (e) => { const p = S.ph[S.which]; if (p) { p.s = (p.s0 || p.s) * +e.target.value; redraw(); } });
 $("#rot").addEventListener("input", (e) => { const p = S.ph[S.which]; if (p) { p.rot = +e.target.value; redraw(); } });
+for (const id of ["#zoom", "#rot", "#fit"]) $(id).addEventListener(id === "#fit" ? "click" : "change", () => { if (S.which === "before") resnap(); });
 $("#see").addEventListener("input", (e) => { S.see = +e.target.value; S.which = "after"; syncWhich(); redraw(); });
 $("#fit").addEventListener("click", () => fit(S.which));
 
 // ---------- pointer: move a photo, or draw a circle ----------
 let drag = null;
+const base = document.createElement("canvas"); // the frame as it was when the pen went down
+function paintPen() { const g = geo(); cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalAlpha = 1; cx.drawImage(base, 0, 0); cx.save(); cx.strokeStyle = "#fff"; cx.lineWidth = 2.5; cx.lineCap = cx.lineJoin = "round"; cx.beginPath(); S.pen.forEach(([a, b], i) => cx[i ? "lineTo" : "moveTo"](g.X0 + a * g.W, g.Y0 + b * g.H)); cx.stroke(); cx.restore(); }
 const toWin = (e) => { const r = cv.getBoundingClientRect(), g = geo(); const X = ((e.clientX - r.left) * cv.width) / r.width, Y = ((e.clientY - r.top) * cv.height) / r.height; return [(X - g.X0) / g.W, (Y - g.Y0) / g.H]; };
 cv.addEventListener("pointerdown", (e) => {
   if (S.mode !== "edit") setMode("edit");
   cv.setPointerCapture(e.pointerId); const p = toWin(e);
-  if (S.marks && S.drawing) { S.pen = [p]; }
+  if (S.marks && S.drawing) { S.pen = [p]; base.width = cv.width; base.height = cv.height; base.getContext("2d").drawImage(cv, 0, 0); }
   else if (S.ph[S.which]) drag = { p, cx: S.ph[S.which].cx, cy: S.ph[S.which].cy };
 });
 cv.addEventListener("pointermove", (e) => {
   const p = toWin(e);
-  if (S.pen) { const l = S.pen[S.pen.length - 1]; if (Math.hypot(p[0] - l[0], p[1] - l[1]) > 0.003) { S.pen.push(p); redraw(); } }
+  if (S.pen) { const l = S.pen[S.pen.length - 1]; if (Math.hypot(p[0] - l[0], p[1] - l[1]) > 0.003) { S.pen.push(p); paintPen(); } }
   else if (drag) { const ph = S.ph[S.which]; ph.cx = drag.cx + p[0] - drag.p[0]; ph.cy = drag.cy + p[1] - drag.p[1]; redraw(); }
 });
-const up = () => { if (S.pen) { if (S.pen.length > 6) S.areas[S.cur].lines.push(smooth(S.pen)); S.pen = null; renderAreas(); redraw(); } drag = null; };
+const up = () => {
+  if (S.pen) {
+    const P = S.pen, a = S.areas[S.cur];
+    const span = Math.max(...P.map((p) => Math.hypot(p[0] - P[0][0], (p[1] - P[0][1]) * (WIN[1] / WIN[0]))));
+    // a tap (or a tiny scribble) = "there is a spot here": a small circle around it for the finder to search
+    const raw = span < 0.025 ? Array.from({ length: 48 }, (_, i) => [P[0][0] + 0.05 * Math.cos((i / 48) * 2 * Math.PI), P[0][1] + 0.05 * (WIN[0] / WIN[1]) * Math.sin((i / 48) * 2 * Math.PI)]) : P.length > 6 ? smooth(P) : null;
+    if (raw) { a.raw.push(raw); const [l, src] = fitLoop(raw); a.lines.push(l); a.src.push(src); }
+    S.pen = null; renderAreas(); redraw();
+  }
+  if (drag && S.which === "before") resnap();
+  drag = null;
+};
 cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
 cv.addEventListener("wheel", (e) => { const p = S.ph[S.which]; if (!p || S.drawing) return; e.preventDefault(); p.s = Math.max(0.3, p.s * Math.exp(-e.deltaY * 0.0012)); syncWhich(); redraw(); }, { passive: false });
 // resample a loop evenly to 96 points, then soften it twice (Chaikin), kept closed
@@ -375,6 +394,112 @@ function smooth(pts) {
   for (let i = 0; i < 96; i++) { const d = (L * i) / 96; while (j < len.length - 1 && len[j] < d) j++; const q = (d - len[j - 1]) / Math.max(1e-9, len[j] - len[j - 1]); out.push([P[j - 1][0] + (P[j][0] - P[j - 1][0]) * q, P[j - 1][1] + (P[j][1] - P[j - 1][1]) * q]); }
   let r = out; for (let k = 0; k < 2; k++) { const n = []; for (let i = 0; i < r.length; i++) { const a = r[i], b = r[(i + 1) % r.length]; n.push([0.75 * a[0] + 0.25 * b[0], 0.75 * a[1] + 0.25 * b[1]], [0.25 * a[0] + 0.75 * b[0], 0.25 * a[1] + 0.75 * b[1]]); } r = n; }
   return r.filter((_, i) => i % 2 === 0);
+}
+
+// ---------- spot finder: the same method that made the AviClear outlines (brand/scripts/ba_story_outlines.py) ----------
+// Inside the rough loop: Lab a* (redness) over its local median by >= 3.5 marks lesion pixels; blobs are joined (close 25 px),
+// their hull dilated ~8 px and smoothed into a clean outline. No red blob: the same test on darkness (brown spots). Nothing
+// found, or the spot is a speck inside a big drawn area: the person's own loop, smoothed. All on this device.
+const WR = { w: WIN[0], h: WIN[1] }; let ras = null, rasKey = "";
+const pKey = (p) => (p ? [p.cx, p.cy, p.s, p.rot, p.img.width].map((v) => (+v).toFixed(4)).join(",") : "");
+function raster() {
+  const k = pKey(S.ph.before); if (ras && rasKey === k) return ras;
+  const c = document.createElement("canvas"); c.width = WR.w; c.height = WR.h; const x = c.getContext("2d", { willReadFrequently: true });
+  drawPhoto(x, S.ph.before, { X0: 0, Y0: 0, W: WR.w, H: WR.h }); ras = x; rasKey = k; return x;
+}
+const lin = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4), fl = (t) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116);
+function median(src, w, h, r) { // sliding-histogram median, edges replicated
+  const out = new Uint8Array(w * h), H = new Int32Array(256), n = (2 * r + 1) ** 2, half = n >> 1;
+  const at = (x, y) => src[Math.min(h - 1, Math.max(0, y)) * w + Math.min(w - 1, Math.max(0, x))];
+  for (let y = 0; y < h; y++) {
+    H.fill(0); for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) H[at(dx, y + dy)]++;
+    for (let x = 0; x < w; x++) {
+      if (x) for (let dy = -r; dy <= r; dy++) { H[at(x - r - 1, y + dy)]--; H[at(x + r, y + dy)]++; }
+      let s = 0, v = 0; while ((s += H[v]) <= half) v++; out[y * w + x] = v;
+    }
+  }
+  return out;
+}
+function morph(m, w, h, size, grow) { // square min/max filter, separable
+  const r0 = (size - 1) >> 1, r1 = size - 1 - r0, t = new Uint8Array(w * h), o = new Uint8Array(w * h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let v = grow ? 0 : 1; for (let d = -r0; d <= r1 && v !== +grow; d++) { const xx = x + d; const q = xx < 0 || xx >= w ? +!grow : m[y * w + xx]; v = grow ? v | q : v & q; } t[y * w + x] = v; }
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let v = grow ? 0 : 1; for (let d = -r0; d <= r1 && v !== +grow; d++) { const yy = y + d; const q = yy < 0 || yy >= h ? +!grow : t[yy * w + x]; v = grow ? v | q : v & q; } o[y * w + x] = v; }
+  return o;
+}
+function hull(pts) {
+  const p = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]); if (p.length < 3) return p;
+  const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]), lo = [], hi = [];
+  for (const q of p) { while (lo.length > 1 && cr(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); }
+  for (const q of p.reverse()) { while (hi.length > 1 && cr(hi[hi.length - 2], hi[hi.length - 1], q) <= 0) hi.pop(); hi.push(q); }
+  return lo.slice(0, -1).concat(hi.slice(0, -1));
+}
+const area = (p) => Math.abs(p.reduce((s, a, i) => { const b = p[(i + 1) % p.length]; return s + a[0] * b[1] - b[0] * a[1]; }, 0)) / 2;
+function resampleN(p, n) {
+  const P = [...p, p[0]], len = [0]; for (let i = 1; i < P.length; i++) len.push(len[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
+  const L = len[len.length - 1], out = []; let j = 1;
+  for (let i = 0; i < n; i++) { const d = (L * i) / n; while (j < len.length - 1 && len[j] < d) j++; const q = (d - len[j - 1]) / Math.max(1e-9, len[j] - len[j - 1]); out.push([P[j - 1][0] + (P[j][0] - P[j - 1][0]) * q, P[j - 1][1] + (P[j][1] - P[j - 1][1]) * q]); }
+  return out;
+}
+// a clean closed curve: keep only the first few Fourier harmonics of the loop, so a shaky hand becomes one smooth outline
+function clean(loop, harm = 4) {
+  const p = resampleN(loop.map(([a, b]) => [Math.min(WR.w - 8, Math.max(8, a * WR.w)), Math.min(WR.h - 8, Math.max(8, b * WR.h))]), 96), N = 96, out = p.map(() => [0, 0]);
+  for (let k = -harm; k <= harm; k++) {
+    let re = 0, im = 0; p.forEach(([x, y], n) => { const t = (-2 * Math.PI * k * n) / N, c = Math.cos(t), q = Math.sin(t); re += (x * c - y * q) / N; im += (x * q + y * c) / N; });
+    out.forEach((o, n) => { const t = (2 * Math.PI * k * n) / N, c = Math.cos(t), q = Math.sin(t); o[0] += re * c - im * q; o[1] += re * q + im * c; });
+  }
+  let r = out.map(([a, b]) => [Math.min(WR.w - 8, Math.max(8, a)) / WR.w, Math.min(WR.h - 8, Math.max(8, b)) / WR.h]);
+  if (r.reduce((t, a, i) => { const b = r[(i + 1) % N]; return t + a[0] * b[1] - b[0] * a[1]; }, 0) < 0) r.reverse(); // clockwise on screen
+  const top = r.reduce((m, q, i) => (q[1] < r[m][1] ? i : m), 0); return r.slice(top).concat(r.slice(0, top)); // starts at the top, like the video
+}
+const BIG = 12000; // window px^2 (about 120 px across): a bigger loop means a whole area, so its own shape is cleaned, not shrunk to one spot
+const fitLoop = (raw) => { const r = S.snap ? snapLoop(raw) : null; return r ? [r, "spot"] : [S.snap ? clean(raw) : raw, "yours"]; };
+function snapLoop(raw) {
+  if (!S.ph.before || area(raw.map(([a, b]) => [a * WR.w, b * WR.h])) > BIG) return null;
+  const P = raw.map(([a, b]) => [a * WR.w, b * WR.h]), M = 36;
+  const x0 = Math.max(0, Math.floor(Math.min(...P.map((p) => p[0])) - M)), y0 = Math.max(0, Math.floor(Math.min(...P.map((p) => p[1])) - M));
+  const x1 = Math.min(WR.w, Math.ceil(Math.max(...P.map((p) => p[0])) + M)), y1 = Math.min(WR.h, Math.ceil(Math.max(...P.map((p) => p[1])) + M));
+  const w = x1 - x0, h = y1 - y0; if (w < 12 || h < 12) return null;
+  const px = raster().getImageData(x0, y0, w, h).data, A = new Uint8Array(w * h), Lb = new Uint8Array(w * h), op = new Uint8Array(w * h);
+  for (let i = 0; i < w * h; i++) {
+    const r = lin(px[i * 4] / 255), g = lin(px[i * 4 + 1] / 255), b = lin(px[i * 4 + 2] / 255); op[i] = px[i * 4 + 3] > 200;
+    const X = fl((0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.95047), Y = fl(0.2126 * r + 0.7152 * g + 0.0722 * b), Z = fl((0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.08883);
+    Lb[i] = Math.round((116 * Y - 16) * 2.55); A[i] = Math.max(0, Math.min(255, Math.round(500 * (X - Y) + 128)));
+  }
+  // inside the loop, 4 px in from the drawn line
+  const mc = document.createElement("canvas"); mc.width = w; mc.height = h; const mx = mc.getContext("2d", { willReadFrequently: true });
+  mx.beginPath(); P.forEach(([a, b], i) => (i ? mx.lineTo(a - x0, b - y0) : mx.moveTo(a - x0, b - y0))); mx.closePath(); mx.fillStyle = "#fff"; mx.fill();
+  mx.globalCompositeOperation = "destination-out"; mx.lineWidth = 9; mx.stroke();
+  const md = mx.getImageData(0, 0, w, h).data, inner = new Uint8Array(w * h); for (let i = 0; i < w * h; i++) inner[i] = md[i * 4 + 3] > 127 && op[i];
+  const medA = median(A, w, h, 15), medL = median(Lb, w, h, 15);
+  const find = (test) => {
+    let m = new Uint8Array(w * h); for (let i = 0; i < w * h; i++) m[i] = inner[i] && test(i);
+    m = morph(morph(m, w, h, 2, false), w, h, 2, true);       // open 2 px: drop single-pixel noise
+    m = morph(morph(m, w, h, 25, true), w, h, 25, false);     // close 25 px: join a cluster into one blob
+    for (let i = 0; i < w * h; i++) m[i] &= inner[i];
+    const seen = new Uint8Array(w * h), edge = [];
+    for (let s = 0; s < w * h; s++) {
+      if (!m[s] || seen[s]) continue;
+      const st = [s], pts = []; let sz = 0; seen[s] = 1;
+      while (st.length) { const i = st.pop(), x = i % w, y = (i / w) | 0; sz++; let border = false;
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= w || yy >= h) { border = true; continue; } const j = yy * w + xx; if (!m[j]) border = true; else if (!seen[j]) { seen[j] = 1; st.push(j); } }
+        if (border) pts.push([x, y]); }
+      if (sz >= 24) for (const q of pts) edge.push(q);
+    }
+    return edge;
+  };
+  let e = find((i) => A[i] - medA[i] >= 3.5 && Lb[i] < 235);
+  if (!e.length) e = find((i) => medL[i] - Lb[i] >= 14);
+  if (!e.length) return null;
+  const H0 = hull(e), H1 = [];
+  for (const [a, b] of H0) for (let k = 0; k < 16; k++) H1.push([a + 8.5 * Math.cos((k / 16) * 2 * Math.PI), b + 8.5 * Math.sin((k / 16) * 2 * Math.PI)]);
+  let p = hull(H1);
+  // a speck inside a large drawn area means the whole area was meant: keep the person's loop
+  if (area(p) < 0.03 * area(P)) return null;
+  return clean(p.map(([a, b]) => [(a + x0) / WR.w, (b + y0) / WR.h]), 3);
+}
+function resnap() {
+  for (const a of S.areas) a.raw.forEach((raw, i) => { [a.lines[i], a.src[i]] = fitLoop(raw); });
+  renderAreas(); redraw();
 }
 
 // ---------- blemish areas ----------
@@ -391,9 +516,11 @@ function renderAreas() {
     row.append(dot, nm, n, x); box.append(row);
   });
 }
-$("#marks").addEventListener("change", (e) => { S.marks = e.target.checked; S.drawing = S.marks; $("#markui").hidden = !S.marks; $("#plainhint").hidden = S.marks; renderAreas(); setMode("edit"); });
-$("#addarea").addEventListener("click", () => { const names = ["Forehead", "Nose and cheeks", "Chin", "Jawline", "Temples"]; S.areas.push({ name: names[S.areas.length] || "", lines: [] }); S.cur = S.areas.length - 1; S.drawing = true; renderAreas(); redraw(); });
-$("#undo").addEventListener("click", () => { const a = S.areas[S.cur]; if (a.lines.length) a.lines.pop(); else { const o = [...S.areas].reverse().find((z) => z.lines.length); if (o) o.lines.pop(); } renderAreas(); redraw(); });
+$("#mk").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; S.marks = b.dataset.v === "1"; S.drawing = S.marks; if (S.marks) { S.which = "before"; syncWhich(); }
+  document.querySelectorAll("#mk button").forEach((x) => x.setAttribute("aria-pressed", x === b)); $("#markui").hidden = !S.marks; $("#plainhint").hidden = S.marks; renderAreas(); setMode("edit"); });
+$("#addarea").addEventListener("click", () => { const names = ["Forehead", "Nose and cheeks", "Chin", "Jawline", "Temples"]; S.areas.push({ name: names[S.areas.length] || "", lines: [], raw: [], src: [] }); S.cur = S.areas.length - 1; S.drawing = true; renderAreas(); redraw(); });
+$("#undo").addEventListener("click", () => { let a = S.areas[S.cur]; if (!a.lines.length) a = [...S.areas].reverse().find((z) => z.lines.length); if (a) { a.lines.pop(); a.raw.pop(); a.src.pop(); } renderAreas(); redraw(); });
+$("#snap").addEventListener("change", (e) => { S.snap = e.target.checked; resnap(); });
 document.querySelectorAll("#which button").forEach((b) => b.addEventListener("click", () => { S.drawing = false; }));
 
 // ---------- words (remembered on this device) ----------
@@ -469,6 +596,7 @@ if (window.claude && typeof window.claude.use === "function") window.claude.use(
 
 // start
 size(); renderAreas(); syncWhich();
+if (location.hash === "#selftest") window.__ba = S; // local checks only
 Promise.all([`500 48px "Cormorant Garamond"`, `500 20px Inter`, `400 19px Inter`].map((f) => document.fonts.load(f).catch(() => null))).then(redraw);
 redraw();
 }
